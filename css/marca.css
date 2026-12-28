@@ -1,0 +1,70 @@
+/* Murmelyn: símbolo, logotipo e tela inicial. Estrutura e uso no topo de js/marca.js. */
+
+/* ---------- símbolo e logotipo ---------- */
+.marca-simbolo{display:block;color:var(--acento-vivo);flex:none}
+.marca-logo{display:inline-flex;align-items:baseline;gap:.24em;font-size:1.25rem;line-height:1;color:var(--tinta);white-space:nowrap}
+/* a gota encosta o topo na altura da maiúscula e deixa a cauda passar da linha, como uma vírgula */
+.marca-gota{flex:none;align-self:baseline;width:.88em;height:.88em;margin-bottom:-.12em}
+.marca-gota .marca-simbolo{width:100%;height:100%}
+.marca-nome{font-family:var(--fonte-texto);font-weight:var(--p-titulo);letter-spacing:-.014em;word-spacing:-.025em;font-kerning:normal}
+
+/* ---------- tela inicial ----------
+   Tudo centrado e perto do meio da tela, mas preso pelo topo: a lista de ideias abre para baixo sem empurrar o campo. */
+.inicio{box-sizing:border-box;width:min(100%,var(--coluna));margin-inline:auto;padding-top:clamp(var(--e5),23vh,16rem)}
+/* os dois vãos podem morar em lugares diferentes da página, cada um na mesma coluna do campo */
+.inicio-saudacao,.inicio-ideias{box-sizing:border-box;width:min(100%,var(--coluna));margin-inline:auto;padding-inline:var(--e4)}
+.inicio-ideias{padding-bottom:var(--e6)}
+.inicio-saudacao{margin-bottom:28px;text-align:center}
+.inicio-titulo{margin:0;font-family:var(--fonte-texto);font-size:var(--t-3xl);font-weight:var(--p-saudacao);line-height:1.25;letter-spacing:-.012em;color:var(--tinta);text-wrap:balance}
+/* cada frase quebra inteira: "Boa noite, Ana." nunca divide a linha com um pedaço da seguinte */
+.inicio-frase{display:inline-block;max-width:100%;text-wrap:balance}
+.inicio-fim{white-space:nowrap}
+.inicio-gota{display:inline-block;width:.8em;height:.8em;margin-right:.32em;vertical-align:-.07em;line-height:0}
+.inicio-gota>*{display:block;width:100%!important;height:100%!important}
+.inicio-nota{margin:var(--e3) 0 0;font-size:var(--t-md);line-height:1.5;color:var(--tinta-2);text-wrap:pretty}
+.inicio-conectar{padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--acento);cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;transition:color var(--rapido)}
+.inicio-conectar:hover{color:var(--acento-forte)}
+
+/* A cópia que se desfaz quando a conversa começa (aria-hidden) não repete a entrada.
+   Entrada: a gota cai primeiro e a frase é escrita a partir dela, da esquerda para a direita. */
+.inicio-frase{animation:inicio-frase 640ms var(--sai) 160ms both}
+.inicio-gota{animation:inicio-gota 520ms var(--sai) both}
+.inicio-nota{animation:inicio-nota var(--lento) var(--sai) 420ms both}
+.inicio-titulo.sem-entrada :is(.inicio-frase,.inicio-gota),.inicio-titulo.sem-entrada+.inicio-nota,.inicio-saudacao[aria-hidden="true"] *,.calmo :is(.inicio-frase,.inicio-gota,.inicio-nota,.inicio-ideia){animation:none}
+@keyframes inicio-frase{from{clip-path:inset(-.6em 100% -.3em 0);opacity:.2}to{clip-path:inset(-.6em -.3em -.3em 0);opacity:1}}
+@keyframes inicio-gota{0%{opacity:0;transform:translateY(-.5em) scale(.86,1.08)}62%{opacity:1;transform:translateY(.03em) scale(1.06,.94)}100%{opacity:1;transform:none}}
+@keyframes inicio-nota{from{opacity:0}to{opacity:1}}
+
+/* ---------- ideias: fichas centradas embaixo do campo ---------- */
+.inicio-temas{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--e2);margin-top:var(--e3)}
+.inicio-tema{display:inline-flex;align-items:center;gap:6px;flex:none;height:32px;padding:0 12px 0 10px;border:0;border-radius:var(--r-sm);background:transparent;box-shadow:inset 0 0 0 1px var(--linha);font:var(--p-texto) var(--t-md)/1 var(--fonte-ui);color:var(--tinta-2);cursor:pointer;white-space:nowrap;transition:background-color var(--rapido),color var(--rapido),box-shadow var(--rapido);animation:inicio-ideia var(--lento) var(--sai) calc(320ms + var(--i,0)*30ms) both}
+.inicio-tema .ic{color:var(--tinta-3);transition:color var(--rapido)}
+.inicio-tema:hover{background:var(--sup-3);color:var(--tinta)}
+.inicio-tema[aria-expanded="true"]{background:var(--sup-3);color:var(--tinta);box-shadow:inset 0 0 0 1px var(--linha-forte)}
+.inicio-tema[aria-expanded="true"] .ic{color:var(--acento-vivo)}
+.inicio-lista{margin-top:var(--e3);padding:6px;border-radius:var(--r-lg);background:var(--sup);box-shadow:var(--sombra-1);transform-origin:50% 0;animation:inicio-caixa var(--medio) var(--sai)}
+@keyframes inicio-caixa{from{opacity:0;transform:scale(.97)}}
+.inicio-ideia{position:relative;display:flex;align-items:center;gap:var(--e2);width:100%;min-height:40px;padding:var(--e2) 12px;border:0;border-radius:10px;background:none;font:var(--p-texto) var(--t-md)/1.4 var(--fonte-ui);color:var(--tinta-2);text-align:left;cursor:pointer;transition:background-color 80ms,color var(--rapido);animation:inicio-ideia 280ms var(--sai) calc(50ms + var(--i,0)*30ms) both}
+.inicio-ideia+.inicio-ideia::before{content:"";position:absolute;inset:0 12px auto;height:var(--fio);background:var(--linha)}
+.inicio-ideia:hover::before,.inicio-ideia:hover+.inicio-ideia::before{opacity:0}
+.inicio-ideia:hover{background:var(--sup-3);color:var(--tinta)}
+.inicio-ideia--voz{font-weight:var(--p-medio);color:var(--tinta)}
+.inicio-ideia--voz .ic{flex:none;color:var(--acento-vivo)}
+@keyframes inicio-ideia{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.inicio-lacuna{display:inline-flex;align-items:center;gap:var(--e2);min-height:36px;margin:var(--e1) auto 0;padding:0;border:0;background:none;font:500 var(--t-sm)/1.3 var(--fonte-ui);color:var(--tinta-2);cursor:pointer}
+.inicio-lacuna:not([hidden]){display:flex;justify-content:center}
+.inicio-lacuna:hover{color:var(--tinta)}
+.inicio-lacuna kbd{padding:1px 6px;border:1px solid var(--linha-forte);border-radius:5px;font:inherit;font-size:var(--t-xs);color:var(--tinta-2)}
+.inicio-lista[hidden],.inicio-lacuna[hidden]{display:none}
+:is(.inicio-tema,.inicio-ideia,.inicio-lacuna,.inicio-conectar):focus-visible{outline:2px solid var(--acento);outline-offset:2px;border-radius:4px}
+
+@media (max-width:760px){
+  .inicio{padding-top:clamp(var(--e5),17vh,9rem)}
+  .inicio-titulo{font-size:var(--t-2xl)}
+  /* uma linha só: rola de lado e some na borda, com a folga da página dos dois lados */
+  .inicio-temas{margin-inline:calc(var(--e4)*-1);padding-inline:var(--e4);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;flex-wrap:nowrap;justify-content:flex-start;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--e4),#000 calc(100% - var(--e6)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--e4),#000 calc(100% - var(--e6)),transparent)}
+  .inicio-temas::-webkit-scrollbar{display:none}
+  .inicio-tema{height:40px;padding:0 14px 0 12px} .inicio-ideia,.inicio-lacuna{min-height:var(--toque)}
+  .inicio-conectar{display:inline-block;min-height:var(--toque)}
+}
+@media (max-height:640px) and (min-width:761px){.inicio{padding-top:var(--e6)}}

@@ -1,0 +1,16 @@
+Peças de outras pessoas usadas no Murmelyn. Podem ser usadas de graça, também em projetos comerciais,
+cada uma com a sua licença:
+
+marked (texto formatado): MIT
+DOMPurify (limpeza de segurança): Apache 2.0 ou MPL 2.0
+highlight.js (cores do código): BSD de 3 cláusulas
+KaTeX (fórmulas): MIT
+three.js (modelos 3D): MIT
+fflate e meshoptimizer (dentro do three.js): MIT
+Lucide (ícones): ISC, e MIT nos ícones que vieram do Feather
+Fontes Hanken Grotesk e JetBrains Mono: SIL Open Font License 1.1
+Leitura Serif: versão com menos letras e outro nome de uma fonte da Adobe, SIL Open Font License 1.1
+
+As animações são código próprio (js/anima.js), com a mesma licença MIT do app.
+
+O texto completo de cada licença está nos arquivos desta pasta.

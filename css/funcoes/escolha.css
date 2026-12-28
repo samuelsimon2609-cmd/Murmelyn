@@ -1,0 +1,18 @@
+/* Murmelyn: automático e reserva, e a nota de qual modelo respondeu. */
+.esc-bloco{display:grid;gap:var(--e4)} .esc-bloco+.esc-bloco{margin-block-start:var(--e5);padding-block-start:var(--e5);border-block-start:1px solid var(--linha)}
+.esc-par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3) var(--e4);transition:opacity var(--medio) var(--sai)} .esc-par.apagado{opacity:.45}
+.esc-par>:is(.esc-prova,.campo-dica){grid-column:1/-1} .esc-par>.campo:only-of-type{grid-column:1/-1}
+.esc-prova{display:grid;gap:var(--e2)} .esc-saida{min-height:1.5em;font-size:var(--t-sm);color:var(--tinta-2)}
+.esc-nota{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e1) var(--e3);margin-block-start:var(--e2);font-size:var(--t-xs);line-height:1.5;color:var(--tinta-2)}
+.esc-nota button{padding:0;font:inherit;color:var(--acento-forte);text-decoration:underline;text-underline-offset:2px}
+@media (max-width:560px){.esc-par{grid-template-columns:minmax(0,1fr)}}
+.grv-hora{display:inline-block;min-width:3.6em;font-size:var(--t-xs);color:var(--tinta-2)} .grv-pe{flex-wrap:wrap}
+/* páginas que usam a IA */
+.pv-ia{position:absolute;inset-block-end:10px;inset-inline-start:10px;z-index:3;display:flex;align-items:center;gap:var(--e2);padding:5px 6px 5px 10px;border:1px solid var(--linha);border-radius:var(--r-pilula);background:var(--sup);box-shadow:var(--sombra-2);font-size:var(--t-xs);color:var(--tinta-2)} .pv-ia .ic{color:var(--acento)}
+.pv-ia button{min-height:24px;padding:0 8px;border-radius:var(--r-pilula);font:inherit;color:var(--tinta)} @media (hover:hover){.pv-ia button:hover{background:var(--sup-2)}}
+.pv-ia.viva .ic{animation:pv-ia-pulsa 1.1s ease-in-out infinite alternate} @keyframes pv-ia-pulsa{from{transform:scale(.86) rotate(-8deg)}to{transform:scale(1.12) rotate(8deg)}} .calmo .pv-ia.viva .ic{animation:none}
+.apps-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e3)}
+.apps-ideia{display:grid;justify-items:start;align-content:start;gap:4px;padding:var(--e4);border:1px solid var(--linha);border-radius:var(--r-md);text-align:start;transition:border-color var(--rapido),background-color var(--rapido),transform var(--medio) var(--sai)} .apps-ideia .ic{margin-block-end:var(--e2);color:var(--acento)} .apps-ideia strong{font-weight:var(--p-medio)} .apps-ideia span{font-size:var(--t-sm);line-height:1.45;color:var(--tinta-2)}
+@media (hover:hover){.apps-ideia:hover{border-color:var(--acento);background:var(--acento-suave)}} .apps-ideia:active{transform:scale(.985)}
+@media (max-width:760px){.apps-grade{grid-template-columns:repeat(2,minmax(0,1fr))}} @media (max-width:420px){.apps-grade{grid-template-columns:minmax(0,1fr)}}
+.pv-cri-app{margin-inline-start:auto}

@@ -1,0 +1,61 @@
+/* Murmelyn: tipografia, cores e medidas. Único lugar com valores crus. O porquê de cada um está em DESIGN.md.
+   Contraste conferido por teste/contraste.test.mjs: todo texto tem 4,5:1 ou mais em qualquer papel, nos 2 temas e 4 destaques. */
+@font-face{font-family:"Leitura Serif";src:url(../fontes/leitura-serif.woff2) format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Leitura Serif";src:url(../fontes/leitura-serif-italica.woff2) format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url(../fontes/hanken.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(../fontes/jetbrains-mono.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+:root{
+  --fonte-ui:"Hanken Grotesk",ui-sans-serif,system-ui,"Segoe UI",sans-serif;
+  --fonte-texto:"Leitura Serif",ui-serif,Georgia,serif;
+  --fonte-codigo:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  /* texto da conversa: segue o ajuste de fonte e de tamanho. A interface em volta não muda de tamanho. */
+  --escala:1; --fonte-chat:var(--fonte-texto); --t-chat:calc(1.0625rem*var(--escala)); --entrelinha-chat:1.55; --letra-chat:0;
+  --t-xs:.75rem; --t-sm:.8125rem; --t-md:.875rem; --t-lg:1rem; --t-xl:1.25rem; --t-2xl:1.75rem; --t-3xl:2.375rem;
+  --p-texto:400; --p-medio:500; --p-forte:600; --p-saudacao:330; --p-titulo:500;   /* novos: no escuro a letra afina um pouco */
+  --e1:4px; --e2:8px; --e3:12px; --e4:16px; --e5:24px; --e6:32px; --e7:48px; --e8:64px;
+  --r-xs:4px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --r-pilula:999px;
+  --fio:.5px;                    /* novo: contorno fino. Em tela comum o navegador pinta 1px */
+  --sai:cubic-bezier(.165,.84,.44,1); --mola:cubic-bezier(.34,1.3,.64,1); --encaixa:cubic-bezier(.32,.72,0,1);
+  --aperta:60ms; --rapido:120ms; --medio:200ms; --lento:300ms; --demorado:450ms;   /* --encaixa, --aperta e --demorado são novos */
+  --coluna:48rem; --lateral-l:288px;
+  --toque:44px;                 /* mínimo para dedo */
+  --alvo:32px; --alvo-p:28px;   /* altura de botão, linha de menu e campo; vira 44 no toque */
+  --z-fixo:10; --z-lateral:40; --z-voz:60; --z-camada:80; --z-aviso:90; --z-dica:95;
+}
+:root{--dir:1} [dir="rtl"]{--dir:-1}
+:root,[data-tema="claro"]{
+  color-scheme:light;
+  --fundo:#f7faf6; --lateral:#f0f4ee; --sup:#ffffff; --sup-2:#f1f5ef; --sup-3:#e6ede4; --campo:#ffffff;
+  --bolha:#e6ede4;   /* novo: a pergunta da pessoa */
+  --tinta:#121a15; --tinta-2:#354039; --tinta-3:#5a665e; --linha:rgb(22 34 27/.15); --linha-forte:rgb(22 34 27/.3); --linha-campo:#77847b;
+  --acento:#2f6b4f; --acento-forte:#1d4a35; --acento-suave:#e4efe8; --sobre-acento:#ffffff; --acento-vivo:#3f8f6b; --acento-botao:#2f6b4f; --sobre-botao:#ffffff;
+  --ok:#3d6b22; --ok-suave:#e9f1dc; --alerta:#75540f; --alerta-suave:#f6eedf; --perigo:#a73d39; --perigo-forte:#7f2c28; --perigo-suave:#f7ecec; --sobre-perigo:#ffffff;
+  --sup-inv:#121a15; --tinta-inv:#f7faf6;
+  --codigo-fundo:#fbfdfa; --selecao:#c3dfcf; --veu:rgb(14 22 17/.4);
+  --sombra-1:0 0 0 .5px rgb(22 34 27/.3),0 4px 20px rgb(0 0 0/.035); --sombra-foco:0 0 0 .5px rgb(22 34 27/.45),0 4px 20px rgb(0 0 0/.08); --sombra-2:0 0 0 .5px rgb(22 34 27/.12),0 8px 24px rgb(0 0 0/.12),0 2px 6px rgb(0 0 0/.06); --sombra-3:0 0 0 .5px rgb(22 34 27/.12),0 25px 50px -12px rgb(0 0 0/.25);
+}
+[data-tema="escuro"]{
+  color-scheme:dark;
+  --p-texto:380; --p-medio:470; --p-forte:560; --p-saudacao:300; --p-titulo:460;
+  --fundo:#1c231f; --lateral:#161c18; --sup:#252d28; --sup-2:#2d3630; --sup-3:#353f38; --campo:#252d28;
+  --bolha:#121a15;
+  --tinta:#f7faf6; --tinta-2:#bcc8bf; --tinta-3:#a2afa6; --linha:rgb(208 224 213/.15); --linha-forte:rgb(208 224 213/.3); --linha-campo:#829087;
+  --acento:#8cc4a5; --acento-forte:#cfe6d9; --acento-suave:#24392f; --sobre-acento:#0b2217; --acento-vivo:#5cae87; --acento-botao:#3a7d5e; --sobre-botao:#ffffff;
+  --ok:#8cc262; --ok-suave:#24401c; --alerta:#ddb055; --alerta-suave:#483a0f; --perigo:#f09a96; --perigo-forte:#f6b3b0; --perigo-suave:#542a28; --sobre-perigo:#2f0d0b;
+  --sup-inv:#f7faf6; --tinta-inv:#121a15;
+  --codigo-fundo:#202823; --selecao:#2f5a45; --veu:rgb(0 0 0/.5);
+  --sombra-1:0 0 0 .5px rgb(208 224 213/.3),0 4px 20px rgb(0 0 0/.14); --sombra-foco:0 0 0 .5px rgb(208 224 213/.45),0 4px 20px rgb(0 0 0/.24); --sombra-2:0 0 0 .5px rgb(208 224 213/.18),0 8px 24px rgb(0 0 0/.32),0 2px 6px rgb(0 0 0/.2); --sombra-3:0 0 0 .5px rgb(208 224 213/.15),0 25px 50px -12px rgb(0 0 0/.6);
+}
+[data-destaque="barro"]{--acento:#97501f;--acento-forte:#7b3f16;--acento-suave:#f7eddf;--selecao:#eed3b4;--acento-vivo:#c98342;--acento-botao:#a3562a}
+[data-destaque="erva"]{--acento:#55652a;--acento-forte:#43511d;--acento-suave:#edf1df;--selecao:#d9e2b8;--acento-vivo:#7f9447;--acento-botao:#64763a}
+[data-destaque="vinho"]{--acento:#8a2f45;--acento-forte:#6f2235;--acento-suave:#f7e6e9;--selecao:#eccad1;--acento-vivo:#b9536c;--acento-botao:#97374f}
+[data-destaque="mar"]{--acento:#1f6a68;--acento-forte:#165452;--acento-suave:#e0efed;--selecao:#bfdedb;--acento-vivo:#3f9b97;--acento-botao:#2b7a77}
+[data-tema="escuro"][data-destaque="barro"]{--acento:#e0a56b;--acento-forte:#ebbb8a;--acento-suave:#43331f;--sobre-acento:#271706;--selecao:#654a28}
+[data-tema="escuro"][data-destaque="erva"]{--acento:#b0c274;--acento-forte:#c3d48a;--acento-suave:#373d24;--sobre-acento:#1b2109;--selecao:#4b5530}
+[data-tema="escuro"][data-destaque="vinho"]{--acento:#e994a8;--acento-forte:#f2abbb;--acento-suave:#482a33;--sobre-acento:#330d17;--selecao:#613441}
+[data-tema="escuro"][data-destaque="mar"]{--acento:#7cc4c0;--acento-forte:#97d6d2;--acento-suave:#233f3e;--sobre-acento:#072423;--selecao:#2f5654}
+:root[data-fonte="simples"]{--fonte-chat:var(--fonte-ui);--t-chat:calc(1rem*var(--escala));--entrelinha-chat:1.6}
+/* leitura facilitada: letra larga e aberta que já vem no sistema, com mais ar entre letras e linhas */
+:root[data-fonte="acessivel"]{--fonte-chat:"Atkinson Hyperlegible",Verdana,"DejaVu Sans",var(--fonte-ui);--t-chat:calc(1rem*var(--escala));--entrelinha-chat:1.8;--letra-chat:.012em}
+:root[data-densidade="compacta"]{--alvo:28px;--alvo-p:26px}
+@media (max-width:760px),(pointer:coarse){:root,:root[data-densidade="compacta"]{--alvo:var(--toque);--alvo-p:36px}}

@@ -1,0 +1,106 @@
+{
+ "formato": "chat-ai-conversa",
+ "versao": 1,
+ "conversa": {
+  "id": "cmy7rrkjvnbkxoe",
+  "titulo": "Conversa feita na versão 1 9",
+  "tituloManual": false,
+  "criada": 1798492108747,
+  "mudada": 1798492108936,
+  "fixada": false,
+  "arquivada": false,
+  "pasta": null,
+  "provId": "demo",
+  "modelo": "demo-pensador",
+  "assistente": null,
+  "sistema": "",
+  "nos": {
+   "nmy7rrkm27ov1xz": {
+    "id": "nmy7rrkm27ov1xz",
+    "pai": null,
+    "papel": "user",
+    "pensamento": "",
+    "msPensando": 0,
+    "provId": null,
+    "modelo": null,
+    "uso": null,
+    "msPrimeiro": 0,
+    "ms": 0,
+    "estado": "ok",
+    "erro": null,
+    "criado": 1798492108826,
+    "voto": 0,
+    "favorita": false,
+    "partes": [
+     {
+      "tipo": "texto",
+      "texto": "Conversa feita na versão 1.9"
+     }
+    ],
+    "extra": {},
+    "filhos": [
+     "nmy7rrkmrdyrthf"
+    ],
+    "fontes": []
+   },
+   "nmy7rrkmrdyrthf": {
+    "id": "nmy7rrkmrdyrthf",
+    "pai": "nmy7rrkm27ov1xz",
+    "papel": "assistant",
+    "pensamento": "",
+    "msPensando": 4,
+    "provId": "demo",
+    "modelo": "demo-pensador",
+    "uso": {
+     "entrada": 922,
+     "cache": 0,
+     "saida": 107,
+     "raciocinio": 50,
+     "custo": 0
+    },
+    "msPrimeiro": 60,
+    "ms": 66,
+    "estado": "ok",
+    "erro": null,
+    "criado": 1798492108870,
+    "voto": 0,
+    "favorita": false,
+    "partes": [
+     {
+      "tipo": "texto",
+      "texto": "A demonstração não sabe responder a isso. Se quiser ver o app trabalhando, peça um site de restaurante, um jogo ou uma tabela; para o resto, abra os ajustes, escolha um provedor e cole a sua chave de API."
+     }
+    ],
+    "filhos": [],
+    "fontes": [],
+    "extra": {
+     "contexto": {
+      "tokens": 955,
+      "limite": 21870,
+      "cortadas": 0,
+      "resumida": false
+     },
+     "sugestoes": [
+      "Crie o site de um restaurante",
+      "Desenhe uma praia de manhã",
+      "Explique JavaScript para quem sabe HTML"
+     ]
+    }
+   }
+  },
+  "raizes": [
+   "nmy7rrkm27ov1xz"
+  ],
+  "folha": "nmy7rrkmrdyrthf",
+  "temporaria": false,
+  "rascunho": "",
+  "params": {
+   "temperatura": null,
+   "maxTokens": null,
+   "raciocinio": "auto",
+   "busca": false
+  },
+  "etiquetas": [],
+  "tituloIA": true
+ }
+}

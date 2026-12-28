@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Murmelyn",
+  "short_name": "Murmelyn",
+  "description": "Converse por texto ou voz com qualquer inteligência artificial usando a sua própria chave de API.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7faf6",
+  "theme_color": "#f7faf6",
+  "categories": ["productivity", "education", "utilities"],
+  "icons": [
+    { "src": "icones-app/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones-app/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones-app/icone-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

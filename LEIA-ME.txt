@@ -1,0 +1,99 @@
+MURMELYN
+Um chat de inteligência artificial feito só com HTML, CSS e JavaScript.
+
+
+COMO ABRIR
+1. Extraia o zip inteiro para uma pasta.
+2. Abra o arquivo index.html com dois cliques. Use o Chrome ou o Edge.
+3. Clique em "Conectar uma IA", escolha o provedor e cole a sua chave de API.
+Sem chave, o modo demonstração já deixa você testar tudo.
+
+
+ONDE FICAM AS SUAS CHAVES
+Só no seu navegador. Elas não vão para nenhum servidor meu nem de terceiros: a página fala
+direto com o provedor que você escolheu. Se quiser, crie um cofre com senha em Ajustes, Chaves.
+Nunca coloque uma chave dentro dos arquivos do projeto.
+
+
+CONEXÕES E FERRAMENTAS (MCP)
+Em Ajustes, Conexões, você liga servidores MCP e a pasta do seu projeto. A IA pede o seu ok
+antes de mexer em algo. Funciona daqui: servidor MCP por endereço que aceita páginas da web,
+com ou sem token. Servidor que roda por comando no computador precisa de uma ponte, e a tela
+monta o comando pronto. Servidor que só aceita login por janela (OAuth) ou que barra
+navegadores (CORS) não funciona. Gravar direto na pasta só no Chrome e no Edge do computador;
+nos outros, as mudanças saem num zip.
+
+
+O QUE FICA SALVO
+Conversas, conexões, chaves e escolhas ficam salvas sozinhas neste navegador, sem banco de dados.
+Só neste aparelho: para passar para outro, vá em Ajustes, Salvamento, baixe os seus dados e
+carregue o arquivo no outro aparelho. Limpar os dados do navegador apaga tudo, então ligue a
+cópia automática (Chrome e Edge do computador) ou baixe uma cópia de vez em quando.
+Versão nova: no Chrome e no Edge, trocar os arquivos mantém tudo. No Firefox e no Safari,
+use a mesma pasta e o mesmo nome, e baixe uma cópia antes.
+
+Conversas de uma versão 1.9 ou mais antiga: no Chrome e no Edge elas passam sozinhas.
+No Firefox e no Safari, baixe a cópia no arquivo antigo e carregue no novo, em
+Ajustes > Dados.
+
+
+IDIOMAS E MODO FÁCIL
+O app abre no idioma do seu navegador. Para trocar, vá em Ajustes, Idioma e facilidade. Lá também
+ficam o modo fácil (letra e botões grandes), o contraste alto e a leitura em voz alta.
+As traduções foram feitas por IA e podem ter erros.
+English: the app opens in your browser's language. Double-click index.html to start.
+
+
+DIA A DIA E COMUNIDADE
+Em Dia a dia há 17 tarefas prontas: escolha uma e responda as perguntas. Em Comunidade você
+compartilha um projeto por arquivo, link ou código, e vê tudo o que vem dentro antes de aceitar
+o de outra pessoa. Chaves nunca vão junto.
+
+
+GRÁFICOS, SLIDES, DOCUMENTOS E AGENDA
+Peça um gráfico, um diagrama ou slides, e eles aparecem na conversa. Os slides baixam em
+PowerPoint ou PDF. Em Biblioteca ficam os documentos, imagens e arquivos. Em Agenda você marca
+lembretes e pedidos para a IA. A agenda só funciona com o app aberto numa aba.
+No botão de mais também dá para desenhar, gravar uma reunião e melhorar o pedido.
+
+
+A IA CONTROLA O APP
+No botão de mais, ligue "IA controla o app" e peça: "põe o tema escuro e aumenta a letra".
+Ajuste comum muda na hora e tem Desfazer. O que é delicado (chaves, cofre, gastos, servidores MCP,
+pasta, apagar) mostra o que vai acontecer e espera você tocar em Permitir. O valor das chaves e
+senhas nunca vai para a IA: ela abre o campo certo e você cola. Se a conversa tiver arquivo, página
+da web, texto longo colado, projeto ou servidor MCP ligado, tudo espera o seu ok.
+Precisa de um modelo que use ferramentas. Não vale na conversa por voz.
+
+
+ARQUIVOS AO LADO E 3D
+No botão de mais, "Abrir ao lado" mostra modelo 3D (GLB, GLTF, STL, OBJ, PLY, FBX e 3MF),
+PDF, imagem, vídeo, fonte e código. Modelo que usa outros arquivos (.mtl, .bin, texturas):
+escolha todos juntos. GLB comprimido com Draco e textura KTX2 não abrem.
+
+
+VOZ
+O microfone precisa da sua permissão. Abrindo o arquivo direto do computador, o Chrome pode
+perguntar toda vez. No celular, o microfone só funciona com a página publicada em um endereço
+https (Vercel, Netlify ou GitHub Pages servem, e são grátis).
+
+
+PARA PUBLICAR
+Envie a pasta inteira para qualquer hospedagem de site estático. Não precisa instalar nada.
+Publicada em https, a página também pode ser instalada como aplicativo e abre sem internet.
+
+
+O QUE TEM NA PASTA
+index.html               a página
+css/tokens.css           cores, letras, tamanhos e tempos de animação: mude aqui para mudar tudo
+css/                     o visual de cada parte
+js/nucleo.js             a base que liga as partes
+js/provedores/           a ligação com cada IA
+js/voz/                  ouvir, falar e conversa em tempo real
+js/funcoes/              as funções extras, incluindo conexões MCP, pasta do projeto e oficina
+js/lib/tres.min.js       o motor 3D, lido só quando você abre um modelo
+css/robusto.css          sombras, estados e movimento que valem para todas as telas
+fontes/, icones-app/     letras e ícones
+sw.js                    faz abrir sem internet (mude o número da VERSAO a cada publicação)
+DESIGN.md                a tabela de cores, medidas e animações
+licencas/                licenças das peças livres usadas

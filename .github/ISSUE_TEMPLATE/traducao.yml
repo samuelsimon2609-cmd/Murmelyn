@@ -1,0 +1,12 @@
+name: Tradução / Translation
+description: "Corrigir um texto ou trazer um idioma. / Fix a text or bring a language."
+labels: [idiomas]
+body:
+  - type: input
+    id: idioma
+    attributes: { label: "Idioma / Language" }
+    validations: { required: true }
+  - type: textarea
+    id: textos
+    attributes: { label: "Texto errado e como deveria ser / Wrong text and how it should read", description: "Ou anexe o arquivo baixado em Ajustes, Idioma e facilidade. / Or attach the file downloaded in Settings." }
+    validations: { required: true }

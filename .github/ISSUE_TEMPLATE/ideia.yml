@@ -1,0 +1,11 @@
+name: Ideia / Idea
+description: "Uma função nova ou uma melhoria. / A new feature or improvement."
+labels: [ideia]
+body:
+  - type: textarea
+    id: problema
+    attributes: { label: "Que problema isso resolve? / What problem does it solve?" }
+    validations: { required: true }
+  - type: textarea
+    id: ideia
+    attributes: { label: "Como você imagina? / How would it work?" }

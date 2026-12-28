@@ -1,0 +1,15 @@
+name: Projeto para a galeria / Project for the gallery
+description: "Enviar um projeto da comunidade. / Send a community project."
+labels: [comunidade]
+body:
+  - type: textarea
+    id: arquivo
+    attributes: { label: "Anexe o arquivo .murmelyn.json e diga para que serve / Attach the .murmelyn.json file and say what it is for" }
+    validations: { required: true }
+  - type: checkboxes
+    id: regras
+    attributes:
+      label: "Antes de enviar / Before sending"
+      options:
+        - { label: "Li o arquivo inteiro e ele não tem chave, senha nem dado pessoal. / I read the whole file: no keys, passwords or personal data.", required: true }
+        - { label: "O texto é meu ou posso publicá-lo, e aceito a licença CC0. / The text is mine or I may publish it, under CC0.", required: true }

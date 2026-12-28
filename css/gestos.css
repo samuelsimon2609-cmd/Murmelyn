@@ -1,0 +1,52 @@
+/* Continuidade: o que o CSS resolve sozinho. js/gestos.js cuida do resto. Tudo some com html.calmo (css/movimento.css). */
+.ges-saindo{position:absolute;z-index:2;overflow:hidden;pointer-events:none;will-change:opacity,transform}
+#palco .palco-topo{touch-action:none} .aviso{touch-action:pan-y}
+/* abrir e fechar: a altura acompanha o conteúdo em toda dobra do app */
+@supports selector(::details-content){
+  details{interpolate-size:allow-keywords}
+  details::details-content{height:0;opacity:0;overflow:clip;transition:height var(--lento) var(--encaixa),opacity var(--medio),content-visibility var(--lento) allow-discrete}
+  details[open]::details-content{height:auto;opacity:1}
+}
+/* a bandeja de anexos e a fila abrem espaço em vez de pular */
+@supports (interpolate-size:allow-keywords){
+  .cmp-bandeja,.cmp-fila,.doc-saida{interpolate-size:allow-keywords;transition:height var(--lento) var(--encaixa),opacity var(--medio),display var(--lento) allow-discrete,padding var(--lento) var(--encaixa)}
+  :is(.cmp-bandeja,.cmp-fila,.doc-saida)[hidden]{height:0;min-height:0;opacity:0;padding-block:0;border-width:0;overflow:clip}
+  @starting-style{:is(.cmp-bandeja,.cmp-fila,.doc-saida):not([hidden]){height:0;min-height:0;opacity:0}}
+}
+/* o campo trabalhando enquanto a IA reescreve o pedido: a borda respira, o texto recua */
+html:not(.calmo) .cmp--mexendo{animation:cmp-mexe 1.3s ease-in-out infinite alternate} .cmp--mexendo .cmp-campo{opacity:.55;transition:opacity var(--medio)} @keyframes cmp-mexe{to{box-shadow:0 0 0 2px var(--acento-vivo),0 6px 22px rgb(0 0 0/.06)}}
+/* gráficos: cada marca cresce da linha de base; diagramas se montam na ordem da leitura */
+@media (prefers-reduced-motion:no-preference){
+  html:not(.calmo) .gf-entra .gf-barra{transform-box:fill-box;transform-origin:50% 100%;animation:gf-sobe var(--demorado) var(--sai) both;animation-delay:calc(var(--i)*22ms)}
+  html:not(.calmo) .gf-entra .gf-barra--desce{transform-origin:50% 0} html:not(.calmo) .gf-entra .gf-barra--lado{transform-origin:0 50%;animation-name:gf-estica}
+  html:not(.calmo) .gf-entra .gf-linha{stroke-dasharray:1;animation:gf-risca 900ms var(--encaixa) both;animation-delay:calc(var(--i)*90ms)} html:not(.calmo) .gf-entra :is(.gf-area,.gf-ponto){animation:aparece var(--demorado) ease-out both 380ms}
+  html:not(.calmo) .gf-entra .gf-fatia{transform-origin:50% 50%;transform-box:view-box;animation:gf-gira var(--demorado) var(--sai) both;animation-delay:calc(var(--i)*40ms)}
+  html:not(.calmo) .gf-entra .gf-peca{animation:gf-peca var(--lento) var(--sai) both;animation-delay:calc(var(--i)*32ms)} html:not(.calmo) .gf-entra :is(.gf-fio,.gf-ramo){animation:aparece var(--demorado) ease-out both;animation-delay:calc(var(--i)*36ms + 120ms)}
+  html:not(.calmo) .sld-chega :is(li,tr,.sld-legenda){animation:chega var(--demorado) var(--sai) both;animation-delay:calc(var(--i,0)*45ms + 110ms)}
+}
+@keyframes gf-sobe{from{transform:scaleY(0)}} @keyframes gf-estica{from{transform:scaleX(0)}} @keyframes gf-risca{from{stroke-dashoffset:1}to{stroke-dashoffset:0}} @keyframes gf-gira{from{opacity:0;transform:rotate(-24deg)}} @keyframes gf-peca{from{opacity:0;transform:translateY(6px)}}
+/* cartões e linhas clicáveis afundam um pouco, como os botões */
+@media (hover:hover){:is(.com-cartao,.bib-abrir,.blv-op){transition:background-color var(--rapido),box-shadow var(--medio) var(--sai),translate var(--medio) var(--sai),scale var(--rapido) var(--sai)} .bib-abrir:hover{translate:0 -2px}}
+:is(.com-cartao,.dia-cartao,.bib-abrir,.age-txt,.blv-op):active{scale:.985}
+
+/* a conversa termina de sair enquanto a tela nova entra */
+:is(#fio,#rodape).ges-indo[hidden]{display:block!important;position:absolute;z-index:0;inset-block-start:var(--ges-t);left:var(--ges-l);width:var(--ges-w);height:var(--ges-h);overflow:hidden;pointer-events:none}
+/* rolagem: o título grande recolhe para o topo e os cartões assentam ao entrar. Roda no compositor, sem JavaScript */
+@supports (animation-timeline:view()) and (timeline-scope:--vista){
+  html:not(.calmo) #principal{timeline-scope:--vista} html:not(.calmo) #vista{scroll-timeline:--vista block}
+  html:not(.calmo) #principal:has(#vista:not([hidden]) .dia-topo h1) .topo-vista{animation:ges-titulo linear both;animation-timeline:--vista;animation-range:24px 80px}
+  html:not(.calmo) #vista .dia-topo :is(h1,h1+p){animation:ges-recolhe linear both;animation-timeline:--vista;animation-range:0 104px;transform-origin:0 100%}
+  html:not(.calmo) #vista :is(.dia-grade,.com-grade,.bib-ul,.orgp-grade,.crc-grade,.age-ul)>*{animation:ges-assenta linear both;animation-timeline:view();animation-range:entry 0% entry 85%}
+}
+@keyframes ges-titulo{from{opacity:0;transform:translateY(8px)}} @keyframes ges-recolhe{to{opacity:0;transform:translateY(-6px) scale(.96)}} @keyframes ges-assenta{from{opacity:.4;transform:translateY(12px)}}
+/* no toque não há passar o mouse: a linha acende na hora em que o dedo encosta e apaga devagar quando ele sai */
+@media (hover:none){
+  html:not(.calmo) :is(.lat-item,.lat-conta,.lat-conv,.aj-item,.menu-item,.age-item,.ast-linha,.prm-item){transition:background-color 420ms var(--sai)}
+  :is(.lat-item,.lat-conta,.lat-conv,.aj-item,.menu-item,.age-item,.ast-linha,.prm-item):active{background-color:var(--sup-3);transition-duration:0s!important}
+}
+/* celular: a página cede um pouco quando a barra abre, e os ajustes andam para dentro e para fora */
+@media (max-width:760px){
+  html:not(.calmo) #principal{transition:transform var(--lento) var(--sai)} html:not(.calmo) .lat-aberta #principal{transform:translateX(calc(20px*var(--dir)))}
+  html:not(.calmo) .aj[data-nivel=secao] .aj-corpo{animation:ges-dentro var(--lento) var(--sai) both} html:not(.calmo) .aj[data-nivel=lista] .aj-nav{animation:ges-fora var(--lento) var(--sai) both}
+}
+@keyframes ges-dentro{from{opacity:0;transform:translateX(calc(28px*var(--dir)))}} @keyframes ges-fora{from{opacity:0;transform:translateX(calc(-20px*var(--dir)))}}

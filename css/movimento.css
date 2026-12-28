@@ -1,0 +1,70 @@
+/* Murmelyn: movimento. O que o CSS resolve sozinho; o resto está em js/movimento.js */
+
+/* Texto que chega: as últimas letras entram claras e escurecem. O navegador pinta por cima, sem mexer no layout. */
+::highlight(mov-tinta-1){color:color-mix(in srgb,var(--tinta) 0%,var(--fundo))}
+::highlight(mov-tinta-2){color:color-mix(in srgb,var(--tinta) 28%,var(--fundo))}
+::highlight(mov-tinta-3){color:color-mix(in srgb,var(--tinta) 58%,var(--fundo))}
+::highlight(mov-tinta-4){color:color-mix(in srgb,var(--tinta) 82%,var(--fundo))}
+
+/* Cópias que voam por cima da página */
+.mov-fantasma{pointer-events:none;user-select:none;transform-origin:50% 60%;will-change:transform}
+.mov-velho{pointer-events:none}
+
+/* Erro: o tremor vem do JavaScript, e a cor garante o recado para quem prefere pouco movimento */
+.mov-erro{border-color:var(--perigo) !important}
+
+/* O aperto vem de js/movimento.js: o :active do CSS fica só de reserva, para não encolher duas vezes */
+html.mov-js :is(.btn,.btn-ic):active:not(:disabled){transform:none}
+
+/* A gota */
+.gota,.gota-svg{display:block;flex:none}
+.gota{pointer-events:none}
+.gota-svg{fill:currentColor}
+
+/* Ícones que respondem ao mouse: cada um faz o gesto do que ele significa, curto e uma vez só */
+@media (hover:hover){
+  :is(.btn,.btn-ic,.lat-item,.lat-conta,.aj-item,.menu-item,.inicio-tema,.cmp-modelo,.topo-titulo,.selecao) .ic{transition:transform var(--lento) var(--mola),color var(--rapido)}
+  :is(.btn,.btn-ic,.lat-item,.menu-item):hover :is(.ic-conversa-nova,.ic-editar,.ic-caneta,.ic-pincel){transform:translate(1px,-1px) rotate(-7deg)}
+  .inicio-tema:hover :is(.ic-caneta,.ic-livro,.ic-calendario){transform:rotate(-8deg) scale(1.06)}
+  .inicio-tema:hover :is(.ic-codigo,.ic-globo,.ic-onda){transform:scale(1.12)}
+  :is(.btn,.btn-ic,.lat-item,.menu-item):hover .ic-buscar{transform:translate(-1px,-1px) scale(1.07)}
+  :is(.btn,.btn-ic,.lat-item,.lat-conta,.menu-item):hover :is(.ic-ajustes,.ic-engrenagem){transform:rotate(40deg)}
+  :is(.btn,.btn-ic,.menu-item):hover :is(.ic-refazer,.ic-sincronizar,.ic-sincronia){transform:rotate(-70deg)}
+  :is(.btn,.btn-ic,.lat-item,.menu-item):hover :is(.ic-pasta,.ic-imagens,.ic-copiar,.ic-biblioteca,.ic-camadas){transform:translateY(-1.5px)}
+  :is(.btn,.btn-ic,.lat-item,.menu-item):hover :is(.ic-grade,.ic-assistente,.ic-comparar,.ic-equipe,.ic-grafico){transform:scale(1.09)}
+  :is(.btn,.btn-ic,.menu-item):hover :is(.ic-baixar,.ic-ir-fim){transform:translateY(2px)} :is(.btn,.btn-ic,.menu-item):hover :is(.ic-subir,.ic-joinha,.ic-compartilhar){transform:translateY(-2px)}
+  :is(.btn,.btn-ic,.menu-item):hover .ic-desjoinha{transform:translateY(2px)}
+  :is(.btn,.btn-ic,.menu-item):hover :is(.ic-externo,.ic-tela-cheia){transform:translate(1px,-1px)}
+  :is(.btn,.btn-ic):hover .ic-seta-direita{transform:translateX(2px)} :is(.btn,.btn-ic):hover :is(.ic-seta-esquerda,.ic-voltar){transform:translateX(-2px)}
+  :is(.btn,.btn-ic,.menu-item):hover .ic-lixo{transform:rotate(-6deg) translateY(-1px)}
+  .btn-ic:hover .ic-fechar{transform:rotate(90deg)}
+  .btn-ic:hover :is(.ic-microfone,.ic-alto-falante){transform:scale(1.1)}
+  .cmp-agir:hover .ic-onda{animation:mov-onda 700ms var(--sai)}
+  .cmp-agir[data-estado=enviar]:hover .ic-enviar{transform:translateY(-1.5px)}
+}
+@keyframes mov-onda{0%,100%{transform:none}30%{transform:scaleY(.55)}65%{transform:scaleY(1.2)}}
+/* o mais vira um xis enquanto o menu dele está aberto, e a setinha acompanha o que ela abriu */
+.btn-ic .ic-mais{transition:transform var(--lento) var(--mola)!important} .btn-ic[data-aberto] .ic-mais{transform:rotate(45deg)!important}
+:is(.cmp-modelo,.topo-titulo) .ic-seta-baixo{transition:transform var(--lento) var(--mola)} :is(.cmp-modelo,.topo-titulo)[data-aberto] .ic-seta-baixo{transform:rotate(180deg)}
+/* linhas de menu e da lista chegam em sequência curta; passa das oito e entram juntas */
+.menu .menu-item{animation:mov-linha var(--medio) var(--sai) both} .menu .menu-item:nth-child(2){animation-delay:14ms} .menu .menu-item:nth-child(3){animation-delay:28ms} .menu .menu-item:nth-child(4){animation-delay:42ms} .menu .menu-item:nth-child(5){animation-delay:56ms} .menu .menu-item:nth-child(6){animation-delay:70ms} .menu .menu-item:nth-child(n+7){animation-delay:84ms}
+@keyframes mov-linha{from{opacity:0;transform:translateY(4px)}}
+/* interruptor e caixa respondem no próprio traço */
+.caixa-marca .ic path,.caixa-marca .ic polyline{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset var(--lento) var(--sai)} .caixa input:checked~.caixa-marca .ic :is(path,polyline){stroke-dashoffset:0}
+
+/* Troca de tema em círculo. Os cliques atravessam, e um toque pula o resto */
+::view-transition{pointer-events:none}
+.mov-tema::view-transition-old(root),.mov-tema::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.mov-tema::view-transition-old(root){z-index:0}
+.mov-tema::view-transition-new(root){z-index:1}
+.mov-tema *,.mov-tema ::before,.mov-tema ::after{transition:none !important}
+
+/* Pouco movimento: ficam cor e opacidade, saem deslocamento, escala, desfoque e tudo que se repete sozinho */
+html.calmo{scroll-behavior:auto}
+html.calmo *,html.calmo ::before,html.calmo ::after{
+  transition-property:opacity,color,background-color,border-color,outline-color,fill,stroke,visibility !important;
+  animation-duration:1ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;scroll-behavior:auto !important;
+}
+/* A espera ainda precisa dizer que está viva: respira só na opacidade, bem devagar */
+html.calmo .gota[data-estado=pensando],html.calmo .gota[data-estado=conectando],html.calmo .girando{animation:mov-calma 2.4s ease-in-out infinite !important}
+@keyframes mov-calma{0%,100%{opacity:1}50%{opacity:.5}}

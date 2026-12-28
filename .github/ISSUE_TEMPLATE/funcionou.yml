@@ -1,0 +1,20 @@
+name: Testei um provedor / Provider test
+description: "Conte se funcionou, mesmo quando deu tudo certo. / Tell us if it worked, even if everything was fine."
+labels: [teste]
+body:
+  - type: markdown
+    attributes: { value: "**Não cole a sua chave.** / **Don't paste your key.**" }
+  - type: input
+    id: provedor
+    attributes: { label: "Provedor e modelo / Provider and model" }
+    validations: { required: true }
+  - type: input
+    id: onde
+    attributes: { label: "Navegador e aparelho / Browser and device" }
+    validations: { required: true }
+  - type: checkboxes
+    id: oque
+    attributes: { label: "O que funcionou? / What worked?", options: [{ label: "Conversa / Chat" }, { label: "Busca na web / Web search" }, { label: "Imagens e PDF / Images and PDF" }, { label: "Voz / Voice" }, { label: "Ferramentas e MCP / Tools and MCP" }] }
+  - type: textarea
+    id: notas
+    attributes: { label: "Algo estranho? / Anything odd?" }

@@ -1,0 +1,52 @@
+/* Memória e personalização. Classes comuns vêm de css/ui.css; aqui só o que é desta parte. */
+
+/* ---------- linha embaixo da mensagem ---------- */
+.mem-linha{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--e3);min-width:0;margin-block-start:var(--e1);font-size:var(--t-sm);line-height:1.4;color:var(--tinta-3)}
+.msg--eu .mem-linha{justify-content:flex-end} .msg--ia .mem-linha{margin-inline-start:calc(var(--e2)*-1)}
+.mem-guardou{display:flex;align-items:center;min-width:0;max-width:100%}
+.mem-nota{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:min(100%,30rem);min-height:var(--alvo-p);padding-inline:var(--e2);border-radius:var(--r-sm);transition:background-color var(--rapido),color var(--rapido)}
+.mem-nota>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem-desfazer{flex:none;min-height:var(--alvo-p);padding-inline:var(--e2);border-radius:var(--r-sm);font-weight:var(--p-medio);color:var(--acento)}
+.mem-nota[data-aberto]{background:var(--sup-3);color:var(--tinta)}
+@media (hover:hover){.mem-nota:hover{background:var(--sup-3);color:var(--tinta)} .mem-desfazer:hover{background:var(--acento-suave);color:var(--acento-forte)}}
+
+.mem-curta{display:grid;gap:1px;max-height:min(40vh,280px);margin-inline:calc(var(--e2)*-1);overflow-y:auto;overscroll-behavior:contain}
+.mem-curta-bt{display:block;width:100%;min-height:var(--alvo-p);padding:6px var(--e2);border-radius:var(--r-sm);line-height:1.45;overflow-wrap:anywhere}
+@media (hover:hover){.mem-curta-bt:hover{background:var(--sup-2)}}
+.mem-curta-pe{display:flex;flex-wrap:wrap;gap:var(--e1);margin-block-start:var(--e2);margin-inline:-11px}
+
+/* ---------- personalização ---------- */
+.mem-campos{display:grid;gap:var(--e4);padding-block:var(--e3)}
+.mem-campo--curto{max-width:20rem}
+/* a amostra vem depois das escolhas: quando ela cresce, nenhum controle sai de baixo do mouse */
+.mem-exemplo{display:grid;gap:var(--e3);margin-block:var(--e4);padding:var(--e4) var(--e5) var(--e5);border-radius:var(--r-lg);background:var(--fundo);border:1px solid var(--linha)}
+.mem-exemplo figcaption{font-size:var(--t-sm);color:var(--tinta-2)}
+.mem-exemplo-resposta{min-height:9rem}
+.mem-instrucao{font-size:var(--t-sm);color:var(--tinta-2)} .mem-instrucao summary{width:fit-content;min-height:var(--alvo-p);align-content:center;border-radius:var(--r-xs);cursor:pointer}
+.mem-regra{margin-block-start:var(--e1);padding:var(--e3) var(--e4);border-radius:var(--r-sm);background:var(--codigo-fundo);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.mem-estilos{padding-block:var(--e2);margin-inline:-10px} .grupo-linhas>.mem-estilos,.grupo-linhas>.mem-linha-bt{border-block-start:0}
+.mem-linha-bt{padding-block:var(--e2)}
+
+/* ---------- lista de lembranças ---------- */
+.mem-guardado{display:grid;gap:var(--e3);padding-block:var(--e3)}
+.mem-nova{display:flex;align-items:flex-start;gap:var(--e2)} .mem-nova .campo{flex:1}
+.mem-lista{display:grid;margin-inline:-10px;min-width:0}
+.mem-item{display:flex;align-items:flex-start;gap:2px;min-width:0;padding-inline-end:var(--e1);border-radius:var(--r-sm);transition:background-color var(--rapido)}
+.mem-item+.mem-item{border-block-start:1px solid var(--linha);border-start-start-radius:0;border-start-end-radius:0}
+.mem-texto{flex:1;display:grid;gap:2px;min-width:0;padding:10px;border-radius:var(--r-sm);line-height:1.45} .mem-texto>span{overflow-wrap:anywhere}
+.mem-meta{font-size:var(--t-sm);color:var(--tinta-3)}
+.mem-item>.btn-ic{margin-block-start:var(--e1)} .mem-item.desligada .mem-texto>span:first-child{color:var(--tinta-3);text-decoration:line-through;text-decoration-thickness:1px}
+@media (hover:hover) and (pointer:fine){
+  .mem-item:hover{background:var(--sup-2)}
+  .mem-item>.btn-ic:not([aria-pressed=true],[data-aberto]){opacity:0} .mem-item:is(:hover,:focus-within)>.btn-ic{opacity:1!important}
+}
+.mem-item--edita{display:grid;gap:var(--e2);padding:var(--e2) 10px var(--e3);background:none!important}
+.mem-edita-pe{display:flex;justify-content:flex-end;gap:var(--e2)}
+.mem-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e2) var(--e4)} .mem-pe .btn{margin-inline-start:auto}
+.mem-guardado .vazio{padding-block:var(--e6)}
+
+/* ---------- ajustes da conversa ---------- */
+.mem-conv{display:grid;gap:var(--e4);min-width:0}
+.mem-conv .campo-caixa--area .entrada{max-height:26vh}
+.mem-conv-liga{border-block-start:1px solid var(--linha);padding-block-start:var(--e2)}
+@media (max-width:760px){.mem-exemplo{padding-inline:var(--e4)} .mem-item>.btn-ic{margin-block-start:0}}

@@ -1,0 +1,106 @@
+{
+ "formato": "chat-ai-conversa",
+ "versao": 1,
+ "conversa": {
+  "id": "cmy7r5kpupmvyng",
+  "titulo": "Conversa feita na versão 1 8",
+  "tituloManual": false,
+  "criada": 1798491082530,
+  "mudada": 1798491082679,
+  "fixada": false,
+  "arquivada": false,
+  "pasta": null,
+  "provId": "demo",
+  "modelo": "demo-pensador",
+  "assistente": null,
+  "sistema": "",
+  "nos": {
+   "nmy7r5krloply5u": {
+    "id": "nmy7r5krloply5u",
+    "pai": null,
+    "papel": "user",
+    "pensamento": "",
+    "msPensando": 0,
+    "provId": null,
+    "modelo": null,
+    "uso": null,
+    "msPrimeiro": 0,
+    "ms": 0,
+    "estado": "ok",
+    "erro": null,
+    "criado": 1798491082593,
+    "voto": 0,
+    "favorita": false,
+    "partes": [
+     {
+      "tipo": "texto",
+      "texto": "Conversa feita na versão 1.8"
+     }
+    ],
+    "extra": {},
+    "filhos": [
+     "nmy7r5ks7023hnl"
+    ],
+    "fontes": []
+   },
+   "nmy7r5ks7023hnl": {
+    "id": "nmy7r5ks7023hnl",
+    "pai": "nmy7r5krloply5u",
+    "papel": "assistant",
+    "pensamento": "",
+    "msPensando": 4,
+    "provId": "demo",
+    "modelo": "demo-pensador",
+    "uso": {
+     "entrada": 922,
+     "cache": 0,
+     "saida": 101,
+     "raciocinio": 50,
+     "custo": 0
+    },
+    "msPrimeiro": 44,
+    "ms": 50,
+    "estado": "ok",
+    "erro": null,
+    "criado": 1798491082629,
+    "voto": 0,
+    "favorita": false,
+    "partes": [
+     {
+      "tipo": "texto",
+      "texto": "Nenhuma IA leu a sua pergunta: aqui só existem respostas prontas. Com uma chave de API, você faz a mesma pergunta e ela é respondida. O Google Gemini e o OpenRouter têm uso gratuito."
+     }
+    ],
+    "filhos": [],
+    "fontes": [],
+    "extra": {
+     "contexto": {
+      "tokens": 955,
+      "limite": 21870,
+      "cortadas": 0,
+      "resumida": false
+     },
+     "sugestoes": [
+      "Crie o site de um restaurante",
+      "Desenhe uma praia de manhã",
+      "Explique JavaScript para quem sabe HTML"
+     ]
+    }
+   }
+  },
+  "raizes": [
+   "nmy7r5krloply5u"
+  ],
+  "folha": "nmy7r5ks7023hnl",
+  "temporaria": false,
+  "rascunho": "",
+  "params": {
+   "temperatura": null,
+   "maxTokens": null,
+   "raciocinio": "auto",
+   "busca": false
+  },
+  "etiquetas": [],
+  "tituloIA": true
+ }
+}

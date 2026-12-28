@@ -1,0 +1,18 @@
+{
+  "tipo": "chatai-assistente",
+  "versao": 1,
+  "assistente": {
+    "nome": "Ajudante da 1.9",
+    "icone": "assistente",
+    "descricao": "",
+    "abertura": "",
+    "instrucoes": "Responda curto.",
+    "inicios": [],
+    "tracos": [],
+    "fala": "",
+    "modelo": null,
+    "params": {},
+    "grupo": "meu",
+    "amostra": null
+  }
+}

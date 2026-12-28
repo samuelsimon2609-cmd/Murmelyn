@@ -1,0 +1,29 @@
+{
+  "name": "murmelyn",
+  "version": "1.10.0",
+  "private": true,
+  "type": "module",
+  "description": "Todas as suas IAs em um único arquivo HTML, sem servidor.",
+  "license": "MIT",
+  "author": "Samuel Simon de Mello",
+  "homepage": "https://github.com/samuelsimon2609-cmd/murmelyn#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samuelsimon2609-cmd/murmelyn.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node ferramentas/testar.mjs",
+    "montar": "node ferramentas/montar.mjs",
+    "conferir": "node ferramentas/conferir.mjs",
+    "idiomas": "node idiomas/gerar.mjs",
+    "comunidade": "node comunidade/juntar.mjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^31.3.0"
+  }
+}

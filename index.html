@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Murmelyn</title>
+<meta name="description" content="Converse por texto ou voz com qualquer inteligência artificial usando a sua própria chave de API.">
+<meta name="theme-color" content="#f7faf6">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="manifest" href="manifesto.webmanifest">
+<link rel="apple-touch-icon" href="icones-app/apple-touch-180.png">
+<script>try{var t=JSON.parse(localStorage.getItem('murmelyn:p:tema')||localStorage.getItem('chatai:p:tema')||'"auto"');document.documentElement.dataset.tema=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro'):t}catch(e){}</script>
+<style id="primeira-pintura">html{background:#f7faf6}html[data-tema=escuro]{background:#1c231f}#primeira{position:fixed;inset:0;display:grid;place-items:center;color:#3f8f6b;pointer-events:none;transition:opacity .24s,visibility 0s .24s}html[data-tema=escuro] #primeira{color:#5cae87}.pronto #primeira{opacity:0;visibility:hidden}.calmo #primeira{transition:none}</style>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/casca.css">
+<link rel="stylesheet" href="css/mensagens.css">
+<link rel="stylesheet" href="css/movimento.css">
+<link rel="stylesheet" href="css/marca.css">
+<link rel="stylesheet" href="css/voz.css">
+<link rel="stylesheet" href="css/funcoes/palco.css">
+<link rel="stylesheet" href="css/funcoes/arquivos.css">
+<link rel="stylesheet" href="css/funcoes/organizacao.css">
+<link rel="stylesheet" href="css/funcoes/assistentes.css">
+<link rel="stylesheet" href="css/funcoes/comparar.css">
+<link rel="stylesheet" href="css/funcoes/equipe.css">
+<link rel="stylesheet" href="css/funcoes/memoria.css">
+<link rel="stylesheet" href="css/funcoes/uso.css">
+<link rel="stylesheet" href="css/funcoes/dados.css">
+<link rel="stylesheet" href="css/funcoes/comecar.css">
+<link rel="stylesheet" href="css/funcoes/escolha.css">
+<link rel="stylesheet" href="css/funcoes/comandos.css">
+<link rel="stylesheet" href="css/funcoes/respostas.css">
+<link rel="stylesheet" href="css/funcoes/ferramentas.css">
+<link rel="stylesheet" href="css/funcoes/oficina.css">
+<link rel="stylesheet" href="css/funcoes/visor.css">
+<link rel="stylesheet" href="css/funcoes/todos.css">
+<link rel="stylesheet" href="css/funcoes/completo.css">
+<link rel="stylesheet" href="css/funcoes/trabalho.css">
+<link rel="stylesheet" href="css/robusto.css">
+<link rel="stylesheet" href="css/gestos.css">
+</head>
+<body>
+<div id="primeira" aria-hidden="true"><svg viewBox="0 0 100 100" width="44" height="44"><path fill="currentColor" d="M20.3 38.5C22.3 21.6 35.6 8.3 52.5 6.3C69.4 4.2 85.5 13.9 91.5 29.7C97.6 45.6 92.1 63.6 78.2 73.3C54.5 89.9 38 92 7 94C18 82 16.6 68.3 20.3 38.5Z"/></svg></div>
+<a class="pular-para" href="#campo" data-t="Ir para o campo de mensagem">Ir para o campo de mensagem</a>
+<div id="app">
+  <aside id="lateral" aria-label="Conversas" data-t-rotulo="Conversas"></aside>
+  <main id="principal">
+    <header id="topo"></header>
+    <section id="fio" aria-label="Conversa" data-t-rotulo="Conversa" tabindex="-1"></section>
+    <section id="vista" hidden></section>
+    <footer id="rodape"></footer>
+  </main>
+  <aside id="palco" aria-label="Prévia" data-t-rotulo="Prévia" hidden></aside>
+</div>
+<div id="voz" hidden></div>
+<div id="camadas"></div>
+<div id="avisos" role="region" aria-label="Avisos" data-t-rotulo="Avisos"></div>
+<div id="estado-leitor" class="so-leitor" role="status" aria-live="polite"></div>
+<noscript><style>#primeira{display:none}</style>O Murmelyn precisa de JavaScript. Abra o arquivo no Chrome, no Edge ou no Safari.<br>Murmelyn needs JavaScript. Open this file in Chrome, Edge or Safari.</noscript>
+<script src="js/anima.js"></script>
+<script src="js/lib/marked.min.js"></script>
+<script src="js/lib/purify.min.js"></script>
+<script src="js/lib/highlight.min.js"></script>
+<script src="js/lib/katex.min.js"></script>
+<script src="js/mudanca.js"></script>
+<script src="js/idioma.js"></script>
+<script src="js/idiomas/en.js"></script>
+<script src="js/idiomas/es.js"></script>
+<script src="js/idiomas/zh.js"></script>
+<script src="js/idiomas/hi.js"></script>
+<script src="js/idiomas/ar.js"></script>
+<script src="js/idiomas/fr.js"></script>
+<script src="js/idiomas/ru.js"></script>
+<script src="js/idiomas/id.js"></script>
+<script src="js/idiomas/de.js"></script>
+<script src="js/idiomas/ja.js"></script>
+<script src="js/idiomas/tr.js"></script>
+<script src="js/idiomas/ko.js"></script>
+<script src="js/idiomas/it.js"></script>
+<script src="js/nucleo.js"></script>
+<script src="js/icones.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/movimento.js"></script>
+<script src="js/gota.js"></script>
+<script src="js/sons.js"></script>
+<script src="js/marca.js"></script>
+<script src="js/provedores/registro.js"></script>
+<script src="js/provedores/compativel.js"></script>
+<script src="js/provedores/openai.js"></script>
+<script src="js/provedores/anthropic.js"></script>
+<script src="js/provedores/gemini.js"></script>
+<script src="js/provedores/demo-mundo.js"></script>
+<script src="js/provedores/demo.js"></script>
+<script src="js/conversas.js"></script>
+<script src="js/markdown.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/casca.js"></script>
+<script src="js/compositor.js"></script>
+<script src="js/mensagens.js"></script>
+<script src="js/voz/audio.js"></script>
+<script src="js/voz/fala.js"></script>
+<script src="js/voz/conversa.js"></script>
+<script src="js/voz/tempo-real.js"></script>
+<script src="js/voz/tela.js"></script>
+<script src="js/funcoes/palco.js"></script>
+<script src="js/funcoes/arquivos.js"></script>
+<script src="js/funcoes/organizacao.js"></script>
+<script src="js/funcoes/assistentes.js"></script>
+<script src="js/funcoes/comparar.js"></script>
+<script src="js/funcoes/equipe.js"></script>
+<script src="js/funcoes/memoria.js"></script>
+<script src="js/funcoes/uso.js"></script>
+<script src="js/funcoes/dados.js"></script>
+<script src="js/funcoes/comecar.js"></script>
+<script src="js/funcoes/escolha.js"></script>
+<script src="js/funcoes/comandos.js"></script>
+<script src="js/funcoes/respostas.js"></script>
+<script src="js/funcoes/mcp.js"></script>
+<script src="js/funcoes/ferramentas.js"></script>
+<script src="js/funcoes/pasta.js"></script>
+<script src="js/funcoes/oficina.js"></script>
+<script src="js/funcoes/visor.js"></script>
+<script src="js/funcoes/salvar.js"></script>
+<script src="js/funcoes/entrega.js"></script>
+<script src="js/funcoes/atividade.js"></script>
+<script src="js/funcoes/essenciais.js"></script>
+<script src="js/funcoes/blocos.js"></script>
+<script src="js/funcoes/graficos.js"></script>
+<script src="js/funcoes/slides.js"></script>
+<script src="js/funcoes/documentos.js"></script>
+<script src="js/funcoes/agenda.js"></script>
+<script src="js/funcoes/fontes.js"></script>
+<script src="js/funcoes/trabalho.js"></script>
+<script src="js/funcoes/avisos.js"></script>
+<script src="js/funcoes/lote.js"></script>
+<script src="js/funcoes/extras.js"></script>
+<script src="js/funcoes/desenho.js"></script>
+<script src="js/funcoes/gravador.js"></script>
+<script src="js/funcoes/diaadia.js"></script>
+<script src="js/funcoes/tradutor.js"></script>
+<script src="js/comunidade-inicial.js"></script>
+<script src="js/funcoes/comunidade.js"></script>
+<script src="js/funcoes/idiomas.js"></script>
+<script src="js/funcoes/controle.js"></script>
+<script src="js/funcoes/achados.js"></script>
+<script src="js/funcoes/apps.js"></script>
+<script src="js/fluidez.js"></script>
+<script src="js/gestos.js"></script>
+<script>CA.iniciar();</script>
+</body>
+</html>

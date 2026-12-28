@@ -1,0 +1,86 @@
+/* Murmelyn: ações nas respostas. Prefixo .rsp-. O porquê de cada peça está em js/funcoes/respostas.js. */
+
+/* ---------- barra de ações ---------- */
+/* a seta encosta no Refazer: as duas formam um controle só */
+.msg-acao[data-acao=refazer-opcoes]{width:20px;margin-inline-start:-3px}
+.msg-acao[data-acao=refazer-opcoes] svg{width:14px;height:14px}
+.msg-acao[aria-pressed=true]{background:none;color:var(--acento)}
+.msg-acao[aria-pressed=true]:is([data-acao=joinha],[data-acao=desjoinha]) svg{fill:color-mix(in srgb,currentColor 22%,transparent)}
+@media (hover:hover){.msg-acao[aria-pressed=true]:hover:not(:disabled){background:var(--sup-3);color:var(--acento-forte)}}
+@media (hover:none),(pointer:coarse){.msg-acao[data-acao=refazer-opcoes]{width:30px;margin-inline-start:-6px}}
+/* celular estreito: tudo numa linha só, sem estourar em 320 */
+@media (max-width:380px){.msg-acao{width:36px} .msg-acao[data-acao=refazer-opcoes]{width:28px}}
+
+/* ---------- ouvir ---------- */
+/* o tocador gruda no fim da janela enquanto a resposta passa; para isso .msg-extra não pode ser a caixa dele */
+.msg-extra:has(>.rsp-ouvir){display:contents}
+.rsp-ouvir{position:sticky;inset-block-end:22px;z-index:2;display:flex;align-items:center;gap:2px;width:min(100%,360px);margin-block:var(--e3) var(--e2);padding:4px;border:1px solid var(--linha);border-radius:var(--r-pilula);background:var(--sup);box-shadow:var(--sombra-2)}
+.rsp-ouvir .btn-ic{border-radius:50%} .rsp-ouvir .rsp-tocar{color:var(--acento-forte);background:var(--acento-suave)}
+.rsp-ouvir .trilho{flex:1;min-width:56px;margin-inline:var(--e2)}
+.rsp-vel{min-width:52px;padding-inline:6px;justify-content:center;font-variant-numeric:tabular-nums}
+::highlight(rsp-lendo){background-color:var(--selecao);color:var(--tinta)}
+.rsp-lendo{background:var(--selecao);border-radius:2px;box-shadow:0 0 0 3px var(--selecao);transition:background-color var(--medio)}
+
+/* ---------- traduzir e resumir ---------- */
+.rsp-trad-barra{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--e1);min-height:var(--alvo-p);margin-block-end:var(--e1);font-size:.875rem;color:var(--tinta-2)}
+.rsp-trad-barra>.ic{flex:none;margin-inline-end:3px;color:var(--tinta-3)} .rsp-trad-barra .btn{color:var(--acento)}
+.rsp-resumo{margin-block-start:var(--e4);padding:var(--e2) var(--e2) var(--e4) var(--e4);border:1px solid var(--linha);border-radius:var(--r-md)}
+.rsp-resumo-topo{display:flex;align-items:center;justify-content:space-between;min-height:var(--alvo-p)} .rsp-resumo-topo h4{font:var(--p-titulo) 1rem/1.3 var(--fonte-texto)}
+.rsp-resumo .prosa{padding-inline-end:var(--e2);font-size:calc(.94*var(--t-chat));line-height:1.55} .rsp-resumo .prosa>*+*{margin-block-start:.6em}
+
+/* ---------- motivo do voto, ranking e detalhes ---------- */
+.rsp-motivo{display:grid;gap:var(--e3);justify-items:start} .rsp-motivo .campo{width:100%}
+.rsp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rsp-nota{font-size:var(--t-sm);line-height:1.5;color:var(--tinta-2);text-wrap:pretty}
+.rsp-ranking{display:grid;gap:var(--e3)} .rsp-rk-nome{display:grid} .rsp-rk-nome small{font-size:var(--t-xs);color:var(--tinta-2)}
+.rsp-dl{display:grid;grid-template-columns:minmax(7.5rem,auto) minmax(0,1fr);gap:7px var(--e5);margin:0;font-size:.875rem;line-height:1.45} .rsp-dl dt{color:var(--tinta-2)} .rsp-dl dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rsp-grupo{margin-block-start:var(--e5)} .rsp-grupo h3{margin-block-end:var(--e2);font:var(--p-titulo) var(--t-lg)/1.3 var(--fonte-texto)} .rsp-grupo .rsp-nota{margin-block-start:var(--e2)}
+.rsp-grupo:has(.rsp-dl:empty){display:none}
+.rsp-fontes{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:.875rem} .rsp-fontes a{overflow-wrap:anywhere}
+.rsp-pedido-caixa{margin-block-start:var(--e5);padding-block-start:var(--e3);border-block-start:1px solid var(--linha)} .rsp-pedido-caixa summary{width:fit-content;padding-block:5px;font-weight:var(--p-medio);cursor:pointer}
+.rsp-pedido{max-height:20rem;margin:var(--e3) 0;padding:var(--e3);overflow:auto;overscroll-behavior:contain;border-radius:var(--r-sm);background:var(--codigo-fundo);font:var(--p-texto) var(--t-xs)/1.6 var(--fonte-codigo);white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* ---------- sugestões ---------- */
+.rsp-sugestoes{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e2);margin-block:var(--e3) var(--e2);transition:opacity var(--medio) var(--sai)}
+.rsp-sugestoes .chip{min-height:34px;padding-inline:14px;font-size:.875rem;color:var(--tinta)} .rsp-sugestoes .chip-texto{white-space:normal;text-align:start}
+@media (pointer:coarse){.rsp-sugestoes .chip{min-height:var(--toque)}}
+.rsp-sugestoes.recuada{opacity:0;pointer-events:none} .rsp-sug-x{color:var(--tinta-3)}
+
+/* ---------- tabelas ---------- */
+.prosa .rsp-tabela{margin-block-start:.85em} .prosa .rsp-tabela>.tabela-rolagem{margin-block:0} .prosa .rsp-tabela+*{margin-block-start:.5em!important}
+.rsp-tab-barra{display:flex;gap:1px;margin-inline-start:-6px;font-family:var(--fonte-ui)} .rsp-tab-barra .btn-ic{color:var(--tinta-2)}
+.rsp-ord{display:inline-flex;align-items:center;gap:5px;min-height:24px;border-radius:var(--r-xs);font-weight:inherit;text-align:start;color:inherit}
+.rsp-ord .ic{flex:none;color:var(--tinta-3)} th[aria-sort] .rsp-ord .ic{color:var(--acento)}
+@media (hover:hover) and (pointer:fine){
+  .rsp-tab-barra{opacity:0;transition:opacity var(--rapido)} .rsp-tabela:is(:hover,:focus-within) .rsp-tab-barra,.dialogo .rsp-tab-barra{opacity:1}
+  th:not([aria-sort]) .rsp-ord .ic{opacity:0;transition:opacity var(--rapido)} th:not([aria-sort]):hover .rsp-ord .ic,th:not([aria-sort]) .rsp-ord:focus-visible .ic{opacity:1}
+}
+@media (pointer:coarse){.rsp-ord{min-height:var(--alvo-p)}}
+.rsp-tab-cheia{width:calc(100vw - 32px);height:min(92dvh,1000px);max-height:none} .rsp-tab-cheia .dialogo-corpo{display:flex;flex-direction:column;gap:var(--e2)}
+.rsp-tab-cheia .tabela-caixa{flex:1;min-height:0;overflow:auto} .rsp-tab-cheia thead th{position:sticky;inset-block-start:0;background:var(--sup);box-shadow:0 1px 0 var(--linha)}
+@media (max-width:760px){.rsp-tab-cheia{width:100%}}
+
+/* ---------- blocos de código ---------- */
+.rsp-linhas{flex:none;font-size:var(--t-xs);font-variant-numeric:tabular-nums;color:var(--tinta-2)}
+@media (max-width:380px){.rsp-linhas{display:none}}
+
+/* ---------- mapa da conversa ----------
+   Uma linha só desce pelas perguntas, na ordem. Cada outra versão sai dela para o lado. */
+.rsp-mapa,.rsp-mapa ul{margin:0;padding:0;list-style:none}
+.rsp-mapa>li{position:relative;padding-inline-start:18px}
+.rsp-mapa>li::before{content:"";position:absolute;inset:0 auto 0 4px;width:1px;background:var(--linha-forte)}
+.rsp-mapa>li:first-child::before{inset-block-start:17px} .rsp-mapa>li:last-child::before{inset-block-end:auto;height:17px} .rsp-mapa>li:only-child::before{display:none}
+.rsp-mapa>li::after{content:"";position:absolute;inset:14px auto auto 1px;width:7px;height:7px;border:1px solid var(--linha-campo);border-radius:50%;background:var(--sup)}
+.rsp-mapa>.atual::after{inset:12px auto auto -1px;width:11px;height:11px;border:0;background:var(--acento)}
+.rsp-mapa button{display:flex;align-items:flex-start;gap:7px;width:100%;padding:6px 9px;border-radius:7px;line-height:1.45;color:var(--tinta-2);text-align:start;transition:background-color var(--rapido),color var(--rapido)}
+.rsp-mapa .rsp-mapa-perg{color:var(--tinta)} .rsp-mapa-perg>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden} .atual>.rsp-mapa-perg{font-weight:var(--p-medio)}
+.rsp-mapa-ramo{font-size:var(--t-sm)} .rsp-mapa-ramo>.ic{flex:none;margin-block-start:2px;color:var(--tinta-3)} .rsp-mapa-ramo>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (hover:hover){.rsp-mapa button:hover{background:var(--sup-2);color:var(--tinta)}}
+@media (max-width:760px),(pointer:coarse){
+  .rsp-mapa button{align-items:center;min-height:var(--toque);padding-block:8px}
+  .rsp-mapa>li::after{inset-block-start:19px} .rsp-mapa>.atual::after{inset-block-start:17px} .rsp-mapa>li:first-child::before{inset-block-start:22px} .rsp-mapa>li:last-child::before{height:22px}
+}
+.rsp-mapa-caixa{max-height:min(70dvh,560px)}
+
+@media print{.rsp-ouvir,.rsp-sugestoes,.rsp-tab-barra,.rsp-trad-barra .btn{display:none!important}}
+@media (forced-colors:active){.rsp-mapa>.atual::after{background:Highlight;forced-color-adjust:none}}

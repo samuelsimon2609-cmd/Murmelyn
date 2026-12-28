@@ -1,0 +1,78 @@
+/* Murmelyn: corpo e fluidez. Vem depois das outras folhas e vale para todas as telas.
+   Profundidade em três níveis, estados com peso, listas com borda suave ao rolar e destaque que desliza (js/fluidez.js).
+   O que o navegador não conhece é ignorado e a tela continua inteira. */
+
+/* ---------- profundidade: uma sombra de contato e uma de ambiente em cada nível ---------- */
+:root,[data-tema="claro"]{
+  --sombra-1:0 0 0 .5px rgb(22 34 27/.28),0 1px 2px rgb(22 34 27/.05),0 6px 22px rgb(22 34 27/.045);
+  --sombra-foco:0 0 0 1px rgb(22 34 27/.42),0 1px 2px rgb(22 34 27/.06),0 10px 32px rgb(22 34 27/.1);
+  --sombra-2:0 0 0 .5px rgb(22 34 27/.16),0 2px 5px rgb(22 34 27/.06),0 12px 32px rgb(22 34 27/.14);
+  --sombra-3:0 0 0 .5px rgb(22 34 27/.14),0 4px 10px rgb(22 34 27/.07),0 28px 64px -10px rgb(22 34 27/.28);
+  --brilho:inset 0 1px 0 rgb(255 255 255/.16); --placa:linear-gradient(#fff,#f0f4ee);
+}
+[data-tema="escuro"]{
+  --sombra-1:0 0 0 .5px rgb(208 224 213/.26),0 1px 2px rgb(0 0 0/.2),0 6px 22px rgb(0 0 0/.16);
+  --sombra-foco:0 0 0 1px rgb(208 224 213/.42),0 1px 2px rgb(0 0 0/.24),0 10px 32px rgb(0 0 0/.3);
+  --sombra-2:0 0 0 .5px rgb(208 224 213/.2),0 2px 5px rgb(0 0 0/.24),0 12px 32px rgb(0 0 0/.38);
+  --sombra-3:0 0 0 .5px rgb(208 224 213/.18),0 4px 10px rgb(0 0 0/.28),0 28px 64px -10px rgb(0 0 0/.64);
+  --brilho:inset 0 1px 0 rgb(255 255 255/.5); --placa:linear-gradient(#354039,#343431);
+}
+
+/* ---------- botões, campos e cartões com peso ---------- */
+.btn--principal{box-shadow:var(--brilho),0 1px 2px rgb(0 0 0/.14)}
+.btn--padrao{box-shadow:0 1px 1.5px rgb(0 0 0/.05)}
+.campo-caixa{box-shadow:inset 0 1px 1.5px rgb(0 0 0/.03);transition:border-color var(--rapido),box-shadow var(--medio) var(--sai)}
+.campo-caixa:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--acento-vivo) 20%,transparent)}
+.cmp{transition:box-shadow var(--lento) var(--sai)}
+.pv-cartao{box-shadow:var(--sombra-1);transition:box-shadow var(--medio) var(--sai),translate var(--medio) var(--sai)}
+@media (hover:hover){.btn--principal:not(:disabled):hover{box-shadow:var(--brilho),0 3px 10px rgb(0 0 0/.2)} .btn--padrao:not(:disabled):hover{box-shadow:0 2px 6px rgb(0 0 0/.08)} .pv-cartao:hover{box-shadow:var(--sombra-foco);translate:0 -1px}}
+
+/* ---------- vazio: uma placa para o ícone, no lugar do traço solto ---------- */
+.vazio-ic{display:grid;place-items:center;width:60px;height:60px;margin-block-end:var(--e2);border-radius:18px;background:var(--placa);box-shadow:var(--sombra-1);color:var(--tinta-2)}
+.vazio-titulo{font-size:var(--t-xl)}
+
+/* ---------- código: a barra acompanha a leitura de um bloco longo ---------- */
+.codigo{border:0;box-shadow:var(--sombra-1)}
+.codigo__barra{position:sticky;inset-block-start:0;z-index:1;min-height:40px;padding-block:3px;background:color-mix(in srgb,var(--codigo-fundo) 60%,var(--sup-2));border-block-end:var(--fio) solid var(--linha)}
+
+/* ---------- destaque que desliza: o fundo do item ativo mora no ::before ---------- */
+.lat-item,.lat-conv,.aj-item{position:relative;z-index:0}
+.lat-item.ativo,.lat-conv.ativa,.aj-item.ativo{background:none}
+.lat-item.ativo::before,.lat-conv.ativa::before,.aj-item.ativo::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--sup-3)}
+@media (max-width:760px){.aj-item.ativo::before{content:none}}
+
+/* ---------- listas que rolam: a borda some aos poucos só quando há mais para ver ---------- */
+@supports (animation-timeline:scroll()){
+  .lat-lista,.aj-nav,.con-fers,.pj-arvore,.pj-hist{--sobe:0px;--desce:22px;-webkit-mask-image:linear-gradient(#0000,#000 var(--sobe),#000 calc(100% - var(--desce)),#0000);mask-image:linear-gradient(#0000,#000 var(--sobe),#000 calc(100% - var(--desce)),#0000);animation:borda-rola linear both;animation-timeline:scroll(self)}
+  @keyframes borda-rola{0%{--sobe:0px;--desce:22px}12%,88%{--sobe:22px;--desce:22px}100%{--sobe:22px;--desce:0px}}
+}
+@property --sobe{syntax:"<length>";inherits:false;initial-value:0px}
+@property --desce{syntax:"<length>";inherits:false;initial-value:0px}
+
+/* ---------- abrir e fechar: altura acompanha o conteúdo ---------- */
+@supports selector(::details-content){
+  .con-abre,.con-ajuda,.con-mais,.of-mais,.pj-dir,.pj-mud{interpolate-size:allow-keywords}
+  :is(.con-abre,.con-ajuda,.con-mais,.of-mais,.pj-dir,.pj-mud)::details-content{height:0;opacity:0;overflow:clip;transition:height var(--lento) var(--encaixa),opacity var(--medio),content-visibility var(--lento) allow-discrete}
+  :is(.con-abre,.con-ajuda,.con-mais,.of-mais,.pj-dir,.pj-mud)[open]::details-content{height:auto;opacity:1}
+}
+
+/* ---------- troca de tela: o conteúdo chega em sequência, uma vez ---------- */
+@media (prefers-reduced-motion:no-preference){
+  :root:not(.calmo) .chegando>*{animation:chega var(--demorado) var(--sai) both}
+  :root:not(.calmo) .chegando>:nth-child(2){animation-delay:45ms} :root:not(.calmo) .chegando>:nth-child(3){animation-delay:85ms} :root:not(.calmo) .chegando>:nth-child(4){animation-delay:120ms} :root:not(.calmo) .chegando>:nth-child(n+5){animation-delay:150ms}
+}
+@keyframes chega{from{opacity:0;translate:0 12px}}
+
+/* ---------- barra de rolagem que não briga com a tela ---------- */
+#fio,#vista,.lat-lista,.aj-corpo,.of-saida,.dif-caixa,.pj-codigo{scrollbar-width:thin;scrollbar-color:var(--linha-forte) transparent}
+
+/* ---------- celular: alvo cheio e folha com alça ---------- */
+@media (max-width:760px){
+  .dialogo::before{content:"";position:absolute;inset:7px 0 auto;width:36px;height:4px;margin-inline:auto;border-radius:var(--r-pilula);background:var(--linha-forte);pointer-events:none}
+  .vazio-ic{width:68px;height:68px;border-radius:20px}
+}
+@media (forced-colors:active){.codigo,.pv-cartao,.fer,.con-serv,.of-bloco,.pj-ficha,.lat-item.ativo,.lat-conv.ativa,.aj-item.ativo{border:1px solid CanvasText}}
+@media print{.codigo{border:1px solid #999;box-shadow:none}}
+
+/* rodapés de ação: quando os nomes são compridos (alemão, letra grande), os botões descem para outra linha */
+:is(.est-pe,.ast-teste-pe,.trc-pe,.mem-edita-pe,.dia-pe,.lad-pe,.pj-acoes,.anx-faixa-acoes,.grv-pe,.sit-acoes){flex-wrap:wrap}

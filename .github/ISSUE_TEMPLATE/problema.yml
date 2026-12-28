@@ -1,0 +1,25 @@
+name: Problema / Bug
+description: "Algo não funcionou. / Something is broken."
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Nunca cole a sua chave de API aqui.** Confira também os prints. / **Never paste your API key here.** Check your screenshots too."
+  - type: textarea
+    id: aconteceu
+    attributes: { label: "O que aconteceu? / What happened?", description: "Conte também o que você esperava. / Include what you expected." }
+    validations: { required: true }
+  - type: textarea
+    id: passos
+    attributes: { label: "Como repetir? / Steps to reproduce", placeholder: "1. Abri...\n2. Toquei em..." }
+    validations: { required: true }
+  - type: input
+    id: provedor
+    attributes: { label: "Provedor e modelo / Provider and model", placeholder: "DeepSeek, DeepSeek Flash" }
+  - type: input
+    id: onde
+    attributes: { label: "Navegador e aparelho / Browser and device", placeholder: "Chrome, Windows 11" }
+    validations: { required: true }
+  - type: dropdown
+    id: modo
+    attributes: { label: "Como você abriu? / How did you open it?", options: ["Arquivo único / Single file", "Pasta do projeto / Project folder", "Site publicado / Hosted site"] }

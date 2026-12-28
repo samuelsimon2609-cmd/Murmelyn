@@ -1,0 +1,23 @@
+/* Murmelyn: cofre das chaves, cópia de segurança, importar e exportar. Estrutura em js/funcoes/dados.js. */
+.dad-campos{display:grid;gap:var(--e4);min-width:0} .dad-marcas{display:grid} .dad-marcas>:is(.caixa,.interruptor)+:is(.caixa,.interruptor){border-block-start:var(--fio) solid var(--linha)}
+.dad-nota{font-size:var(--t-sm);line-height:1.5;color:var(--tinta-2);text-wrap:pretty} .dad-esqueci{justify-self:start;margin-inline-start:-10px}
+.dad-alerta{display:flex;gap:10px;margin-block-end:var(--e4);padding:11px 13px;border-radius:var(--r-md);background:var(--alerta-suave);font-size:var(--t-sm);line-height:1.5} .dad-alerta>.ic{margin-block-start:1px;color:var(--alerta)}
+.dad-perigo{color:var(--perigo)} @media (hover:hover){.dad-perigo:hover:not(:disabled){background:var(--perigo-suave);color:var(--perigo)}}
+.dad-folha{position:fixed;inset:auto auto 0 0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+.dad-escolher{margin-block:var(--e4) var(--e3)} .dad-dupla{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--e1)}
+
+/* passo a passo que abre no lugar */
+.dad-como{border-block-end:var(--fio) solid var(--linha)} .dad-como>summary{display:flex;align-items:center;justify-content:space-between;gap:var(--e3);min-height:44px;border-radius:var(--r-xs);cursor:pointer;list-style:none} .dad-como>summary::-webkit-details-marker{display:none}
+.dad-como>summary>.ic{color:var(--tinta-3);transition:transform var(--medio) var(--sai)} .dad-como[open]>summary>.ic{transform:rotate(180deg)} .dad-como>summary:hover>.ic{color:var(--tinta)}
+.dad-como>ol{display:grid;gap:6px;padding:0 0 var(--e4) 1.4em;line-height:1.5;color:var(--tinta-2)} .dad-como>ol>li::marker{font-variant-numeric:tabular-nums;color:var(--tinta-3)}
+.dad-como::details-content{opacity:0;transition:opacity var(--medio) var(--sai)} .dad-como[open]::details-content{opacity:1}
+
+/* espaço em uso */
+.dad-espaco{display:grid;gap:var(--e3);min-height:64px} .dad-total{color:var(--tinta-2)} .dad-total strong{font-size:var(--t-lg);font-weight:var(--p-forte);color:var(--tinta)}
+.dad-regua{display:flex;gap:2px;height:8px;overflow:hidden;border-radius:4px;background:var(--sup-3)} .dad-regua>i{display:block;flex:1 1 0;background:var(--cor);transform-origin:0 50%;animation:dad-cresce 600ms var(--sai)} @keyframes dad-cresce{from{transform:scaleX(0)}}
+.dad-legenda{display:grid} .dad-legenda>li{display:grid;grid-template-columns:minmax(0,1fr) auto 5.5em;align-items:center;gap:var(--e3);min-height:28px;font-size:var(--t-sm)} .dad-legenda>li>span:first-child{display:flex;align-items:center;gap:var(--e2)} .dad-legenda>li>span:first-child::before{content:"";flex:none;width:8px;height:8px;border-radius:2px;background:var(--cor)} .dad-legenda>li>span:nth-child(n+2){text-align:end;color:var(--tinta-2)}
+[class*=dad-fatia--]{--cor:var(--linha-campo)} .dad-fatia--conversas{--cor:var(--acento-vivo)} .dad-fatia--anexos{--cor:var(--tinta-2)} .dad-fatia--temporario{--cor:var(--linha-forte)}
+
+/* cofre */
+.dad-honesto{display:grid;gap:var(--e2);max-width:62ch;line-height:1.55;color:var(--tinta-2)} .dad-honesto strong{color:var(--tinta)} .dad-como>.dad-honesto{padding-block-end:var(--e4)}
+.dad-estado{display:flex;align-items:center;gap:var(--e3);margin-block-end:var(--e4)} .dad-estado-ic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--sup-3);color:var(--tinta-2)} .aberto>.dad-estado-ic{background:var(--ok-suave);color:var(--ok)} .dad-estado-nome{font-weight:var(--p-medio)}

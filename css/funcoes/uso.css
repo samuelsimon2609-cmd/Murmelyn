@@ -1,0 +1,105 @@
+/* Murmelyn: uso e custos. Uma série só, na cor do acento. Texto nunca usa a cor da barra. */
+.uso{display:grid;gap:var(--e7);padding-block:var(--e2) var(--e6)}
+.uso>.esqueleto{max-width:28rem}
+.uso .grupo+.grupo,.uso-numeros .uso-secao+.uso-secao{margin-block-start:var(--e6)}
+.uso-secao{min-width:0} .uso-secao>.grupo-titulo+*{margin-block-start:var(--e3)}
+.uso-nota{max-width:66ch;font-size:var(--t-sm);line-height:1.5;color:var(--tinta-2)}
+.uso-reais{color:var(--tinta-2);font-size:var(--t-sm);font-variant-numeric:tabular-nums;white-space:nowrap}
+.uso-trilho{display:block;height:5px;border-radius:3px;background:var(--sup-3);overflow:hidden}
+.uso-trilho>span{display:block;height:100%;border-radius:3px;background:var(--uso-cor,var(--acento));transform-origin:0 50%;transition:transform var(--lento) var(--sai)}
+
+/* ---------- somas: também são o seletor de período ---------- */
+.uso-somas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block-end:1px solid var(--linha)}
+.uso-soma{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:var(--e3) var(--e4) 18px;color:var(--tinta-2);cursor:pointer;transition:color var(--rapido)}
+.uso-soma::after{content:"";position:absolute;inset:auto var(--e4) -1px;height:2px;background:var(--acento);transform:scaleX(0);transform-origin:0 50%;transition:transform var(--medio) var(--sai)}
+.uso-soma:first-child{padding-inline-start:0} .uso-soma:first-child::after{inset-inline-start:0}
+.uso-soma:has(:checked),.uso-soma.ativo{color:var(--tinta)} .uso-soma:has(:checked)::after,.uso-soma.ativo::after{transform:none}
+.uso-soma input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.uso-soma:has(:focus-visible),.uso-soma:focus-visible{outline:2px solid var(--acento);outline-offset:-2px;border-radius:var(--r-sm)}
+@media (hover:hover){.uso-soma:hover{color:var(--tinta)} .uso-soma:hover .uso-nome{color:var(--tinta)}}
+.uso-nome{display:inline-flex;align-items:center;gap:var(--e1);max-width:100%;font-size:var(--t-sm);font-weight:var(--p-medio)}
+.uso-outro-nome{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uso-outro .ic{transition:transform var(--medio) var(--sai)} .uso-outro[data-aberto] .ic{transform:rotate(180deg)}
+.uso-valor{max-width:100%;font-size:var(--t-xl);font-weight:var(--p-medio);line-height:1.3;letter-spacing:-.012em;overflow-wrap:anywhere}
+.uso-sub{font-size:var(--t-sm);font-variant-numeric:tabular-nums;color:var(--tinta-2)}
+.uso-lim{width:100%;max-width:190px} .uso-limitado{display:grid;gap:5px;margin-block-start:10px;font-size:var(--t-xs);line-height:1.4;color:var(--tinta-2)}
+.uso-limitado.perto{--uso-cor:var(--alerta);color:var(--alerta)} .uso-limitado.passou{--uso-cor:var(--perigo);color:var(--perigo)}
+
+.uso-linha{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--e4);margin-block-end:var(--e5)}
+.uso-frase{max-width:66ch;padding-block-start:4px;color:var(--tinta-2)} .uso-linha .btn{flex:none}
+.uso-numeros{margin-block-start:calc(var(--e5)*-1)}
+.uso-cab{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--e2) var(--e4);min-height:var(--alvo-p);margin-block-end:var(--e3)}
+.uso-nada{padding-block:var(--e4);color:var(--tinta-2)}
+.uso-honesto{max-width:66ch;margin-block-start:var(--e3);font-size:var(--t-sm);color:var(--tinta-2)}
+
+/* ---------- gráfico ---------- */
+.uso-graf{position:relative;min-height:208px}
+.uso-plot{border-radius:var(--r-sm);cursor:crosshair;touch-action:pan-y;user-select:none} .uso-plot:focus-visible{outline-offset:4px}
+.uso-svg{display:block;max-width:none;overflow:visible}
+.uso-svg text{font:var(--p-texto) var(--t-xs)/1 var(--fonte-ui);font-variant-numeric:tabular-nums;fill:var(--tinta-2)} .uso-svg .uso-rot{font-weight:var(--p-medio);fill:var(--tinta);paint-order:stroke;stroke:var(--fundo);stroke-width:4px;stroke-linejoin:round}
+.uso-grade,.uso-chao{stroke:var(--linha);stroke-width:1} .uso-chao{stroke:var(--linha-forte)}
+.uso-limite{stroke:var(--tinta-2);stroke-width:1.5;stroke-dasharray:6 4}
+.uso-barra{fill:var(--acento);transform-box:fill-box;transform-origin:50% 100%;transition:fill var(--rapido),opacity var(--rapido)}
+.uso-svg:has(.ativa) .uso-barra:not(.ativa){opacity:.5} .uso-barra.ativa{fill:var(--acento-forte)}
+.uso-sem{fill:var(--tinta-3)}
+.uso-nascem .uso-barra{animation:uso-cresce var(--lento) var(--sai)}
+@keyframes uso-cresce{from{transform:scaleY(0)}}
+.uso-dica{position:absolute;inset:0 auto auto 0;z-index:1;display:grid;gap:1px;width:max-content;max-width:min(230px,70%);padding:9px 12px;border:1px solid var(--linha);border-radius:var(--r-sm);background:var(--sup);box-shadow:var(--sombra-2);font-size:var(--t-sm);line-height:1.45;font-variant-numeric:tabular-nums;color:var(--tinta-2);pointer-events:none;animation:aparece var(--rapido) ease-out}
+.uso-dica strong{font-size:var(--t-md);font-weight:var(--p-forte);color:var(--tinta)}
+.uso-det{margin-block-start:var(--e2);font-size:var(--t-sm)}
+.uso-det summary{display:inline-flex;align-items:center;min-height:var(--alvo-p);border-radius:var(--r-xs);color:var(--tinta-2);text-decoration:underline;text-decoration-color:var(--linha-forte);text-underline-offset:.25em;cursor:pointer;list-style:none} .uso-det summary::-webkit-details-marker{display:none} .uso-det summary:hover{color:var(--tinta)}
+.uso-tabela{max-height:320px;margin-block-start:var(--e2);overflow:auto}
+
+/* ---------- onde foi ---------- */
+.uso-duas{display:grid;gap:var(--e6);margin-block-start:var(--e6)} .uso-duas .uso-secao+.uso-secao{margin-block-start:0}
+.uso-duas .lista{margin-inline:-10px}
+.uso-fatias{display:grid;gap:var(--e4);margin:0}
+.uso-fatia{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px var(--e3);align-items:baseline}
+.uso-fatia-nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .uso-fatia-valor{font-weight:var(--p-medio);font-variant-numeric:tabular-nums;white-space:nowrap}
+.uso-fatia .uso-trilho{grid-column:1/-1} .uso-fatia-desc,.uso-fatia-parte{font-size:var(--t-sm);font-variant-numeric:tabular-nums;color:var(--tinta-2)} .uso-fatia-parte{text-align:end}
+.uso-fatias+.btn{margin:var(--e3) 0 0 -11px}
+@media (min-width:1080px){.uso-duas{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--e7)}}
+
+/* ---------- limites, saldo, simulador ---------- */
+/* o cifrão vem antes do número */
+.uso-moeda .numero>:first-child{order:0} .uso-moeda .numero>.campo-sufixo{order:1;padding-inline:var(--e1) 0} .uso-moeda .numero>.entrada{order:2} .uso-moeda .numero>:last-child{order:3}
+.uso-saldo{display:grid;justify-items:end;font-weight:var(--p-medio);font-variant-numeric:tabular-nums} .uso-saldo .uso-reais{font-weight:400}
+.uso-sel{max-width:360px;margin-block:var(--e4)}
+.uso-sim th[scope=row]{font-weight:var(--p-medio);color:var(--tinta);white-space:normal} .uso-cena{display:block;margin-block-start:1px;font-size:var(--t-sm);font-weight:400;color:var(--tinta-2)}
+.uso-sim tbody tr:first-child{border-block-start:0} .uso-sim td{color:var(--tinta-2)} .uso-sim td:nth-child(2){color:var(--tinta);font-weight:var(--p-medio)}
+.uso-secao>.tabela-caixa+.uso-nota{margin-block-start:var(--e3)}
+.uso-texto p{max-width:66ch;color:var(--tinta-2)} .uso-texto p+p{margin-block-start:var(--e3)}
+.uso-fim{margin-block-start:var(--e4)} .uso>.uso-fim{margin-block-start:calc(var(--e5)*-1);margin-inline-start:-9px}
+
+/* ---------- medidor perto do campo ---------- */
+.uso-medidor{position:absolute;inset:auto 0 -6px auto;display:flex;align-items:center;gap:7px;height:30px;padding-inline:9px;border-radius:var(--r-pilula);font-size:var(--t-xs);font-variant-numeric:tabular-nums;color:var(--tinta-2);white-space:nowrap;transition:background-color var(--rapido),color var(--rapido)}
+.uso-anel{flex:none} .uso-anel circle{fill:none;stroke-width:2.25} .uso-fundo{stroke:var(--linha-forte)} .uso-arco{stroke:var(--tinta-3);stroke-linecap:round}
+.sem-janela .uso-anel{display:none} .uso-med-preco:empty{display:none}
+.uso-medidor[data-nivel=perto]{color:var(--alerta)} .uso-medidor[data-nivel=perto] .uso-arco{stroke:var(--alerta)}
+.uso-medidor[data-nivel=cheio]{color:var(--perigo)} .uso-medidor[data-nivel=cheio] .uso-arco{stroke:var(--perigo)}
+.uso-medidor[data-aberto]{background:var(--sup-3);color:var(--tinta)}
+@media (hover:hover){.uso-medidor:hover{background:var(--sup-3);color:var(--tinta)}}
+.vazia .uso-medidor{display:none}
+
+.uso-pop{display:grid;gap:var(--e3)} .uso-pop-num{font-size:var(--t-md);font-weight:var(--p-medio);font-variant-numeric:tabular-nums} .uso-pop-num+.uso-trilho{margin-block-start:-4px}
+.uso-pop[data-nivel=perto]{--uso-cor:var(--alerta)} .uso-pop[data-nivel=cheio]{--uso-cor:var(--perigo)}
+.uso-pop-texto{font-size:var(--t-sm);line-height:1.5;color:var(--tinta-2)}
+.uso-pop-dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px var(--e4);margin:0;font-size:var(--t-sm)} .uso-pop-dl dt{color:var(--tinta-2)} .uso-pop-dl dd{margin:0;text-align:end;font-variant-numeric:tabular-nums}
+.uso-pop-acoes{display:flex;flex-wrap:wrap;gap:var(--e2)}
+
+@media (max-width:760px){
+  .uso{gap:var(--e6)}
+  .uso-somas{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .uso-soma{padding-inline:0 var(--e3)} .uso-soma::after{inset-inline:0 var(--e3)} .uso-soma:nth-child(-n+2){border-block-end:1px solid var(--linha)}
+  .uso-valor{font-size:1.25rem} .uso-linha{display:grid;gap:var(--e2)} .uso-linha .btn{justify-self:start;margin-inline-start:-9px}
+  .uso-duas .lista{margin-inline:0} .uso-duas .lista-alvo{padding-inline:0}
+  .uso-tabela .tabela th,.uso-tabela .tabela td{padding-inline:9px}
+  .uso-pop-acoes .btn{flex:1 1 100%}
+}
+/* no celular a nota encosta na esquerda para o medidor caber ao lado, sem o preço */
+@media (max-width:620px){
+  .uso-medidor{inset-block-end:-13px;height:44px;padding-inline:6px} .uso-med-preco{display:none}
+  .cmp-doca:has(.uso-medidor:not([hidden])) .cmp-nota{padding-inline-end:62px;text-align:start}
+}
+@media (forced-colors:active){.uso-barra,.uso-trilho>span{fill:CanvasText;background:CanvasText} .uso-barra.ativa{fill:Highlight}}
+@media (max-width:760px){.uso-medidor{inset:auto 0 100% auto}}
