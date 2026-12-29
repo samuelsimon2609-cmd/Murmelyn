@@ -7,6 +7,8 @@ highlight.js (cores do código): BSD de 3 cláusulas
 KaTeX (fórmulas): MIT
 three.js (modelos 3D): MIT
 fflate e meshoptimizer (dentro do three.js): MIT
+Manifold (sólidos das peças 3D): Apache 2.0
+ONNX Runtime Web e Supertonic 3 (voz realista, baixados só quando a pessoa pede): MIT e OpenRAIL-M
 Lucide (ícones): ISC, e MIT nos ícones que vieram do Feather
 Fontes Hanken Grotesk e JetBrains Mono: SIL Open Font License 1.1
 Leitura Serif: versão com menos letras e outro nome de uma fonte da Adobe, SIL Open Font License 1.1

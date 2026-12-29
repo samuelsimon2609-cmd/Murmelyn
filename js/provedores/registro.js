@@ -299,7 +299,8 @@
     if (corpo != null) op.body = corpo; if (o.cache) op.cache = o.cache;
     const e = espaco(final); if (e && podeEspaco(e)) op.targetAddressSpace = e;
     let r;
-    try { r = await fetch(final, op); } catch (err) {
+    const correio = op.method === 'POST' && CA.correio?.de(o.sinal);
+    try { r = await (correio ? correio.mandar(final, op, o.corpo) : fetch(final, op)); } catch (err) {
       if (o.sinal) o.sinal.removeEventListener('abort', aoParar);
       if (o.sinal && o.sinal.aborted) throw cancelado(o.provId);
       if (estourou) throw demora(o.provId);
@@ -580,7 +581,7 @@
     if (fer.length && info.ferramentas === false && aoEvento) aoEvento({ tipo: 'aviso', texto: T('Este modelo não usa ferramentas. Respondi sem elas.') });
     pr.ferramentas = info.ferramentas === false ? [] : fer;
     const usar = async (l, op = {}) => {
-      if (rodadas++ >= VOLTAS) return null;
+      if (rodadas++ >= (pr.voltas > 0 ? Math.min(pr.voltas, 300) : VOLTAS)) return null;
       if (!op.usoTotal) base = ac.uso; const s = await usarFerramentas(l); if (sinal && sinal.aborted) throw cancelado(provId); emenda = !!ac.texto; return s;
     };
     const ev = e => {

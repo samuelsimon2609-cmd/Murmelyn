@@ -54,9 +54,9 @@
   /* ================= caminhos para quem não tem chave ================= */
   const COPIE = T('Copie a chave na hora, porque em geral ela só aparece uma vez. Volte aqui e cole no campo.');
   const CAMINHOS = [
-    { id: 'gemini', porque: T('Grátis, com a sua conta Google'), passos: [T('Abra a página de chaves e entre com a sua conta Google.'), T('Aceite os termos. Na primeira vez o Google já cria uma chave para você. Se ela não aparecer, use "Create API key".'), T('Copie a chave, volte aqui e cole no campo.')] },
     { id: 'openrouter', porque: T('Uma chave para centenas de modelos, alguns grátis'), passos: [T('Abra a página de chaves e crie uma conta.'), T('Crie uma chave nova. Se o site oferecer um limite de gasto, coloque um valor baixo.'), COPIE] },
     { id: 'groq', porque: T('Tem plano grátis, com limite'), passos: [T('Abra a página de chaves e crie uma conta.'), T('Crie uma chave nova. O nome dela pode ser qualquer um.'), COPIE] },
+    { id: 'gemini', porque: T('Para trabalho e projetos, maiores de 18'), passos: [T('Abra a página de chaves e entre com a sua conta Google.'), T('Aceite os termos. Na primeira vez o Google já cria uma chave para você. Se ela não aparecer, use "Create API key".'), T('Copie a chave, volte aqui e cole no campo.')] },
     { id: 'deepseek', porque: T('Paga pelo uso, sem mensalidade'), passos: [T('Abra a página de chaves e crie uma conta.'), T('Coloque um pouco de crédito na conta. Sem crédito a chave não responde.'), T('Crie uma chave nova. ') + COPIE] }
   ];
   const passosDe = q => CAMINHOS.find(c => c.id === q.id)?.passos || [T('Abra a página ') + nomes(q).de + T(' e entre na sua conta.'), T('Crie uma chave de API nova. Se houver limite de gasto, coloque um valor baixo.'), COPIE];
@@ -141,8 +141,16 @@
       ui.anunciar(T('Escolha de qual provedor é a chave')); if (!CA.amb.toque) $('.cmc-qual,.selecao', estado)?.focus();
     }
 
+    /* ---------- regras do Google ----------
+       Os termos da API do Gemini valem para maiores de 18, em uso profissional ou de negócio, e o plano grátis usa o conteúdo. A pessoa confirma uma vez, antes de a chave sair daqui. */
+    function regrasGoogle(id, c) {
+      porMarca(id); por(el('div.cmc-regras', el('strong', T('Antes de usar o Gemini')), el('ul', [T('Você tem 18 anos ou mais.'), T('Você vai usar para trabalho ou negócio. O Google diz que esta API não é para uso de consumidor.'), T('No plano grátis, o Google usa o que você manda para melhorar os produtos dele, e pessoas podem ler. Não mande dados pessoais nem segredos.'), T('Na Europa, no Reino Unido e na Suíça, use o plano pago.')].map(t => el('li', { texto: t })))),
+        el('div.cmc-botoes', ui.botao({ texto: T('É o meu caso, continuar'), tipo: 'principal', fazer: () => { CA.prefs.set('regrasGoogle', Date.now()); testar(id, c); } }), ligacao(T('Ler os termos do Google'), 'https://ai.google.dev/gemini-api/terms', 'padrao'), ui.botao({ texto: T('Usar outra IA'), tipo: 'quieto', fazer: () => { entrada.value = ''; limpar(); porMarca(''); caminhos ? mostrarCaminho('openrouter') : ir(() => abrir()); } })));
+    }
+
     /* ---------- testar ---------- */
     async function testar(id, c) {
+      if (id === 'gemini' && !CA.prefs.get('regrasGoogle')) return regrasGoogle(id, c);
       const minha = ++vez, q = quem(id), n = nomes(q); campo.erro(''); porMarca(id);
       const texto = el('span', { texto: T('Testando ') + n.em + (alvo && alvo.id !== id ? T('. Esta chave é ') + n.de : '') });
       por(el('p.cmc-linha', ui.girando(14), texto)); ui.anunciar(T('Testando a chave ') + n.de);

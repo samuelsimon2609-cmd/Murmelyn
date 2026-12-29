@@ -74,6 +74,18 @@ await teste('eco da própria fala não conta como interrupção', async () => {
   const m = await pagina({ responder: async p => { p.aoEvento({ tipo: 'texto', delta: 'O motor elétrico gira com ímãs fortes. ' }); return { fim: 'ok' }; } }); m.segurarFala = true; await m.conv.iniciar(); await m.diz('como gira'); await m.espera(() => m.conv.estado() === 'falando');
   m.o.aoParcial('motor elétrico gira com'); assert.equal(m.conv.estado(), 'falando'); m.o.aoTurno('motor elétrico gira com ímãs'); assert.equal(m.conv.estado(), 'falando'); assert.equal(m.pedidos.length, 1); m.fim();
 });
+await teste('pedido falado: "mais devagar" no meio da resposta continua de onde parou, sem nova pergunta', async () => {
+  const m = await pagina({ responder: async p => { p.aoEvento({ tipo: 'texto', delta: 'Primeira frase da resposta. Segunda frase bem mais comprida. ' }); return { fim: 'ok' }; } });
+  m.segurarFala = true; await m.conv.iniciar(); await m.diz('explica o motor'); await m.espera(() => m.conv.estado() === 'falando'); m.passo(); await m.espera(() => /^Segunda/.test(m.dizendo));
+  m.o.aoInicio({ interrompeu: true }); m.segurarFala = false; m.o.aoTurno('fala mais devagar'); await m.espera(() => m.conv.estado() === 'ouvindo' && !m.V._atual);
+  assert.equal(m.pedidos.length, 1); assert.equal(m.CA.prefs.get('voz.velocidade'), .85); assert.match(m.falas.at(-1).recebido, /^Segunda frase bem mais comprida\./); m.fim();
+});
+await teste('pedido falado: repete e troca de modo sem gastar pergunta', async () => {
+  const m = await pagina(); await m.conv.iniciar(); await m.diz('oi tudo bem'); await m.espera(() => m.conv.estado() === 'ouvindo' && m.caminho().length === 2);
+  await m.diz('repete'); await m.espera(() => m.conv.estado() === 'ouvindo' && !m.V._atual); assert.equal(m.falas.at(-1).recebido, 'Tudo certo. Vamos conversar.');
+  await m.diz('modo professor'); await m.espera(() => m.conv.estado() === 'ouvindo' && !m.V._atual); assert.equal(m.pedidos.length, 1); assert.equal(m.V.estilos.atual().id, 'professor');
+  await m.diz('me explica frações'); await m.espera(() => m.pedidos.length === 2 && m.conv.estado() === 'ouvindo'); assert.match(m.pedidos[1].sistema, /professor paciente/); assert.doesNotMatch(m.pedidos[1].sistema, /interrompeu/); m.fim();
+});
 await teste('interromper pelo toque para tudo; "para" falado também', async () => {
   const m = await pagina(); m.segurarFala = true; await m.conv.iniciar(); await m.diz('oi tudo bem'); await m.espera(() => m.conv.estado() === 'falando');
   assert(m.conv.interromper()); assert.equal(m.V._atual, null); await m.espera(() => m.conv.estado() === 'ouvindo');

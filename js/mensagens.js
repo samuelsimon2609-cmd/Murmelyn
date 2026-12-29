@@ -336,6 +336,9 @@
     const interrompida = no.estado === 'parado' || (no.estado === 'gerando' && !vivo(no) && !f.viva);
     f.situacao.hidden = f.viva || !(interrompida || no.estado === 'erro'); f.situacao.className = 'msg-situacao'; f.situacao.replaceChildren();
     if (f.situacao.hidden) return;
+    if (interrompida && no.extra?.interrompida && CA.pausa) {
+      f.situacao.classList.add('msg-situacao--pausa'); f.situacao.append(CA.pausa.cartao(no, conv)); return;
+    }
     if (interrompida) {
       const tem = !!textoDe(no).trim();
       f.situacao.classList.add('msg-situacao--parada');
@@ -572,7 +575,7 @@
     else if (parou || falhou) { sincronizar(f); for (const t of f.textos) if (t?.fluxo) { t.visto = t.parte.texto.length; t.fluxo.atualizar(t.parte.texto); } apagar(f); }   // nada cai na tela depois do Parar
     else { f.fim = performance.now() + 300; agendar(); }
     CA.ui?.anunciar?.(falhou ? `${TITULOS[no.erro?.codigo || erro?.codigo] || TITULOS.desconhecido}. ${no.erro?.mensagem || ''}` : parou ? T('Resposta interrompida') : T('Resposta pronta'));
-    if (falhou) CA.sons?.tocar?.('erro'); else if (!parou && !no.extra?.voz) CA.sons?.tocar?.('chegou');
+    if (falhou) CA.sons?.tocar?.('erro'); else if (!parou && !no.extra?.voz && (document.hidden || no.ms > 8000)) CA.sons?.tocar?.('chegou');
   }
 
   /* ================= ir até uma mensagem ================= */

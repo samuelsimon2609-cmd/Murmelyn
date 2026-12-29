@@ -49,4 +49,4 @@
 .mem-conv{display:grid;gap:var(--e4);min-width:0}
 .mem-conv .campo-caixa--area .entrada{max-height:26vh}
 .mem-conv-liga{border-block-start:1px solid var(--linha);padding-block-start:var(--e2)}
-@media (max-width:760px){.mem-exemplo{padding-inline:var(--e4)} .mem-item>.btn-ic{margin-block-start:0}}
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){.mem-exemplo{padding-inline:var(--e4)} .mem-item>.btn-ic{margin-block-start:0}}

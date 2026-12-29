@@ -1,0 +1,5 @@
+// Regra das telas: o nome aparece na barra em todas, nenhum título repetido fica sem a marca .tv, e a saudação segue o modo.
+import assert from 'assert'; import { abrir } from './ambiente.mjs'; const { CA, d, espera, erros } = await abrir(); let ruim = 0;
+for (const v of CA.vistas.lista()) { CA.casca.mostrarVista(v.id); await espera(30); const b = d.querySelector('.topo-vista'); if (b.hidden || b.textContent !== CA.vistas.get(CA.casca.vistaAtual()).nome) { ruim++; console.log('FALHA sem nome na barra:', v.id); } for (const h of d.querySelectorAll('#vista h1')) if (h.textContent.trim() === v.nome && !h.classList.contains('tv')) { ruim++; console.log('FALHA título repetido sem .tv:', v.id); } }
+CA.casca.mostrarConversa(); CA.codlyn.novo(); await espera(80); assert.match(d.querySelector('.inicio-titulo').textContent, /programar/); CA.casca.novaConversa(); await espera(80); assert.doesNotMatch(d.querySelector('.inicio-titulo').textContent, /programar/);
+assert.equal(CA.fotosPecas.length, CA.pecas.prontas().length, 'falta foto de peça pronta'); assert.deepEqual(erros, []); assert.equal(ruim, 0); console.log('ok telas', CA.vistas.lista().length); process.exit(0);

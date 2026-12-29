@@ -17,7 +17,7 @@
 .inicio-saudacao{margin-bottom:28px;text-align:center}
 .inicio-titulo{margin:0;font-family:var(--fonte-texto);font-size:var(--t-3xl);font-weight:var(--p-saudacao);line-height:1.25;letter-spacing:-.012em;color:var(--tinta);text-wrap:balance}
 /* cada frase quebra inteira: "Boa noite, Ana." nunca divide a linha com um pedaço da seguinte */
-.inicio-frase{display:inline-block;max-width:100%;text-wrap:balance}
+.inicio-frase.inteira{display:inline-block;max-width:100%;text-wrap:balance}
 .inicio-fim{white-space:nowrap}
 .inicio-gota{display:inline-block;width:.8em;height:.8em;margin-right:.32em;vertical-align:-.07em;line-height:0}
 .inicio-gota>*{display:block;width:100%!important;height:100%!important}
@@ -27,11 +27,11 @@
 
 /* A cópia que se desfaz quando a conversa começa (aria-hidden) não repete a entrada.
    Entrada: a gota cai primeiro e a frase é escrita a partir dela, da esquerda para a direita. */
-.inicio-frase{animation:inicio-frase 640ms var(--sai) 160ms both}
-.inicio-gota{animation:inicio-gota 520ms var(--sai) both}
-.inicio-nota{animation:inicio-nota var(--lento) var(--sai) 420ms both}
-.inicio-titulo.sem-entrada :is(.inicio-frase,.inicio-gota),.inicio-titulo.sem-entrada+.inicio-nota,.inicio-saudacao[aria-hidden="true"] *,.calmo :is(.inicio-frase,.inicio-gota,.inicio-nota,.inicio-ideia){animation:none}
-@keyframes inicio-frase{from{clip-path:inset(-.6em 100% -.3em 0);opacity:.2}to{clip-path:inset(-.6em -.3em -.3em 0);opacity:1}}
+.inicio-titulo{animation:inicio-frase 480ms var(--sai) both}
+.inicio-gota{animation:inicio-gota 420ms var(--sai) both}
+.inicio-nota{animation:inicio-nota var(--medio) var(--sai) 160ms both}
+.inicio-titulo.sem-entrada,.inicio-titulo.sem-entrada .inicio-gota,.inicio-titulo.sem-entrada+.inicio-nota,.inicio-saudacao[aria-hidden="true"] *,.calmo :is(.inicio-titulo,.inicio-gota,.inicio-nota,.inicio-ideia){animation:none}
+@keyframes inicio-frase{from{clip-path:inset(-.6em 72% -.3em -.3em);opacity:.1}to{clip-path:inset(-.6em -.3em -.3em -.3em);opacity:1}}
 @keyframes inicio-gota{0%{opacity:0;transform:translateY(-.5em) scale(.86,1.08)}62%{opacity:1;transform:translateY(.03em) scale(1.06,.94)}100%{opacity:1;transform:none}}
 @keyframes inicio-nota{from{opacity:0}to{opacity:1}}
 
@@ -58,7 +58,7 @@
 .inicio-lista[hidden],.inicio-lacuna[hidden]{display:none}
 :is(.inicio-tema,.inicio-ideia,.inicio-lacuna,.inicio-conectar):focus-visible{outline:2px solid var(--acento);outline-offset:2px;border-radius:4px}
 
-@media (max-width:760px){
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){
   .inicio{padding-top:clamp(var(--e5),17vh,9rem)}
   .inicio-titulo{font-size:var(--t-2xl)}
   /* uma linha só: rola de lado e some na borda, com a folga da página dos dois lados */

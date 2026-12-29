@@ -451,7 +451,7 @@ ${estilo()}
   })();
 
   /* ================= cópia de segurança ================= */
-  const FORA_KV = /^(?:modelos:|lixo-|cache:|tmp:)/, FORA_PREF = /^(?:(?:dados|cofre)\.|iaMudaAjustes$)/, SERVIDORES = ['provedoresPersonalizados', 'provedoresAjustes'];
+  const FORA_KV = /^(?:modelos:|lixo-|cache:|tmp:)/, FORA_PREF = /^(?:(?:dados|cofre)\.|(?:iaMudaAjustes|voz\.neural|codlynAceitas)$)/, SERVIDORES = ['provedoresPersonalizados', 'provedoresAjustes'];
   const TIPOS = [
     { id: 'conversas', lojas: ['conversas'], um: 'conversa', muitos: 'conversas' }, { id: 'pastas', lojas: ['pastas'], um: T('projeto ou pasta'), muitos: T('projetos e pastas') },
     { id: 'assistentes', lojas: ['assistentes'], um: 'assistente', muitos: 'assistentes' }, { id: 'prompts', lojas: ['prompts'], um: 'prompt salvo', muitos: 'prompts salvos' },
@@ -501,9 +501,11 @@ ${estilo()}
   }
   const ID = /^[\w-]{1,80}$/, ID_LOJA = /^[\w:.@|/-]{1,200}$/, idBom = (id, r = ID) => typeof id === 'string' && r.test(id) && !PROIBIDAS.has(id);
   const data = v => { v = num(v); return v > 0 && v < 4e12 ? v : 0; };
+  const passoBom = q => ({ n: str(q.n).slice(0, 80), r: str(q.r).slice(0, 160), k: ['ler', 'editar', 'rodar', 'recado'].includes(q.k) ? q.k : 'ler', e: q.e === 'ok' ? 'ok' : 'erro', t0: +q.t0 || 0, ms: +q.ms || 0 });
+  const agenteBom = y => ({ k: idBom(y.k) ? y.k : CA.util.uid('ag'), tipo: str(y.tipo).slice(0, 60), titulo: str(y.titulo).slice(0, 60), tarefa: str(y.tarefa).slice(0, 400), poder: str(y.poder).slice(0, 12), agora: '', n: +y.n || 0, fim: ['ok', 'erro'].includes(y.fim) ? y.fim : 'parado', passos: (Array.isArray(y.passos) ? y.passos : []).filter(obj).slice(-120).map(passoBom), t0: +y.t0 || 0, ms: +y.ms || 0, resultado: str(y.resultado).slice(0, 12000), erro: str(y.erro).slice(0, 300) });
   function parteBoa(p) {
     if (!obj(p)) return null; if (p.tipo === 'texto') return { tipo: 'texto', texto: str(p.texto) };
-    if (p.tipo === 'ferramenta') return { tipo: 'ferramenta', id: str(p.id), nome: str(p.nome), titulo: str(p.titulo), servidor: str(p.servidor), icone: str(p.icone), args: obj(p.args) ? p.args : {}, estado: ['ok', 'erro', 'negada'].includes(p.estado) ? p.estado : 'parada', resultado: str(p.resultado), ms: +p.ms || 0, ...(Array.isArray(p.imagens) ? { imagens: p.imagens.filter(i => i && /^image\/(png|jpeg|webp|gif)$/.test(i.mime) && typeof i.dados === 'string').slice(0, 4).map(i => ({ mime: i.mime, dados: i.dados })) } : {}) };
+    if (p.tipo === 'ferramenta') return { tipo: 'ferramenta', id: str(p.id), nome: str(p.nome), titulo: str(p.titulo), servidor: str(p.servidor), icone: str(p.icone), args: obj(p.args) ? p.args : {}, estado: ['ok', 'erro', 'negada'].includes(p.estado) ? p.estado : 'parada', resultado: str(p.resultado), ms: +p.ms || 0, ...(typeof p.saida === 'string' ? { saida: p.saida.slice(-4000) } : {}), ...(Array.isArray(p.ajudantes) ? { ajudantes: p.ajudantes.filter(obj).slice(0, 4).map(agenteBom) } : {}), ...(Array.isArray(p.imagens) ? { imagens: p.imagens.filter(i => i && /^image\/(png|jpeg|webp|gif)$/.test(i.mime) && typeof i.dados === 'string').slice(0, 4).map(i => ({ mime: i.mime, dados: i.dados })) } : {}) };
     if (!['imagem', 'arquivo', 'audio'].includes(p.tipo)) return null;
     const q = { ...p, mime: str(p.mime).slice(0, 120), nome: str(p.nome).slice(0, 300) }; delete q.perdido;
     if (p.tipo === 'imagem' && q.mime && !IMG_OK.test(q.mime)) return null; if (p.tipo === 'audio' && q.mime && !AUD_OK.test(q.mime)) return null;
@@ -520,8 +522,10 @@ ${estilo()}
         estado: ['ok', 'parado', 'erro'].includes(n.estado) ? n.estado : n.estado === 'gerando' ? 'parado' : 'ok', erro: obj(n.erro) ? { codigo: str(n.erro.codigo), mensagem: str(n.erro.mensagem), detalhe: str(n.erro.detalhe) } : null, criado: data(n.criado) || Date.now(), voto: [1, -1].includes(n.voto) ? n.voto : 0, favorita: n.favorita === true, extra };
     }
     if (!Object.keys(nos).length) return null; const p = obj(c.params) ? c.params : {};
-    return { ...c, titulo: str(c.titulo).slice(0, 300) || T('Conversa sem título'), tituloManual: c.tituloManual === true, criada: data(c.criada) || Date.now(), mudada: data(c.mudada) || data(c.criada) || Date.now(), fixada: c.fixada === true, arquivada: c.arquivada === true, pasta: idBom(c.pasta, ID_LOJA) ? c.pasta : null, assistente: idBom(c.assistente, ID_LOJA) ? c.assistente : null,
-      provId: str(c.provId).slice(0, 90) || null, modelo: str(c.modelo).slice(0, 200) || null, sistema: str(c.sistema), rascunho: str(c.rascunho), params: { temperatura: Number.isFinite(p.temperatura) ? p.temperatura : null, maxTokens: Number.isFinite(p.maxTokens) ? p.maxTokens : null, raciocinio: str(p.raciocinio) || 'auto', busca: p.busca === true },
+    /* permissão dada noutro aparelho não vale aqui: o Codlyn volta a perguntar */
+    const cdl = obj(c.codlyn) ? { codlyn: { modo: c.codlyn.modo === 'plano' ? 'plano' : 'perguntar', regras: [], resumo: str(c.codlyn.resumo).slice(0, 20000), tarefas: (Array.isArray(c.codlyn.tarefas) ? c.codlyn.tarefas : []).filter(obj).slice(0, 50).map(t => ({ texto: str(t.texto).slice(0, 200), estado: ['fazendo', 'feita'].includes(t.estado) ? t.estado : 'pendente' })) } } : { codlyn: undefined }; cdl.buildlyn = obj(c.buildlyn) ? { atual: obj(c.buildlyn.atual) ? CA.pecas?.ler(c.buildlyn.atual) || null : null } : undefined;
+    return { ...c, ...cdl, titulo: str(c.titulo).slice(0, 300) || T('Conversa sem título'), tituloManual: c.tituloManual === true, criada: data(c.criada) || Date.now(), mudada: data(c.mudada) || data(c.criada) || Date.now(), fixada: c.fixada === true, arquivada: c.arquivada === true, pasta: idBom(c.pasta, ID_LOJA) ? c.pasta : null, assistente: idBom(c.assistente, ID_LOJA) ? c.assistente : null,
+      provId: str(c.provId).slice(0, 90) || null, modelo: str(c.modelo).slice(0, 200) || null, sistema: str(c.sistema), rascunho: str(c.rascunho), params: { temperatura: Number.isFinite(p.temperatura) ? p.temperatura : null, maxTokens: Number.isFinite(p.maxTokens) ? p.maxTokens : null, raciocinio: str(p.raciocinio) || 'auto', busca: p.busca === true, ...(cdl.codlyn ? { voltas: 200 } : {}) },
       etiquetas: (Array.isArray(c.etiquetas) ? c.etiquetas : []).filter(e => typeof e === 'string').slice(0, 50), nos, raizes: ids(c.raizes), folha: idBom(c.folha) ? c.folha : null, ativos: obj(c.ativos) ? Object.fromEntries(Object.entries(c.ativos).filter(([, v]) => idBom(v))) : {}, temporaria: false, rev: 1, vv: {} };
   }
   /* Preferência só entra com o tipo certo e dentro da faixa que a tela aceita */
@@ -817,13 +821,13 @@ ${estilo()}
   }
   D.abrirCopia = async () => {
     const n = C()?.lista?.().length || 0, nChaves = new Set([...cofre.soltas(), ...cofre.ids()].filter(i => !/:cab$/.test(i))).size, soAnexos = (await idsDe('arquivos')).length + (await idsDe('imagens')).length;
-    const v = { anexos: true, chaves: false, compactar: true }, temGz = typeof CompressionStream === 'function';
-    const senha = ui().campo({ rotulo: T('Senha para as chaves'), tipo: 'password', completar: 'new-password', dica: T('Você vai digitar esta senha ao restaurar. Sem ela, as chaves da cópia não abrem.') }); senha.hidden = true;
+    const levaChaves = nChaves > 0 && podeCifrar(), v = { anexos: true, chaves: levaChaves, compactar: true }, temGz = typeof CompressionStream === 'function';
+    const senha = ui().campo({ rotulo: T('Senha para as chaves'), tipo: 'password', completar: 'new-password', dica: T('Você vai digitar esta senha ao restaurar. Sem ela, as chaves da cópia não abrem.') }); senha.hidden = !levaChaves;
     const linhas = [soAnexos ? ui().caixa({ rotulo: T('Imagens e arquivos'), descricao: T`${conta(soAnexos, T('item'), T('itens'))} que você mandou ou recebeu nas conversas.`, valor: true, aoMudar: x => { v.anexos = x; } }) : null,
-      nChaves && podeCifrar() ? ui().caixa({ rotulo: T('Chaves de API'), descricao: T('Vão cifradas com uma senha. Sem marcar, a cópia sai sem nenhuma chave.'), valor: false, aoMudar: x => { v.chaves = x; senha.hidden = !x; if (x) senha.entrada.focus(); } }) : null, senha,
+      levaChaves ? ui().caixa({ rotulo: T('Chaves de API e senhas de servidores'), descricao: T('Vão cifradas com uma senha que você cria agora. Sem marcar, o arquivo sai sem nenhuma chave.') + (chavesDeAba() ? T(' A chave que vale só nesta aba fica de fora.') : ''), valor: true, aoMudar: x => { v.chaves = x; senha.hidden = !x; if (x) senha.entrada.focus(); } }) : null, senha,
       temGz ? ui().caixa({ rotulo: T('Compactar'), descricao: T('O arquivo fica bem menor e o Murmelyn abre do mesmo jeito.'), valor: true, aoMudar: x => { v.compactar = x; } }) : null];
-    const d = ui().dialogo({ titulo: T('Salvar uma cópia'), descricao: T`${n ? conta(n, T('conversa'), T('conversas')) : T('Seus dados')}, com projetos, assistentes, memória e ajustes, num arquivo só.`, corpo: el('div.dad-marcas', linhas.filter(Boolean)), foco: false,
-      acoes: [{ texto: T('Cancelar') }, { texto: T('Salvar cópia'), tipo: 'principal', fazer: async () => {
+    const d = ui().dialogo({ titulo: T('Baixar tudo'), descricao: T`${n ? conta(n, T('conversa'), T('conversas')) : T('Seus dados')}, com projetos, assistentes, prompts, memória, documentos, agenda, servidores e ajustes, num arquivo só.`, corpo: el('div.dad-marcas', linhas.filter(Boolean)), foco: false,
+      acoes: [{ texto: T('Cancelar') }, { texto: T('Baixar tudo'), tipo: 'principal', fazer: async () => {
         if (v.chaves) { const r = conferirSenha(senha.valor); if (r) { senha.erro(r); senha.entrada.focus(); return false; } if (!await cofre.garantir()) return false; }
         const a = andamento(T('Preparando a cópia'), T('Lendo suas conversas'));
         try {
@@ -851,7 +855,7 @@ ${estilo()}
       for (const t of TIPOS.slice(1)) { const q = t.lojas.reduce((s, l) => s + p.lojas[l].length, 0); if (q) marca(t.id, conta(q, t.um, t.muitos), t.id === 'anexos' ? T`Ocupam ${U.tamanho(t.lojas.reduce((s, l) => s + p.lojas[l].reduce((a, x) => a + tamanhoDe(x), 0), 0))}.` : ''); }
       if (Object.keys(p.prefs).length) marca('prefs', T('Ajustes'), T('Tema, letra, voz e outras escolhas.'));
       if (p.servidores) { const s = p.servidores, h = s.hosts.slice(0, 4).join(', ') + (s.hosts.length > 4 ? T` e mais ${s.hosts.length - 4}` : ''); marca('servidores', T('Servidores cadastrados'), s.risco ? T`Suas mensagens e a chave passariam por ${h}. Marque só se foi você que cadastrou.` : h, !s.risco); }
-      if (p.chaves) { campoSenha = ui().campo({ rotulo: T('Senha das chaves'), tipo: 'password', dica: T('A senha que você criou ao salvar esta cópia.') }); campoSenha.hidden = true; marca('chaves', p.chaves.quantas ? conta(p.chaves.quantas, T('chave de API'), T('chaves de API')) : T('Chaves de API'), T('Chave que já existe aqui não é trocada.'), false, x => { campoSenha.hidden = !x; if (x) campoSenha.entrada.focus(); }); linhas.push(campoSenha); }
+      if (p.chaves) { campoSenha = ui().campo({ rotulo: T('Senha das chaves'), tipo: 'password', dica: T('A senha que você criou ao salvar esta cópia.') }); marca('chaves', p.chaves.quantas ? conta(p.chaves.quantas, T('chave de API'), T('chaves de API')) : T('Chaves de API'), T('Chave que já existe aqui não é trocada. Sem a senha, desmarque e o resto vem do mesmo jeito.'), true, x => { campoSenha.hidden = !x; if (x) campoSenha.entrada.focus(); }); linhas.push(campoSenha); }
     }
     if (!linhas.length) { ui().dialogo({ titulo: T('Esta cópia está vazia'), descricao: T('O arquivo é do Murmelyn, mas não tem conversas nem ajustes dentro.'), largura: 'p', acoes: [{ texto: T('Fechar') }] }); return null; }
     const corpo = [el('div.dad-marcas', linhas)];
@@ -899,8 +903,8 @@ ${estilo()}
     if (CA.db.volatil) caixa.append(el('p.dad-alerta', CA.icone('alerta', 18), el('span', T('Este navegador não está guardando nada, talvez por estar em janela anônima. Salve uma cópia antes de fechar.'))));
     caixa.append(
       ui().grupo({ titulo: T('Cópia de segurança'), descricao: T('Suas conversas moram só neste navegador. Se ele for limpo ou o aparelho estragar, a cópia é o que sobra.'), filhos: [
-        ui().ajuste({ nome: T('Baixar meus dados'), descricao: descCopia, controle: bt(T('Baixar'), () => { D.abrirCopia(); }, 'principal', { icone: 'baixar' }) }),
-        ui().ajuste({ nome: T('Carregar de outro aparelho'), descricao: T('Escolha o arquivo que você baixou lá. Mostra o que tem dentro antes de mudar qualquer coisa.'), controle: bt(T('Escolher arquivo'), () => { D.abrirArquivo(); }) }), desfaz,
+        ui().ajuste({ nome: T('Baixar tudo'), descricao: descCopia, controle: bt(T('Baixar'), () => { D.abrirCopia(); }, 'principal', { icone: 'baixar' }) }),
+        ui().ajuste({ nome: T('Trazer tudo de volta'), descricao: T('Escolha o arquivo que você baixou, daqui ou de outro aparelho. Mostra o que tem dentro antes de mudar qualquer coisa.'), controle: bt(T('Escolher arquivo'), () => { D.abrirArquivo(); }) }), desfaz,
         ui().interruptor({ rotulo: T('Lembrar de salvar'), descricao: T('No máximo uma vez por mês.'), valor: pref('dados.lembrar'), aoMudar: x => CA.prefs.set('dados.lembrar', x) })] }),
       ui().grupo({ titulo: T('Trazer conversas de outro chat'), descricao: T('Peça seus dados no outro site e escolha o arquivo aqui. Ele é lido no seu aparelho e não é enviado para lugar nenhum.'), filhos: [
         ...COMO.map(([n, passos]) => el('details.dad-como', el('summary', el('span', T('Como pegar no ') + n), CA.icone('seta-baixo', 16)), el('ol', passos.map(p => el('li', { texto: p }))))),
@@ -953,7 +957,7 @@ ${estilo()}
   for (const c of [
     { id: 'exportar', nome: T('Exportar esta conversa'), icone: 'baixar', quando: () => temAlgo(atual()), fazer: () => { D.abrirExportar(atual()); } },
     { id: 'copiar-markdown', nome: T('Copiar a conversa em Markdown'), icone: 'copiar', quando: () => temAlgo(atual()), fazer: () => D.copiarMarkdown(atual()) },
-    { id: 'salvar-copia', nome: T('Salvar uma cópia de tudo'), icone: 'caixa', fazer: () => { D.abrirCopia(); } },
+    { id: 'salvar-copia', nome: T('Baixar tudo num arquivo'), icone: 'caixa', fazer: () => { D.abrirCopia(); } },
     { id: 'importar', nome: T('Restaurar ou trazer conversas de outro chat'), icone: 'subir', fazer: () => { D.abrirArquivo(); } },
     { id: 'trancar-cofre', nome: T('Trancar o cofre'), icone: 'cadeado', quando: () => cofre.existe() && !cofre.travado(), fazer: () => cofre.travar() },
     { id: 'destravar-cofre', nome: T('Destravar o cofre'), icone: 'cadeado-aberto', quando: () => cofre.travado(), fazer: () => { cofre.garantir(); } }

@@ -133,7 +133,7 @@ hr{border:0;border-top:1px solid var(--linha);margin:var(--e5) 0}
 
 /* segmentado: colunas iguais, então o pino anda em múltiplos da própria largura */
 .escolha{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(max-content,1fr));padding:2px;border-radius:var(--r-sm);background:var(--sup-3);width:fit-content;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none} .escolha::-webkit-scrollbar{display:none}
-.escolha-pino{position:absolute;inset-block:2px;left:0;width:var(--w,0);border-radius:6px;background:var(--sup);box-shadow:0 0 0 .5px var(--linha),0 1px 3px rgb(0 0 0/.06);transform:translateX(var(--x,2px));transition:transform var(--medio) var(--encaixa),width var(--medio) var(--encaixa)}
+.escolha-pino{position:absolute;inset-block:2px;left:0;width:var(--w,0);border-radius:6px;background:var(--sup);box-shadow:0 0 0 .5px var(--linha),0 1px 3px rgb(0 0 0/.06);transform:translateX(var(--x,2px))} .escolha.pronta .escolha-pino{transition:transform var(--medio) var(--encaixa),width var(--medio) var(--encaixa)}
 [data-tema=escuro] .escolha{background:var(--lateral)} [data-tema=escuro] .escolha-pino{background:var(--sup-3)}
 .escolha.sem-valor .escolha-pino{opacity:0}
 .escolha-op{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:calc(var(--alvo) - 4px);padding:3px 12px;border-radius:6px;font-size:var(--t-sm);font-weight:var(--p-medio);color:var(--tinta-2);cursor:pointer;transition:color var(--rapido)}
@@ -223,7 +223,7 @@ hr{border:0;border-top:1px solid var(--linha);margin:var(--e5) 0}
 .puxador{display:none}
 .dialogo.saindo{animation:fecha-dialogo 160ms ease-in forwards} .dialogo.saindo::backdrop{animation:some 160ms ease-in forwards}
 /* no celular vira folha de baixo */
-@media (max-width:760px){
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){
   #avisos{justify-items:center;margin-inline:auto}
   .dialogo{inset:auto 0 0;width:100%;max-height:calc(100dvh - 40px - var(--teclado,0px));margin:0;margin-block-end:var(--teclado,0px);border:0;border-radius:var(--r-xl) var(--r-xl) 0 0;padding-block-end:env(safe-area-inset-bottom);transition:transform var(--medio) var(--sai)}
   .dialogo[open]{animation:sobe 320ms var(--sai)} .dialogo.saindo{animation:desce 200ms ease-in forwards}

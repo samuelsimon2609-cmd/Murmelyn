@@ -92,7 +92,7 @@
 
 /* ---------- celular: uma resposta por vez, com abas que seguem o dedo ---------- */
 .cpr-abas-caixa{display:none}
-@media (max-width:760px){
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){
   .cpr{--lado:var(--e4)}
   .cpr-topo{gap:var(--e2);padding-block:var(--e1) var(--e2);padding-inline-end:var(--e1)} .cpr-titulo{font-size:var(--t-xl);line-height:1.3;padding-block:7px 0}
   [data-fase=preparo] .cpr-topo{display:grid;grid-template-columns:minmax(0,1fr) auto} [data-fase=preparo] .cpr-cab{display:contents} [data-fase=preparo] .cpr-ferr{grid-area:1/2} [data-fase=preparo] .cpr-conjuntos{grid-area:2/1/auto/3;flex-wrap:nowrap;margin-inline:calc(-1*var(--e4)) calc(-1*var(--e1));padding:3px var(--e4);overflow-x:auto;scrollbar-width:none} .cpr-conjuntos>*{flex:none}

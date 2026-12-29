@@ -7,6 +7,8 @@ The MIT license covers Murmelyn's own code. The parts below keep their own licen
 | Peça / Part | Uso / Use | Licença / License | Texto / Text |
 |---|---|---|---|
 | [three.js](https://threejs.org) 0.188 | modelos 3D / 3D models | MIT | [three.txt](licencas/three.txt) |
+| [Manifold](https://github.com/elalish/manifold) 3.5.5 | sólidos das peças 3D / 3D solids | Apache-2.0 | [manifold.txt](licencas/manifold.txt) |
+| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) e [Supertonic 3](https://huggingface.co/supertone-oss-archive/supertonic-3), baixados só a pedido / downloaded on request | voz realista / realistic voice | MIT, OpenRAIL-M | [onnxruntime-e-supertonic.txt](licencas/onnxruntime-e-supertonic.txt) |
 | [fflate](https://github.com/101arrowz/fflate) (no three.js) | descompactar / decompression | MIT | [fflate.txt](licencas/fflate.txt) |
 | [meshoptimizer](https://github.com/zeux/meshoptimizer) (no three.js) | modelos 3D / 3D models | MIT | [meshoptimizer.txt](licencas/meshoptimizer.txt) |
 | [KaTeX](https://katex.org) 0.19.4 | fórmulas / math | MIT | [katex.txt](licencas/katex.txt) |
@@ -23,6 +25,12 @@ The MIT license covers Murmelyn's own code. The parts below keep their own licen
 Leitura Serif é uma versão modificada, com menos letras, da [fonte serifada da Adobe](https://github.com/adobe-fonts/source-serif). A licença dela reserva o nome original, por isso esta cópia tem outro nome.
 
 Leitura Serif is a modified version, with fewer glyphs, of [Adobe's serif font](https://github.com/adobe-fonts/source-serif). That license reserves the original name, so this copy carries a different one.
+
+## Dados do tempo / Weather data
+
+A previsão vem da [Open-Meteo](https://open-meteo.com), com licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). O serviço grátis deles é para uso não comercial. Quem publicar o Murmelyn para fins comerciais precisa de um plano da Open-Meteo ou deve desligar a ferramenta Tempo e previsão.
+
+Forecasts come from [Open-Meteo](https://open-meteo.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Their free service is for non-commercial use. Anyone hosting Murmelyn commercially needs an Open-Meteo plan or should turn the weather tool off.
 
 ## Marcas / Trademarks
 

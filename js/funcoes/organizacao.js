@@ -386,7 +386,7 @@
   function vestirLinha(li, c, i, total) {
     const t = titulo(c), atual = noAr()?.id === c.id, gera = !!CA.motor?.gerando?.(c.id), nova = !gera && novas.has(c.id), sel = !!L.sel?.has(c.id);
     if (li.nome.textContent !== t) { const troca = li.nome.textContent && li.isConnected; li.nome.textContent = t; li.mais.setAttribute('aria-label', T('Opções de ') + t); if (troca) mov('entrar', li.nome, 'revelar'); }
-    li.classList.toggle('ativa', atual); li.classList.toggle('gerando', gera); li.classList.toggle('nova', nova); li.classList.toggle('selecionada', sel);
+    li.classList.toggle('ativa', atual); li.classList.toggle('gerando', gera); li.classList.toggle('nova', nova); li.classList.toggle('em-pausa', !gera && !nova && !!CA.pausa?.parada(C().get(li.dataset.id))); li.classList.toggle('selecionada', sel);
     atual ? li.abrir.setAttribute('aria-current', 'page') : li.abrir.removeAttribute('aria-current');
     L.sel ? li.abrir.setAttribute('aria-pressed', String(sel)) : li.abrir.removeAttribute('aria-pressed');
     li.abrir.title = t; const estado = gera ? 'resposta chegando' : nova ? T('resposta nova') : ''; if (estado) li.abrir.setAttribute('aria-label', `${t}, ${estado}`); else li.abrir.removeAttribute('aria-label');

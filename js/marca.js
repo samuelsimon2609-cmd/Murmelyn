@@ -254,8 +254,8 @@
       const animar = novo || con !== eraConectada; eraConectada = con;
       gota?.destruir?.(); gota = null;
       // a gota abre a frase, presa à primeira palavra para nunca ficar sozinha na linha
-      const [primeira, ...outras] = atual.texto.split(/(?<=\.) /), corte = (primeira.indexOf(' ') + 1 || primeira.length), lugar = el('span.inicio-gota');
-      const titulo = el('h1.inicio-titulo', el('span.inicio-fim', lugar, el('span.inicio-frase', primeira.slice(0, corte).trimEnd())), corte < primeira.length ? [' ', el('span.inicio-frase', primeira.slice(corte))] : null, outras.map(f => [' ', el('span.inicio-frase', f)]));
+      const [primeira, ...outras] = (CA.modos?.saudacao?.() || atual.texto).split(/(?<=\.) /), corte = (primeira.indexOf(' ') + 1 || primeira.length), lugar = el('span.inicio-gota');
+      const titulo = el('h1.inicio-titulo', el('span.inicio-fim', lugar, el('span.inicio-frase', primeira.slice(0, corte).trimEnd())), corte < primeira.length ? [' ', el('span.inicio-frase', primeira.slice(corte))] : null, outras.map(f => [' ', el('span.inicio-frase.inteira', f)]));
       if (!animar) titulo.classList.add('sem-entrada');
       vao.replaceChildren(titulo);
       if (!con) {
@@ -263,11 +263,17 @@
           el('button.inicio-conectar', { type: 'button', onclick: conectar }, T('Conectar uma IA'))));
       }
       const tam = Math.round(parseFloat(getComputedStyle(titulo).fontSize) * .8) || 30;
-      try { gota = CA.Gota ? new CA.Gota(lugar, { tam, estado: 'parada', cor: '--acento-vivo' }) : null; } catch (e) { gota = null; lugar.replaceChildren(); }
+      try { gota = CA.Gota ? new CA.Gota(lugar, { tam, estado: CA.modos?.gota?.() || 'parada', cor: '--acento-vivo' }) : null; } catch (e) { gota = null; lugar.replaceChildren(); }
       if (!gota) lugar.append(simbolo(tam));
     };
     desenhar(true);
-    const soltar = [CA.bus.on('chaves', () => { if (conectada() !== eraConectada) desenhar(false); }), CA.bus.on('pref:nome', () => desenhar(false))];
+    /* trocar de modo: a frase muda e a mesma gota vira o sinal do modo, sem piscar a tela */
+    function trocar() {
+      const h = vao.querySelector('.inicio-titulo'); if (!h || !gota) return desenhar(false); const g = h.querySelector('.inicio-gota'), t = CA.modos?.saudacao?.() || atual.texto, corte = t.indexOf(' ') + 1 || t.length; h.classList.remove('sem-entrada');
+      const n = el('h1.inicio-titulo.inicio-troca', el('span.inicio-fim', g, el('span.inicio-frase', t.slice(0, corte).trimEnd())), corte < t.length ? [' ', el('span.inicio-frase', t.slice(corte))] : null); h.replaceWith(n); gota.estado(CA.modos?.gota?.() || 'parada');
+    }
+    let dita = CA.modos?.atual?.();
+    const soltar = [CA.bus.on('conversa:abriu', () => { const m = CA.modos?.atual?.(); if (m !== dita) { dita = m; trocar(); } }), CA.bus.on('chaves', () => { if (conectada() !== eraConectada) desenhar(false); }), CA.bus.on('pref:nome', () => desenhar(false)), CA.bus.on('modo:trocou', () => { dita = CA.modos?.atual?.(); trocar(); })];
     return () => { soltar.forEach(f => f()); gota?.destruir?.(); vao.replaceChildren(); };
   }
 
@@ -333,8 +339,8 @@
     let cima = achar('saudacao'), baixo = achar('ideias');
     if (!cima) { cima = el('div.inicio-saudacao'); caixa.prepend(cima); }
     if (!baixo) { baixo = el('div.inicio-ideias'); caixa.append(baixo); }
-    const a = montarSaudacao(cima), b = montarIdeias(baixo);
-    const desmontar = () => { if (montadas.get(caixa) !== desmontar) return; montadas.delete(caixa); a(); b(); };
+    const a = montarSaudacao(cima), b = montarIdeias(baixo), t = CA.modos?.montar?.(cima, baixo), v = CA.pausa?.naInicial?.(baixo);
+    const desmontar = () => { if (montadas.get(caixa) !== desmontar) return; montadas.delete(caixa); a(); b(); t?.(); v?.(); };
     montadas.set(caixa, desmontar); return desmontar;
   }
 

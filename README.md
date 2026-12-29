@@ -20,7 +20,7 @@ Abra o arquivo, cole a sua chave de API e converse com DeepSeek, Google Gemini, 
 </p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/vers%C3%A3o-1.10.0-1f6a68" alt="Versão 1.10.0"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/vers%C3%A3o-3.1.2-1f6a68" alt="Versão 3.1.2"></a>
 <a href="#idiomas"><img src="https://img.shields.io/badge/idiomas-14-2f6b4f" alt="14 idiomas"></a>
 <a href="#provedores-compatíveis"><img src="https://img.shields.io/badge/provedores-20-8a5a1f" alt="20 provedores"></a>
 <a href="https://github.com/samuelsimon2609-cmd/murmelyn/actions/workflows/testes.yml"><img src="https://github.com/samuelsimon2609-cmd/murmelyn/actions/workflows/testes.yml/badge.svg" alt="Situação dos testes"></a>
@@ -37,9 +37,12 @@ Abra o arquivo, cole a sua chave de API e converse com DeepSeek, Google Gemini, 
 - [Comece em 1 minuto](#comece-em-1-minuto)
 - [Como conseguir a chave de API](#como-conseguir-a-chave-de-api)
 - [Funções](#funções)
+  - [Codlyn: a IA que programa com você](#codlyn-a-ia-que-programa-com-você)
+  - [Saiu no meio? Fica em pausa](#saiu-no-meio-fica-em-pausa)
   - [Para todo mundo](#para-todo-mundo)
   - [Trabalho: da proposta ao recibo](#trabalho-da-proposta-ao-recibo)
   - [Gráficos, slides e documentos](#gráficos-slides-e-documentos)
+  - [Planilhas, quadros e animações](#planilhas-quadros-e-animações)
   - [Agenda, gravação e desenho](#agenda-gravação-e-desenho)
   - [Idiomas](#idiomas)
   - [Comunidade de projetos](#comunidade-de-projetos)
@@ -50,6 +53,8 @@ Abra o arquivo, cole a sua chave de API e converse com DeepSeek, Google Gemini, 
   - [Páginas que usam a IA](#páginas-que-usam-a-ia)
   - [Equipe de agentes](#equipe-de-agentes)
   - [Voz](#voz)
+  - [Buildlyn: peças 3D para imprimir](#buildlyn-peças-3d-para-imprimir)
+  - [Marcar para mudar](#marcar-para-mudar)
   - [Modelos 3D e arquivos ao lado](#modelos-3d-e-arquivos-ao-lado)
   - [Conexões MCP e ferramentas](#conexões-mcp-e-ferramentas)
   - [A IA muda o app para você](#a-ia-muda-o-app-para-você)
@@ -73,7 +78,7 @@ Abra o arquivo, cole a sua chave de API e converse com DeepSeek, Google Gemini, 
 
 ## O que é
 
-O Murmelyn é um aplicativo completo de conversa com inteligência artificial que cabe em **um arquivo HTML de menos de 6 MB**. Não tem instalação, conta nem mensalidade do app. Você usa a sua própria chave de API e paga só o que o provedor cobrar, ou nada, se ele tiver um plano grátis.
+O Murmelyn é um aplicativo completo de conversa com inteligência artificial que cabe em **um arquivo HTML de menos de 7 MB**. Não tem instalação, conta nem mensalidade do app. Você usa a sua própria chave de API e paga só o que o provedor cobrar, ou nada, se ele tiver um plano grátis.
 
 | | Murmelyn |
 |---|---|
@@ -128,7 +133,7 @@ Pronto. Escreva a primeira mensagem.
 
 Uma chave de API é uma senha longa que deixa o app falar com a IA em seu nome. Você cria no site do provedor, copia e cola aqui.
 
-### Google Gemini: dá para começar de graça
+### Google Gemini: tem plano grátis, para trabalho e projetos
 
 1. Abra [aistudio.google.com/api-keys](https://aistudio.google.com/api-keys) e entre com a sua conta Google.
 2. Aceite os termos. Na primeira vez, o Google já cria uma chave. Se não aparecer, toque em **Create API key**.
@@ -136,7 +141,7 @@ Uma chave de API é uma senha longa que deixa o app falar com a IA em seu nome. 
 4. No Murmelyn, toque em **Conectar uma IA** e cole.
 
 > [!NOTE]
-> O plano grátis tem limites e vale só para alguns modelos. Nele, [o Google usa o que você envia para melhorar os produtos dele](https://ai.google.dev/gemini-api/docs/pricing). Não mande nada sigiloso.
+> [O Google diz](https://ai.google.dev/gemini-api/terms) que esta API é para uso profissional, por maiores de 18 anos, e não para uso de consumidor. Na Europa, no Reino Unido e na Suíça, use o plano pago. O app pede a sua confirmação antes da primeira chave. O plano grátis tem limites e vale só para alguns modelos. Nele, [o Google usa o que você envia para melhorar os produtos dele](https://ai.google.dev/gemini-api/docs/pricing). Não mande nada sigiloso.
 
 ### DeepSeek: paga pelo uso, custa centavos
 
@@ -158,6 +163,47 @@ O passo é sempre o mesmo: entrar no site, criar uma chave, colar. O app mostra 
 - **Nunca publique a chave** em print, vídeo, código ou issue.
 
 ## Funções
+
+### Codlyn: a IA que programa com você
+
+O Codlyn trabalha na pasta do seu projeto: lê os arquivos, planeja, edita, roda comandos e confere o resultado. Troque entre **Conversa**, **Codlyn** e **Buildlyn** no seletor acima do campo, na tela inicial, ou com `Alt C`.
+
+- **Você decide quanto ele pode:** perguntar antes, editar direto, só planejar ou não perguntar.
+- **Ao vivo:** um painel com o passo de agora, as tarefas, cada agente trabalhando e a linha do tempo.
+- **Agentes que você edita:** Explorador, Revisor, Testador, Construtor e os seus. Você escolhe as instruções, o modelo e o que cada um pode fazer. Trabalham até quatro ao mesmo tempo, e dá para mandar recado ou parar um só.
+- **Mudanças:** veja linha por linha o que mudou e desfaça um arquivo ou tudo.
+- **Volta atrás:** devolve os arquivos ao ponto de uma mensagem.
+- **Instruções do projeto:** lê `CODLYN.md`, `AGENTS.md` ou `CLAUDE.md`. Use `/` para comandos e `@` para arquivos e agentes.
+- **Terminal:** rode `codlyn-ponte.mjs` no computador, com Node, e cole o código que ele mostra.
+
+> [!WARNING]
+> Os comandos rodam no seu computador, com as suas permissões. Leia cada um antes de permitir e tenha uma cópia do projeto.
+
+Editar direto na pasta funciona no Chrome e no Edge do computador, ou em outros navegadores com a ponte ligada.
+
+#### Trabalhos longos
+
+| Comando | O que faz |
+| --- | --- |
+| `/objetivo todos os testes passam` | continua até haver prova. Para em 25 voltas, ou em 3 seguidas sem usar ferramenta |
+| `/repetir 10m rode os testes` | manda o mesmo pedido de tempos em tempos, com o app aberto |
+| `/ganchos` | roda um comando depois de cada edição e outro antes de terminar |
+| `/revisar`, `/seguranca`, `/checar` | mostram uma lista de problemas, com Consertar em cada um |
+| `# use sempre dois espaços` | guarda a regra no CODLYN.md, sem chamar a IA |
+
+#### Shopp
+
+O Shopp é o mascote que mora em cima do campo de escrever. Ele reage ao que o Codlyn está fazendo e brinca com você: cutuque, faça carinho, puxe o cabelo, arraste e solte. Segure, ou use o botão direito, para jogar bola, dar um bug para ele comer ou trocar a roupa. Tudo roda no aparelho, sem chamar a IA. Para esconder: Ajustes, Shopp.
+
+### Saiu no meio? Fica em pausa
+
+| Como você abriu | O que acontece se fechar |
+|---|---|
+| Publicado em `https` | a resposta continua chegando por cerca de 5 minutos, com qualquer IA, enquanto o navegador estiver aberto |
+| Arquivo no aparelho, com OpenAI | a OpenAI termina, e o app busca quando você abrir |
+| Arquivo no aparelho, com outra IA | o app guarda o que chegou e fica em pausa |
+
+Trabalhos do Codlyn e do Buildlyn param no passo em que estavam. Ao voltar, toque em **Continuar de onde parou** ou escreva "continue". Enquanto você não pedir, nada é gasto. Os ajustes ficam em **Ajustes, Conversa**.
 
 ### Para todo mundo
 
@@ -212,6 +258,13 @@ Peça "faça um gráfico disso" ou "monte uma apresentação", e o resultado apa
 | **Documento** | editor com prévia, versões e ajuda da IA no trecho que você selecionar | Word, PDF e Markdown |
 
 Tudo o que você cria ou envia aparece sozinho na **Biblioteca**, com busca e filtros.
+
+### Planilhas, quadros e animações
+
+- **Planilhas:** fórmulas como `=SOMA(B2:B9)` ou `=SUM(B2:B9)`, abas, gráfico, painel e Excel de ida e volta.
+- **Quadros:** notas, caixas e setas para separar ideias, com a IA ajudando a juntar por tema.
+- **Animações:** vídeos curtos de texto e números, baixados do navegador.
+- **Cartões na conversa:** receita, roteiro de viagem, comparação, mensagem pronta, tradução e previsão do tempo.
 
 ### Agenda, gravação e desenho
 
@@ -353,6 +406,24 @@ Você vê o plano e a estimativa de custo antes, acompanha cada agente ao vivo n
 | **Tempo real** | a própria IA ouve e fala, com Gemini, OpenAI ou Grok |
 
 Dá para interromper no meio da fala, como em uma conversa comum. O microfone pede a sua permissão. No celular, ele precisa que a página esteja publicada em um endereço `https`.
+
+**Voz realista grátis:** baixe uma vez (420 MB) e use dez vozes no próprio aparelho, sem chave e sem limite. Dá para ajustar velocidade, tom, volume e qualidade. É o modelo Supertonic 3, com [regras de uso próprias](TERMOS.md).
+
+### Buildlyn: peças 3D para imprimir
+
+Descreva um objeto, como "um suporte de parede para fone", e ele é montado em 3D na sua frente.
+
+- **Ajuste as medidas** na própria peça ou nos controles, sem gastar pedido.
+- **Marque o que mudar:** toque num ponto ou circule uma parte e diga o que quer ali.
+- **Conferência:** se cabe na mesa, se tem parte solta, o que precisa de suporte e quanto material leva.
+- **Veja por dentro** e veja a impressão camada por camada.
+- **Baixe** em STL, 3MF ou GLB, ou guarde o projeto para mudar depois.
+
+Doze peças prontas funcionam sem IA. Confira as medidas e a resistência antes de usar a peça.
+
+### Marcar para mudar
+
+O botão **Marcar** aparece em peças 3D, páginas, imagens, gráficos e slides. Toque nos pontos ou circule uma área, e a IA recebe a imagem com os números e o que está em cada lugar.
 
 ### Modelos 3D e arquivos ao lado
 
@@ -552,7 +623,7 @@ A tabela mostra o que o código do app sabe usar em cada provedor. Planos, preç
 
 **O que você precisa saber**
 
-- **As conversas ficam neste navegador** e não sincronizam sozinhas. Limpar os dados do navegador apaga tudo. Baixe uma cópia de vez em quando ou ligue a cópia automática.
+- **As conversas ficam neste navegador** e não sincronizam sozinhas. Limpar os dados do navegador apaga tudo. Em **Baixar tudo**, no menu do seu nome, um arquivo leva conversas, projetos, ajustes e chaves (cifradas com uma senha) para outro aparelho. Baixe uma cópia de vez em quando ou ligue a cópia automática.
 - **As chaves ficam sem cifra** até você criar o cofre. Em computador compartilhado, use o cofre ou guarde a chave só na aba aberta.
 - **Aberto como arquivo no aparelho,** outra página HTML aberta do mesmo jeito pode dividir o armazenamento em alguns navegadores. Não abra HTML de desconhecidos ali, ou use o cofre.
 - **As páginas criadas pela IA** não leem os seus dados, mas podem acessar a internet.
@@ -674,6 +745,7 @@ No Mac, use `⌘` no lugar de `Ctrl`. Todos podem ser trocados em **Ajustes, Ata
 | Nova conversa | `Ctrl Shift O` |
 | Conversa temporária | `Alt T` |
 | Trocar modelo | `Ctrl Shift M` |
+| Trocar entre Conversa, Codlyn e Buildlyn | `Alt C` |
 | Conversar por voz | `Alt V` |
 | Ditar | `Alt R` |
 | Parar a resposta | `Ctrl .` |
@@ -759,6 +831,8 @@ O projeto é **novo**, e é melhor dizer isso logo.
 | Slides abertos no PowerPoint | conferidos no LibreOffice, falta no PowerPoint |
 | Propostas e contratos no Word | conferidos no LibreOffice, falta no Word |
 | Modelos FBX e 3MF | precisa de gente testando |
+| Codlyn, agentes, pausa e Buildlyn | testados com IA simulada, falta com chaves de verdade |
+| Voz realista | falta ouvir em aparelhos diferentes |
 | Traduções para outros idiomas | feitas por IA e ainda sem revisão de quem fala cada idioma |
 
 Testou? [Conte como foi](https://github.com/samuelsimon2609-cmd/murmelyn/issues/new/choose), mesmo que tudo tenha funcionado.
@@ -794,5 +868,7 @@ O código do Murmelyn é [MIT](LICENSE), de **Samuel Simon de Mello**. As biblio
 O Murmelyn é independente. Não é feito, apoiado nem aprovado por Anthropic, Google, OpenAI, DeepSeek ou qualquer outra empresa citada. As marcas são dos seus donos e aparecem só para dizer com o que o app funciona.
 
 A IA pode errar. As respostas não substituem médico, advogado, contador ou outro profissional, e os modelos de contrato são só um ponto de partida.
+
+O app é para maiores de 18 anos. O que fica por sua conta está em [TERMOS.md](TERMOS.md).
 
 <p align="right"><a href="#todas-as-suas-ias-em-um-único-arquivo-html">Voltar ao topo</a></p>

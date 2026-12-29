@@ -1,6 +1,6 @@
 # Privacidade
 
-Atualizado na versão 1.10.0. Este texto descreve o que o código faz. Se achar algo diferente no código, [avise](SECURITY.md).
+Atualizado na versão 3.1.2. Este texto descreve o que o código faz. Se achar algo diferente no código, [avise](SECURITY.md).
 
 ## O que o projeto coleta
 
@@ -16,15 +16,23 @@ Nada. Não existe servidor do Murmelyn, cadastro, contador de visitas nem relat�
 
 Quem usa o seu computador com o seu usuário consegue abrir o navegador e ver esses dados. As chaves fora do cofre ficam sem cifra, como na maioria dos sites. O cofre usa AES-GCM com uma chave derivada da sua senha. Sem a senha, nem você recupera.
 
-A cópia de segurança só leva as chaves quando você pede, e nesse caso exige uma senha.
+O arquivo de Baixar tudo leva as chaves se a opção estiver marcada (ela já vem marcada), sempre cifradas com uma senha que você cria na hora. Desmarcando, sai sem nenhuma.
 
 ## Para onde vai o que você usa
 
 | Quando você | Vai para |
 |---|---|
 | envia uma mensagem ou um arquivo | o provedor de IA escolhido, junto com a sua chave e o começo da conversa |
+| fecha o app no meio de uma resposta | publicado em https, a resposta continua chegando ao seu navegador, que a guarda até você abrir o app. No arquivo aberto direto com a OpenAI, ela fica guardada na OpenAI até o app buscar e pedir para apagar. Se você não abrir mais o app, vale o prazo da OpenAI |
+| abre o app com uma resposta cortada | ninguém. Ela fica em pausa. Se você pedir para continuar, ou ligar "Continuar sozinho ao abrir", o mesmo provedor recebe a conversa de novo |
+| marca um ponto numa peça, página ou imagem | o provedor escolhido, com a imagem marcada e o que está em cada ponto |
 | compara modelos ou usa a equipe | cada provedor que você escolheu |
 | liga a busca na web | o provedor, que faz a pesquisa |
+| pede a previsão do tempo e deixa | a Open-Meteo, que recebe o nome da cidade e o seu endereço de internet |
+| deixa a IA procurar nas conversas antigas | o provedor da conversa, que recebe os trechos achados. Conversas temporárias ficam de fora |
+| deixa uma conversa perguntar a outro projeto | o provedor escolhido naquele projeto, que recebe a pergunta, as instruções e trechos dos arquivos dele |
+| usa a IA numa planilha, num quadro ou numa animação | o provedor escolhido, que recebe o conteúdo daquele item |
+| pede o resumo do seu mês | o provedor escolhido, que recebe os títulos das conversas do mês. Os números são contados no aparelho |
 | dita com o reconhecimento do navegador | o serviço de voz do navegador |
 | usa um serviço de transcrição ou de voz | esse serviço |
 | grava uma reunião ou aula, ou usa um áudio pronto | o serviço de transcrição (Groq ou Gemini) recebe o som em trechos, e o provedor do resumo recebe o texto. O app guarda só o texto |
@@ -37,6 +45,9 @@ A cópia de segurança só leva as chaves quando você pede, e nesse caso exige 
 | toca em WhatsApp ou E-mail em uma proposta ou cobrança | o WhatsApp ou o seu aplicativo de e-mail, com a mensagem e o contato do cliente |
 | conecta um servidor MCP | o endereço dele, com o que a IA mandar |
 | deixa a IA consultar um endereço | esse endereço, depois do seu ok |
+| usa o Codlyn ou um agente dele | o provedor escolhido para a conversa ou para aquele agente, com os arquivos do projeto que ele ler e a saída dos comandos. Arquivos como `.env` e chaves privadas ficam fora das ferramentas de arquivo, mas um comando do terminal que você permitir pode ler qualquer coisa que o seu usuário lê |
+| liga o terminal do Codlyn | a ponte que você roda no seu computador (127.0.0.1). Nada sai dele por ela |
+| baixa a voz realista | jsDelivr e Hugging Face, uma vez, só para baixar. Depois a fala é feita no aparelho e o texto não sai dele |
 | toca em "Carregar imagem" em uma resposta | o site da imagem |
 | abre uma página criada pela IA | os sites que essa página usar. Ela roda isolada e não lê os seus dados |
 | deixa uma página criada usar a sua IA | o provedor escolhido, com o texto que a página mandar. Ela não recebe conversas, memória nem chaves, e o que ela guarda fica neste navegador |
@@ -82,7 +93,7 @@ A Lei Geral de Proteção de Dados (Lei 13.709/2018) fala de quem decide o que f
 
 **Gravações.** Peça licença antes de gravar uma reunião, aula ou ligação. O app avisa, mas quem garante é você.
 
-**Crianças e adolescentes.** O app não foi feito para eles usarem sozinhos. Cada provedor tem a sua idade mínima, e quem cria a chave precisa cumprir.
+**Crianças e adolescentes.** O app é para maiores de 18 anos. Cada provedor tem a sua idade mínima, e quem cria a chave precisa cumprir.
 
 ## Ver, corrigir, levar e apagar
 
@@ -99,4 +110,4 @@ Este texto explica o funcionamento do app. Não é parecer jurídico.
 
 ## English summary
 
-This project has no server and collects nothing. Chats, files and settings stay in your browser, and so do your keys. What you send goes straight to the AI or voice provider you chose, often in another country, under that provider's terms. Some free plans use your content for training. If you use the app with other people's data, you are responsible for having the right to do so, telling them and sending only what is needed. Ask before recording anyone. The app is not meant for children on their own, and each provider sets its own minimum age. To erase everything, clear this site's data in your browser. For what a provider already received, ask that provider. This is a description of how the app works, not legal advice.
+This project has no server and collects nothing. Chats, files and settings stay in your browser, and so do your keys. What you send goes straight to the AI or voice provider you chose, often in another country, under that provider's terms. Some free plans use your content for training. If you use the app with other people's data, you are responsible for having the right to do so, telling them and sending only what is needed. Ask before recording anyone. The app is for people aged 18 or over, and each provider sets its own minimum age. To erase everything, clear this site's data in your browser. For what a provider already received, ask that provider. This is a description of how the app works, not legal advice.

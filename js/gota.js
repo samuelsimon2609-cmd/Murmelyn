@@ -10,7 +10,7 @@
    dele a cada quadro. Por isso os pescoços entre as gotas são lisos e qualquer estado vira outro sem corte. */
 (function (CA) {
   'use strict';
-  const ESTADOS = ['parada', 'pensando', 'ouvindo', 'falando', 'conectando', 'mudo', 'erro'];
+  const ESTADOS = ['parada', 'pensando', 'ouvindo', 'falando', 'conectando', 'mudo', 'erro', 'cursor', 'camadas'];
   const TAU = Math.PI * 2;
   const CX = 57, CY = 43, R = 37;               // corpo parado, numa folha de 0 a 100
   /* cauda: um cone de pontas redondas, de dentro do corpo até a ponta. Um tiquinho fora do eixo, para não ficar dura */
@@ -57,6 +57,14 @@
       p.cheio = 0; p.dentroR = 9.5; p.dentroX = CX + Math.cos(a) * d; p.dentroY = CY + Math.sin(a) * d; return p;
     },
     mudo() { const p = base(); p.cheio = 0; p.neutra = 1; return p; },
+    /* Codlyn: a gota estica e vira o cursor de quem escreve código, piscando devagar e parando depois de um tempo */
+    cursor(t) {
+      const p = base(), pisca = t > 1 && t < 14 ? .5 + .5 * Math.cos((t - 1) * 3.4) : 1; p.x1 = p.x2 = p.x3 = 50; p.y1 = 20; p.y2 = 50; p.y3 = 80; p.r1 = p.r2 = p.r3 = 9.5 + 1.5 * pisca; p.liga = 26; p.cauda = 0; p.sy = .94 + .06 * pisca; return p;
+    },
+    /* Buildlyn: três camadas, uma em cima da outra, como a impressora faz */
+    camadas(t) {
+      const p = base(); p.cauda = 0; p.sx = 1.85; p.sy = .92; p.liga = 5; for (let i = 0; i < 3; i++) { const cai = Math.max(0, 1 - Math.max(0, t - i * .16) / .34); p['x' + (i + 1)] = 50; p['y' + (i + 1)] = 80 - i * 29 - 13 * cai * cai; p['r' + (i + 1)] = 13.4 * (1 - .5 * cai); } return p;
+    },
     /* murcha um pouco e assenta; o tremor é curto e só na chegada */
     erro(t) {
       const p = base(); p.sx = 1.05; p.sy = .87; p.oy = 6; p.cauda = .96; p.perigo = 1;
@@ -263,7 +271,7 @@
     }
   }
   /* instante que melhor representa cada estado quando não há movimento */
-  const PARADO = { parada: 0, pensando: 1.1, ouvindo: 0, falando: 0, conectando: .6, mudo: 0, erro: 9 };
+  const PARADO = { parada: 0, pensando: 1.1, ouvindo: 0, falando: 0, conectando: .6, mudo: 0, erro: 9, cursor: 0, camadas: 3 };
 
   /* o mesmo contorno do estado parado, ajustado em curvas; o teste confere que os dois batem */
   const CAMINHO = 'M20.3 38.5C22.3 21.6 35.6 8.3 52.5 6.3C69.4 4.2 85.5 13.9 91.5 29.7C97.6 45.6 92.1 63.6 78.2 73.3C54.5 89.9 38 92 7 94C18 82 16.6 68.3 20.3 38.5Z';

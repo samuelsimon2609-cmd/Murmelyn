@@ -16,7 +16,6 @@
   function chegar(n) { if (!n || CA.amb.calmo) return; n.classList.add('chegando'); setTimeout(() => n.classList.remove('chegando'), 700); }
   CA.aoIniciar(function fluidez() {
     const l = document.querySelector('#lateral'); for (const [s, a] of [['.lat-itens', '.lat-item.ativo'], ['.lat-lista', '.lat-conv.ativa']]) { const n = l?.querySelector(s); if (n) deslizar(n, a); }
-    CA.bus.on('vista', ({ id }) => { if (id) chegar(document.querySelector('#vista .vista-col')); });
     /* o diálogo de ajustes nasce a cada abertura */
     new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { const nav = n.nodeType === 1 && n.querySelector?.('.aj-nav'); if (nav && !nav.dataset.desliza) { nav.dataset.desliza = '1'; deslizar(nav, '.aj-item.ativo'); } } }).observe(document.body, { childList: true });
   }, 200);

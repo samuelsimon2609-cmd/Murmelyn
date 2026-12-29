@@ -77,7 +77,7 @@
 .org-trilha-bt{display:flex;align-items:center;gap:7px;min-width:0;min-height:var(--alvo);padding:0 9px;border-radius:var(--r-sm);font-size:.875rem;color:var(--tinta-2);transition:background-color var(--rapido),color var(--rapido)}
 .org-trilha-barra{flex:none;color:var(--tinta-3)}
 @media (hover:hover){.org-trilha-bt:hover{background:var(--sup-3);color:var(--tinta)}}
-@media (max-width:760px){.org-trilha:has(.org-trilha-barra) .corta,.org-trilha-barra{display:none} .org-trilha:has(.org-trilha-barra) .org-trilha-bt{justify-content:center;width:var(--alvo);padding:0}}
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){.org-trilha:has(.org-trilha-barra) .corta,.org-trilha-barra{display:none} .org-trilha:has(.org-trilha-barra) .org-trilha-bt{justify-content:center;width:var(--alvo);padding:0}}
 
 /* ---------- páginas ---------- */
 .org-pagina{padding-block-start:var(--e4)}
@@ -155,7 +155,7 @@
   /* em tela estreita o que vale no projeto vem antes da lista, que pode ser longa */
   .org-proj{grid-template:"novo" "lado" "conversas"/minmax(0,1fr);gap:var(--e5)} .org-arqs{max-height:190px}
 }
-@media (max-width:760px){
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){
   .org-pagina{padding-block-start:var(--e2)} .org-cab{margin-block-end:var(--e4)}
   .org-item-data{font-size:var(--t-xs)} .org-item-alvo{padding-inline:4px} .org-projeto .org-item-data{display:none} .org-item{padding-inline-end:0} .org-fav-alvo{padding-inline:4px}
   .org-busca-dialogo{height:calc(100dvh - 40px - var(--teclado,0px));margin-block-start:0} .org-busca-dialogo .dialogo-topo{height:18px} .org-busca-dialogo .dialogo-corpo{padding:0} .org-busca-topo{padding-inline:16px 8px} .org-busca-campo{height:50px} .org-filtros{padding-inline:16px} .org-achado-onde{max-width:7rem}

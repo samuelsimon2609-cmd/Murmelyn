@@ -101,6 +101,46 @@ O campo em foco usa `--sombra-foco`. Um pedido de permissão da IA é o único c
 
 Arquivo, prévia e atividade usam o mesmo painel da direita (no celular, uma folha inteira). O modelo 3D fica sobre um fundo claro do centro para a borda, com a barra de botões flutuando embaixo e as medidas no alto. Agente trabalhando ganha contorno na cor de destaque; parado, não.
 
+## Três aparelhos
+
+O app sabe onde está aberto (`html[data-aparelho]`): `celular`, `tablet` ou `computador`.
+
+- **Celular:** o campo fica embaixo, com as sugestões acima dele. Menus viram folhas, e o painel ao lado ocupa a tela.
+- **Tablet:** a barra lateral é uma coluna de ícones e abre por cima do conteúdo. Toque fora fecha.
+- **Computador:** barra lateral, conversa e painel lado a lado.
+
+Altura de botão: 44 px no toque, 32 px no mouse. Um menu abre encostado no botão que o chamou.
+
+## Trabalho ao vivo
+
+Quem trabalha tem uma raia: sinal, nome, tarefa, passo de agora e tempo. A raia abre e mostra tudo. A régua usa três tons: cinza para ler, verde para mudar, âmbar para rodar. O pedido de ok fica na própria raia, com fundo de alerta suave, e nunca abre sozinho por cima do que a pessoa está fazendo.
+
+Só repinte o pedaço que mudou. Quem está lendo ou tocando num botão não pode perder o lugar.
+
+## Movimento
+
+| Peça | Entrada | Saída |
+|---|---|---|
+| menu | 0,24 s | 0,15 s |
+| janela e folha | 0,24 s e 0,38 s | 0,16 s e 0,24 s |
+| painel ao lado | 0,38 s | 0,24 s |
+| troca de tela | 0,32 s | 0,13 s |
+
+Cor de passar o mouse muda em 0,14 s. Com movimento reduzido no aparelho, tudo aparece parado.
+
+## Regra das telas
+
+Vale para toda tela nova e mora em `css/telas.css`.
+
+- O nome da tela aparece uma vez. No celular, na barra de cima. No tablet e no computador, no título grande (`h1.tv`), e a barra assume quando ele sai rolando.
+- Mesma coluna (60rem), mesma margem e mesmo respiro no topo. Conteúdo antes de enfeite.
+- Uma tela entra com um movimento só, de 320 ms, em `js/gestos.js`. Nada dentro dela anima por cima, e voltar para a conversa não repete a apresentação.
+- No celular não há 3D de enfeite. As peças prontas usam fotos prontas (`js/funcoes/pecas-fotos.js`).
+
+## Shopp
+
+O desenho vem da ilustração do autor e não muda: ovo ciano (`#1fbed5`), sombra `#20a1c1`, brilho `#8eddea` e traço `#1b3956`. No tema escuro ele ganha uma borda clara de adesivo, para o traço continuar visível. O corpo se move por molas, nunca por tempo fixo. Com movimento reduzido ele só troca de expressão. Ele é pequeno (até 60 px), pisa na borda do campo e só fica onde não há texto nem botão; sem espaço, some. Só o corpo dele recebe toque: o resto da área deixa o toque passar.
+
 ## Regras
 
 - O botão principal é tinta sobre papel, não colorido.

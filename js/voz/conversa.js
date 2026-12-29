@@ -115,7 +115,8 @@
       + 'Na maioria das vezes bastam de uma a três frases; passe disso só quando a pessoa pedir detalhe. Uma pergunta por vez. '
       + 'Não use Markdown, lista, título, tabela, emoji nem link. Se precisar de código ou de uma lista longa, diga em uma frase o que é e ofereça escrever no chat. '
       + 'Escreva valores, datas, horas e siglas do jeito que se fala. '
-      + 'A fala da pessoa passou por um reconhecedor e pode vir com palavra trocada: entenda pelo contexto e, se ficar em dúvida, pergunte em uma frase.';
+      + 'A fala da pessoa passou por um reconhecedor e pode vir com palavra trocada: entenda pelo contexto e, se ficar em dúvida, pergunte em uma frase.'
+      + (V.estilos?.instrucao() ? ' ' + V.estilos.instrucao() : '');
   }
   CA.ganchos.sistema.push(conv => {
     if (!S.ligada || S.modo !== 'economica' || !conv || conv.id !== S.conv?.id) return '';
@@ -186,10 +187,23 @@
     if (S.pausada && !S.guardado && V.soAcompanha(t)) { bus.emit('voz:pessoa', { texto: '', final: true }); return retomar(); }
     if (S.pausada && soParar(tudo)) { S.guardado = ''; desistirDaFala(); bus.emit('voz:pessoa', { texto: tudo, final: true }); return voltarAOuvir(); }
     if (SAIR.test(tudo)) return encerrar();
+    const pedido = V.pedidos?.ler(tudo); if (pedido && atenderPedido(pedido, tudo)) return;
     // serviço que só entrega a fala pronta: se ela acabou em "e", "mas", vírgula, espera a continuação antes de responder
     const vivo = V.ouvintes?.get?.(eco.ouvir?.ouvinte?.())?.aoVivo;
     if (!vivo && !S.fechando && V.fraseAberta(tudo)) { S.guardado = tudo; bus.emit('voz:pessoa', { texto: tudo, final: false }); S.tJunta = depois(eco.op.esperaMs + 700, () => { const x = S.guardado; S.guardado = ''; x && responder(x); }); return; }
     S.guardado = ''; responder(tudo);
+  }
+  /* "mais devagar", "repete": resolvido aqui na hora, sem gastar uma pergunta à IA */
+  function atenderPedido(p, frase) {
+    const r = S.r; if (p.tipo === 'repetir' && !(r && (r.texto || r.bruto))) return false;
+    // mudou só o jeito de falar no meio de uma resposta: aplica e continua de onde parou, já do jeito novo
+    if (S.pausada && !S.pausada.local && /^(lento|rapido|ritmo-normal|alto|baixo)$/.test(p.tipo)) { S.guardado = ''; V.pedidos.fazer(p); bus.emit('voz:pessoa', { texto: frase, final: true }); retomar(); return true; }
+    S.guardado = ''; const anterior = r?.texto || r?.bruto || '';
+    desistirDaFala(); bus.emit('voz:pessoa', { texto: frase, final: true });
+    if (p.tipo === 'mudo') { mudo(true); return true; }
+    const resposta = p.tipo === 'repetir' ? anterior : V.pedidos.fazer(p); if (!resposta) return false;
+    const novo = novaResposta(); novo.acabou = true; novo.local = true; novo.texto = anterior;                        // "repete" depois de um ajuste ainda repete a resposta
+    novo.bruto = resposta; taparOuvido(); mudar('pensando'); novo.fala.juntar(resposta); novo.fala.terminar(); return true;
   }
   function aoNada() {
     S.parcial = ''; if (S.fechando) S.fechando = false; if (S.pausada) return retomar();
@@ -273,7 +287,7 @@
   function calarIA() { const r = S.r; if (r?.fala) { r.pausando = true; r.fala.parar(); r.pausando = false; } A()?.tocador?.abaixar?.(false); }
   function cortarFala() {
     const r = S.r, falava = S.estado === 'falando'; if (!r) return;
-    r.pausando = true; r.fala?.parar(); r.pausando = false; r.fala = null; S.pausada = r; S.corte = juntar(r.ouvido, r.cortada);
+    r.pausando = true; r.fala?.parar(); r.pausando = false; r.fala = null; S.pausada = r; S.corte = r.local ? '' : juntar(r.ouvido, r.cortada);
     if (falava) bus.emit('voz:cortou', { turno: r.turno });
     mudar('interrompida'); depois(140, () => { if (S.estado === 'interrompida') mudar(S.mudo ? 'mudo' : 'ouvindo'); });
     S.falaEm = Date.now(); vigiarCorte(r);
@@ -300,7 +314,7 @@
   /* a pessoa seguiu em frente: o que faltava da resposta não interessa mais */
   function desistirDaFala(semParar) {
     const r = S.r; S.pausada = null; clearTimeout(S.tCorte); if (!r) return;
-    if (r.fala) { r.pausando = true; r.fala.parar(); r.pausando = false; r.fala = null; S.corte = r.bruto ? juntar(r.ouvido, r.cortada) : ''; }
+    if (r.fala) { r.pausando = true; r.fala.parar(); r.pausando = false; r.fala = null; S.corte = r.bruto && !r.local ? juntar(r.ouvido, r.cortada) : ''; }
     if (S.corte) marcarNo(r, { interrompida: true, ouvido: S.corte });
     if (!r.acabou) { r.acabou = true; if (!semParar) CA.motor?.parar?.(S.conv?.id); }
   }

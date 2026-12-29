@@ -15,13 +15,13 @@ for (const nome of S.nomes) for (const taxa of [44100, 48000]) {
   assert(Math.abs(dbf(p) - r.pico) < .3, nome + ' pico ' + dbf(p)); assert(dbf(p) <= -13.9); assert(ms < 950, nome + ' longo ' + ms); assert(Math.abs(y[0]) < 1e-3 && Math.abs(y.at(-1)) < 1e-3, nome + ' estala'); assert(Math.abs(dc / y.length) < 2e-3);
   if (taxa === 48000) linhas.push([nome.padEnd(10), 'pico', dbf(p).toFixed(1), 'rms', dbf(Math.sqrt(e / y.length)).toFixed(1), 'ms', ms.toFixed(0), 'audível', (t60 / taxa * 1000).toFixed(0), 'salto', (salto / p).toFixed(2)].join(' '));
 }
-assert.notDeepEqual([...S.amostras('enviar', 48000, 1)].slice(0, 400), [...S.amostras('enviar', 48000, 2)].slice(0, 400));
+assert.notDeepEqual([...S.amostras('chegou', 48000, 1)].slice(0, 400), [...S.amostras('chegou', 48000, 2)].slice(0, 400));
 assert.equal(S.ganhoDe(0), 0); assert(Math.abs(dbf(S.ganhoDe(50)) + 12) < .1); assert.equal(S.ganhoDe(100), 1);
 assert.equal(AC.n || 0, 0, 'sem gesto, sem contexto'); assert.equal(await S.destravar(), true);
-assert.equal(S.tocar('nada'), false); assert.equal(S.tocar('enviar'), true); assert.equal(S.tocar('enviar'), false, 'folga'); await espera(20); assert.equal(tocados.length, 1);
-S.abaixar(true); assert.equal(S.tocar('clique'), false); assert.equal(S.tocar('ouvir'), true); S.abaixar(false); await espera(20);
-CA.prefs.set('sons', false); assert.equal(S.tocar('ok'), false); CA.prefs.set('sons', true); CA.prefs.set('volumeSons', 0); assert.equal(S.tocar('erro'), false); CA.prefs.set('volumeSons', 50);
-const b = d.createElement('button'); b.dataset.som = 'abrir'; d.body.append(b); const n = tocados.length; b.click(); assert.equal(tocados.length, n + 1); assert.equal(AC.n, 1); assert.equal(S.ctx(), S.ctx());
+assert.equal(S.tocar('nada'), false); for (const n of ['clique', 'tecla', 'abrir', 'fechar', 'enviar', 'ok', 'copiar']) assert.equal(S.tocar(n), false, n + ' não faz som'); assert.equal(S.tocar('ligar'), true); assert.equal(S.tocar('ligar'), false, 'folga'); await espera(20); assert.equal(tocados.length, 1);
+S.abaixar(true); assert.equal(S.tocar('ouvir'), true); S.abaixar(false); await espera(20);
+CA.prefs.set('sons', false); assert.equal(S.tocar('chegou'), false); CA.prefs.set('sons', true); CA.prefs.set('volumeSons', 0); assert.equal(S.tocar('erro'), false); CA.prefs.set('volumeSons', 50);
+const b = d.createElement('button'); b.dataset.som = 'desligar'; d.body.append(b); const n = tocados.length; b.click(); assert.equal(tocados.length, n + 1); assert.equal(AC.n, 1); assert.equal(S.ctx(), S.ctx());
 assert.equal(S.vibrar('enviar'), false);
 assert.deepEqual(erros, []); console.log(linhas.join('\n')); console.log('sons ok');
 // sem Web Audio

@@ -154,7 +154,7 @@
   const liberadas = new Set();   // imagens remotas que a pessoa já mandou carregar
   function verImagem(src, alt) {
     const img = el('img', { src, alt, referrerpolicy: 'no-referrer', style: { maxWidth: '100%', height: 'auto' } });
-    if (CA.ui && CA.ui.dialogo) CA.ui.dialogo({ titulo: alt || T('Imagem'), corpo: img, largura: 'gg', classe: 'dialogo--imagem' });
+    if (CA.ui && CA.ui.dialogo) CA.ui.dialogo({ titulo: alt || T('Imagem'), corpo: img, largura: 'gg', classe: 'dialogo--imagem', acoes: CA.marcar && IMG_DADOS.test(src) ? [{ texto: T('Marcar para mudar'), icone: 'alvo', fazer: () => { CA.marcar.naImagem(src); } }] : undefined });
   }
   function imagem({ src, alt }) {
     if (!src) return el('span.img-perdida', alt ? T('Imagem: ') + alt : T('Imagem sem endereço válido'));

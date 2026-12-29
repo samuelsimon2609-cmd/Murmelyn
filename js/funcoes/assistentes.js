@@ -694,6 +694,10 @@
   };
   const S = { caixa: null, itens: [], ativo: -1, g: null, calado: null, id: 'ast-sugestoes' };
   function itensDe(g) {
+    const doCodlyn = (g.tipo === '/' ? g.linha && CA.codlyn?.itensBarra?.(g.busca) : CA.codlyn?.itensArroba?.(g.busca)) || [], daqui = doCodlyn.map(x => ({ ...x, fazer: () => x.usar(t => trocarTrecho(g, t)) }));
+    return [...daqui, ...itensDaCasa(g)];
+  }
+  function itensDaCasa(g) {
     if (g.tipo === '@') return acharAssistentes(g.busca).slice(0, 20).map(a => ({ id: a.id, nome: a.nome, desc: a.descricao, icone: a.icone, nota: A.ativo()?.id === a.id ? T('Nesta conversa') : '', fazer: () => { trocarTrecho(g, ''); if (A.ativo()?.id !== a.id) aplicar(conv(), a); } }));
     const l = P.procurar(g.busca).slice(0, 40).map(p => ({ id: p.id, nome: p.nome, desc: comCampos(p.texto, 130), nota: p.pasta, fazer: () => { escrever(p.texto, g); acPr.usou(p.id); som('clique'); } }));
     if (l.length && !g.busca) l.push({ separa: true, id: 'ver', nome: T('Abrir a biblioteca'), icone: 'biblioteca', fazer: () => { trocarTrecho(g, ''); P.abrir(); } });

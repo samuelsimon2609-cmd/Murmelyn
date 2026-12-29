@@ -38,7 +38,7 @@
 .plt-pe>span{display:inline-flex;align-items:center;gap:6px}
 @media (pointer:coarse){.plt-pe{min-height:var(--r-lg);height:var(--r-lg);border-block-start:0} .plt-pe>*{display:none} .plt-item{min-height:48px} .plt-mais{display:grid;width:44px;height:44px;margin-inline-end:-11px} .plt-nivel{min-height:40px}}
 /* no celular ocupa a tela, com o campo em cima e longe do teclado */
-@media (max-width:760px){
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){
   .dialogo.plt{inset:0;width:100%;height:calc(100dvh - var(--teclado,0px));margin:0;padding:env(safe-area-inset-top) 0 0;border-radius:0;background:var(--sup)}
   .dialogo.plt[open]{animation:abre-dialogo var(--medio) var(--sai)} .dialogo.plt.saindo{animation:fecha-dialogo 90ms ease-in forwards}
   .plt .dialogo-corpo{display:flex} .plt-caixa{flex:1;min-height:0}
@@ -53,7 +53,7 @@
 .ach-campo{flex:1;min-width:0;height:42px;padding-inline:8px;border:0;background:none;color:var(--tinta);outline:none}
 .ach-conta{flex:none;margin-inline-end:6px;font-size:var(--t-sm);color:var(--tinta-2);white-space:nowrap} .sem-nada .ach-conta{color:var(--perigo)}
 @media (max-width:760px),(pointer:coarse){.ach-campo{font-size:1rem}}
-@media (max-width:760px){.ach{inset-inline:10px;width:auto} .ach .btn-ic{width:38px;height:42px}}
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){.ach{inset-inline:10px;width:auto} .ach .btn-ic{width:38px;height:42px}}
 ::highlight(achado){background-color:var(--selecao);color:var(--tinta)}
 ::highlight(achado-atual){background-color:var(--acento);color:var(--sobre-acento)}
 

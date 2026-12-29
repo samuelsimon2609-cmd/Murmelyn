@@ -526,8 +526,8 @@
     V.perguntaTexto = el('p.cpr-pergunta-texto', rod.texto || plural(rod.partes.length, T('anexo'), T('anexos')));
     V.perguntaMais = el('button.cpr-pergunta-mais', { type: 'button', 'aria-expanded': 'false', hidden: true, onclick: e => { const a = V.cab.classList.toggle('aberta'); e.currentTarget.textContent = a ? T('Mostrar menos') : T('Mostrar tudo'); e.currentTarget.setAttribute('aria-expanded', String(a)); } }, T('Mostrar tudo'));
     V.cab.classList.remove('aberta');
-    V.cab.replaceChildren(el('h2.so-leitor', T('Pergunta')), el('div.cpr-pergunta', V.perguntaTexto, rod.partes.length && rod.texto ? el('span.cpr-pergunta-anexos', CA.icone('anexo', 14), plural(rod.partes.length, T('anexo'), T('anexos'))) : null, V.perguntaMais),
-      n > 1 ? el('div.cpr-rodadas', { role: 'group', 'aria-label': T('Perguntas desta comparação') }, CA.ui.botaoIcone('seta-esquerda', T('Pergunta anterior'), () => ir(-1), { tam: 'p', desligado: !i }), el('span.tab', `${i + 1}/${n}`), CA.ui.botaoIcone('seta-direita', T('Próxima pergunta'), () => ir(1), { tam: 'p', desligado: i === n - 1 })) : null);
+    V.cab.replaceChildren(...[el('h2.so-leitor', T('Pergunta')), el('div.cpr-pergunta', V.perguntaTexto, rod.partes.length && rod.texto ? el('span.cpr-pergunta-anexos', CA.icone('anexo', 14), plural(rod.partes.length, T('anexo'), T('anexos'))) : null, V.perguntaMais),
+      n > 1 ? el('div.cpr-rodadas', { role: 'group', 'aria-label': T('Perguntas desta comparação') }, CA.ui.botaoIcone('seta-esquerda', T('Pergunta anterior'), () => ir(-1), { tam: 'p', desligado: !i }), el('span.tab', `${i + 1}/${n}`), CA.ui.botaoIcone('seta-direita', T('Próxima pergunta'), () => ir(1), { tam: 'p', desligado: i === n - 1 })) : null].filter(Boolean));
     quadro(medirPergunta);
   }
   function medirPergunta() { if (V?.perguntaTexto && !V.cab.classList.contains('aberta')) V.perguntaMais.hidden = V.perguntaTexto.scrollHeight <= V.perguntaTexto.clientHeight + 2; }

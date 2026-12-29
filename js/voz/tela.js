@@ -100,7 +100,7 @@
     Tl.bCorta = comando('parar', T('Interromper'), () => { C().interromper(); }); Tl.bFim = comando('desligar', T('Encerrar'), () => C().encerrar(), 'voz-cmd--fim');
     Tl.cmds = el('nav.voz-comandos', { 'aria-label': T('Controles da voz') }, Tl.bEscrever, Tl.bMudo, Tl.bCorta, Tl.bFim);
     Tl.cena = el('div.voz-cena', Tl.topo, Tl.palco, Tl.form, Tl.cmds); raiz.replaceChildren(Tl.tinta, Tl.papel, Tl.cena);
-    Tl.legenda = new Legenda(Tl.janela); ligarGota(); return Tl;
+    Tl.legenda = new Legenda(Tl.janela); ligarGota(); V.sala?.montar(Tl); return Tl;
   }
   function ligarGota() {
     let id = null; const g = Tl.gota;
@@ -111,7 +111,7 @@
   }
   function mandar() { const t = Tl.campo.value.trim(); if (!t) return; if (C().digitar(t) !== false) { Tl.campo.value = ''; CA.sons?.tocar?.('enviar'); } Tl.campo.focus(); }
   function escrever(sim) {
-    Tl.form.hidden = !sim; Tl.raiz.classList.toggle('escrevendo', sim); Tl.bEscrever.setAttribute('aria-pressed', String(sim));
+    Tl.form.hidden = !sim; Tl.raiz.classList.toggle('escrevendo', sim); Tl.bEscrever.setAttribute('aria-pressed', String(sim)); V.sala?.pintar(C().estado());
     if (sim) { CA.mov?.entrar?.(Tl.form, 'suave'); Tl.campo.focus(); } else { Tl.campo.value = ''; Tl.raiz.focus({ preventScroll: true }); }
   }
 
@@ -205,6 +205,7 @@
     recado(s === 'erro' ? i.erro : null);
     if (s === 'ouvindo' && Tl.legenda.vazia() && motivoAtual !== 'transcrevendo') { const n = String(CA.prefs.get('nome') || '').trim(); Tl.legenda.aviso(i.segurar ? (CA.amb.toque ? T('Segure a gota e fale.') : T('Segure espaço e fale.')) : n ? T`Pode falar, ${n}.` : T('Pode falar.')); }
     else if (s === 'mudo' && i.semMicrofone && Tl.legenda.vazia()) Tl.legenda.aviso(T('Escreva aqui embaixo. A resposta sai em voz alta.'));
+    V.sala?.pintar(s, i);
   }
   const ACOES = {
     tentar: () => ui().botao({ texto: T('Tentar de novo'), tipo: 'principal', fazer: () => { C().tentarDeNovo(); } }), continuar: () => ui().botao({ texto: T('Continuar falando'), fazer: () => { C().continuar(); } }),
@@ -219,7 +220,7 @@
   }
 
   /* um quadro por vez, só com a voz ligada: a gota visível segue o volume de quem está com a palavra */
-  function girar() { cancelAnimationFrame(quadro); if (!C()?.ligada()) return; const f = () => { if (!C().ligada()) return void (quadro = 0); const n = C().nivel(); (aberta ? Tl?.g : P?.g)?.nivel(n); quadro = requestAnimationFrame(f); }; quadro = requestAnimationFrame(f); contar(); }
+  function girar() { cancelAnimationFrame(quadro); if (!C()?.ligada()) return; const f = () => { if (!C().ligada()) return void (quadro = 0); const n = C().nivel(); (aberta ? Tl?.g : P?.g)?.nivel(n); if (aberta) V.sala?.quadro(n); quadro = requestAnimationFrame(f); }; quadro = requestAnimationFrame(f); contar(); }
   function contar() {
     clearTimeout(relogio); const i = C().info(); if (!i.desde || !C().ligada()) return; const s = Math.floor((Date.now() - i.desde) / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, d = n => String(n).padStart(2, '0');
     if (Tl) { Tl.tempo.textContent = h ? `${h}:${d(m)}:${d(s % 60)}` : `${m}:${d(s % 60)}`; Tl.custo.textContent = i.usd > 0 ? U.usd(i.usd) : ''; }
@@ -300,7 +301,7 @@
     const tocarBotao = () => { const b = u.botao({ texto: T('Ouvir a voz'), icone: 'alto-falante', fazer: async () => { if (b.tocando) return V.calar(); b.tocando = true; b.texto(T('Parar')); V.audio.destravar(); V.testarVoz({}).then(r => { b.tocando = false; b.texto(T('Ouvir a voz')); if (r.erro && !morto) u.aviso(r.erro.mensagem || T('Esta voz não respondeu. Escolha outra.'), { tipo: 'erro' }); }); } }); return b; };
 
     /* ----- econômica: quem lê ----- */
-    const vozSel = el('div'), leitores = () => V.leitores.lista().map(l => ({ valor: l.id, nome: l.nome, descricao: l.disponivel() ? l.custo : T('Precisa de uma chave. ') + (l.custo || ''), desligado: !l.disponivel(), nota: l.cors === 'incerto' ? T('a confirmar') : null }));
+    const vozSel = el('div'), leitores = () => V.leitores.lista().map(l => ({ valor: l.id, nome: l.nome, descricao: l.disponivel() ? l.custo : l.falta?.() || T('Precisa de uma chave. ') + (l.custo || ''), desligado: !l.disponivel(), nota: l.cors === 'incerto' ? T('a confirmar') : null }));
     async function pintarVozes() {
       const l = V.leitores.atual(); if (!l) return vozSel.replaceChildren(el('p.voz-dica', { texto: T('Este navegador não tem voz para ler. Conecte o Gemini ou o ElevenLabs.') }));
       let vs = []; try { vs = await l.vozes(); } catch (e) { /* sem lista: usa a padrão */ } if (morto) return;
@@ -317,6 +318,8 @@
     }
     const vel = () => u.deslizante({ rotulo: T('Velocidade'), rotuloOculto: true, min: .5, max: 2, passo: .05, padrao: 1, formato: v => U.num(v, 2) + 'x', valor: pref('velocidade'), aoMudar: v => por('velocidade', v) });
 
+    const tom = () => u.deslizante({ rotulo: T('Tom'), rotuloOculto: true, min: .8, max: 1.2, passo: .02, padrao: 1, formato: v => v === 1 ? T('Normal') : (v > 1 ? '+' : '−') + Math.round(Math.abs(v - 1) * 100) + '%', valor: pref('tom'), aoMudar: v => por('tom', v) }), ler = el('div', lerCom());
+
     /* ----- tempo real ----- */
     const vivoCaixa = el('div.grupo-linhas');
     async function pintarMotor() {
@@ -329,7 +332,7 @@
       if (m.disponivel()) { const vs = await V.tempoReal.carregarVozes(m.id).catch(() => null); if (!morto && vs?.length && vs.length !== m.vozes.length) vz.replaceChildren(vozes(vs)); }
     }
 
-    const gEco = u.grupo({ titulo: T('Voz que lê'), filhos: [linha(T('Ler com'), lerCom()), linha(T('Voz'), el('div.voz-par', vozSel, tocarBotao())), linha(T('Velocidade'), vel()), ...(completo ? [linha(T('Volume'), u.deslizante({ rotulo: T('Volume'), rotuloOculto: true, min: 0, max: 100, passo: 5, formato: v => v + '%', valor: pref('volume'), aoMudar: v => por('volume', v) }))] : [dl])] });
+    const gEco = u.grupo({ titulo: T('Voz que lê'), filhos: [...(V.neural ? [V.neural.linha(soltos, () => { ler.replaceChildren(lerCom()); pintarVozes(); contas(); })] : []), linha(T('Ler com'), ler), linha(T('Voz'), el('div.voz-par', vozSel, tocarBotao())), linha(T('Velocidade'), vel()), linha(T('Tom'), tom(), T('Mais grave ou mais agudo. Vale para a voz realista e a do navegador.')), ...(completo ? [linha(T('Volume'), u.deslizante({ rotulo: T('Volume'), rotuloOculto: true, min: 0, max: 100, passo: 5, formato: v => v + '%', valor: pref('volume'), aoMudar: v => por('volume', v) }))] : [dl])] });
     const gVivo = u.grupo({ titulo: T('Tempo real'), filhos: [] }); gVivo.querySelector('.grupo-linhas').replaceWith(vivoCaixa);
     const mostrar = () => { if (completo) return; const t = pref('modo') === 'tempo-real' && C().motorAtual()?.disponivel(); gEco.hidden = t; gVivo.hidden = !t; };
     const modo = u.escolha({ rotulo: T('Modo'), rotuloOculto: true, opcoes: MODOS(), valor: C().motorAtual()?.disponivel() ? pref('modo') : 'economica', aoMudar: v => { por('modo', v); mostrar(); } });
@@ -342,6 +345,8 @@
     caixa.append(
       u.grupo({ titulo: T('Conversa'), filhos: [
         linha(T('Modo'), modo, null, true),
+        ...(V.estilos ? [linha(T('Jeito da conversa'), sel(T('Jeito da conversa'), V.estilos.lista().map(x => ({ valor: x.id, nome: x.nome, descricao: x.descricao })), V.estilos.atual().id, v => V.estilos.definir(v)), T('Também dá para pedir falando: "modo professor", "mais devagar", "repete".')),
+          linha(T('Tamanho das respostas'), u.escolha({ rotulo: T('Tamanho das respostas'), rotuloOculto: true, opcoes: [{ valor: 'curta', nome: T('Curtas') }, { valor: 'normal', nome: T('Normais') }, { valor: 'detalhada', nome: T('Detalhadas') }], valor: pref('tamanho'), aoMudar: v => por('tamanho', v) }), null, true)] : []),
         linha(T('Quando você faz uma pausa'), u.escolha({ rotulo: T('Quando você faz uma pausa'), rotuloOculto: true, opcoes: [{ valor: 'rapido', nome: T('Responder rápido') }, { valor: 'normal', nome: T('Esperar um pouco') }, { valor: 'calmo', nome: T('Esperar mais') }], valor: pref('pausa'), aoMudar: v => por('pausa', v) }), T('Se a frase termina em "e", "mas" ou vírgula, a espera aumenta sozinha.'), true),
         u.interruptor({ rotulo: T('Estou de fone'), descricao: T('Sem o som saindo da caixa, dá para interromper a IA falando mais baixo.'), valor: pref('fone'), aoMudar: v => por('fone', v) }),
         u.interruptor({ rotulo: T('Segurar para falar'), descricao: T('O microfone só ouve enquanto você segura espaço ou a gota. Vale para o modo Econômica.'), valor: pref('segurar'), aoMudar: v => por('segurar', v) }),

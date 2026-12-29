@@ -14,5 +14,5 @@
 .apps-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e3)}
 .apps-ideia{display:grid;justify-items:start;align-content:start;gap:4px;padding:var(--e4);border:1px solid var(--linha);border-radius:var(--r-md);text-align:start;transition:border-color var(--rapido),background-color var(--rapido),transform var(--medio) var(--sai)} .apps-ideia .ic{margin-block-end:var(--e2);color:var(--acento)} .apps-ideia strong{font-weight:var(--p-medio)} .apps-ideia span{font-size:var(--t-sm);line-height:1.45;color:var(--tinta-2)}
 @media (hover:hover){.apps-ideia:hover{border-color:var(--acento);background:var(--acento-suave)}} .apps-ideia:active{transform:scale(.985)}
-@media (max-width:760px){.apps-grade{grid-template-columns:repeat(2,minmax(0,1fr))}} @media (max-width:420px){.apps-grade{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){.apps-grade{grid-template-columns:repeat(2,minmax(0,1fr))}} @media (max-width:420px){.apps-grade{grid-template-columns:minmax(0,1fr)}}
 .pv-cri-app{margin-inline-start:auto}

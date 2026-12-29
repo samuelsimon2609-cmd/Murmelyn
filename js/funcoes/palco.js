@@ -265,6 +265,13 @@
         guardar: function (nome, valor) { return pedir({ q: 'guardar', nome: String(nome), valor: valor }); }, ler: function (nome) { return pedir({ q: 'ler', nome: String(nome) }); }
       }) });
     }
+    /* marcar: o app pergunta o que há em cada ponto da tela. Só responde com nome, texto e tamanho do elemento */
+    w.addEventListener('message', function (e) {
+      var m = e.data; if (e.source !== pai || !m || typeof m !== 'object' || m.onde !== K.tk) return; e.stopImmediatePropagation();
+      function sel(n) { var r = []; while (n && n.nodeType === 1 && n !== d.documentElement && r.length < 5) { var t = n.tagName.toLowerCase(); if (n.id) { r.unshift(t + '#' + n.id); break; } var c = typeof n.className === 'string' ? n.className.trim().split(/\s+/).filter(Boolean).slice(0, 2) : []; if (c.length) t += '.' + c.join('.'); var i = n.parentElement ? [].indexOf.call([].filter.call(n.parentElement.children, function (x) { return x.tagName === n.tagName; }), n) : 0; if (i > 0) t += ':nth-of-type(' + (i + 1) + ')'; r.unshift(t); n = n.parentElement; } return r.join(' > '); }
+      var vistos = [], saida = []; (m.pontos || []).slice(0, 80).forEach(function (p) { var n = d.elementFromPoint(p[0], p[1]); if (!n || n === d.documentElement || vistos.indexOf(n) >= 0) return; vistos.push(n); var b = n.getBoundingClientRect(), t = (n.innerText || n.getAttribute('alt') || n.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim(), casca = n.cloneNode(false); saida.push({ sel: sel(n), tag: n.tagName.toLowerCase(), texto: t.slice(0, 160), html: casca.outerHTML.slice(0, 260), x: b.left, y: b.top, l: b.width, a: b.height }); });
+      diz({ t: 'onde', id: m.id, l: saida.slice(0, 14), v: w.innerWidth });
+    });
     try { d.cookie; } catch (e) { try { Object.defineProperty(d, 'cookie', { get: function () { return ''; }, set: function () {}, configurable: true }); } catch (x) { /* idem */ } }
     ['pushState', 'replaceState'].forEach(function (n) { var o = w.history[n]; try { w.history[n] = function () { try { return o.apply(w.history, arguments); } catch (e) { return undefined; } }; } catch (e) { /* idem */ } });
     /* O endereço de base aqui é o do app. Um link comum abriria o próprio app dentro da prévia. */
@@ -382,6 +389,7 @@
       const q = [atual, proximo].find(x => x && x.f.contentWindow === e.source), m = e.data; if (!q || !m || typeof m !== 'object' || m.tk !== q.tk) return;
       if (m.t === 'pronto') trocar(q);
       else if (m.t === 'rolou') { if (q === atual && Number.isFinite(m.x) && Number.isFinite(m.y)) rol = { x: m.x, y: m.y }; }
+      else if (m.t === 'onde') { const ok = perguntas.get(m.id); if (ok && Array.isArray(m.l)) { perguntas.delete(m.id); ok({ v: +m.v || 0, l: m.l.slice(0, 14).map(x => ({ sel: String(x.sel || '').slice(0, 300), texto: String(x.texto || '').slice(0, 160), html: String(x.html || '').slice(0, 260), x: +x.x || 0, y: +x.y || 0, l: +x.l || 0, a: +x.a || 0 })) }); } }
       else if (q.vivo) return;
       else if (m.t === 'log') aoLog?.({ nivel: ['error', 'warn', 'info'].includes(m.n) ? m.n : 'log', texto: String(m.m || '').slice(0, 4000), linha: m.l > q.desvio ? m.l - q.desvio : 0, arquivo: String(m.arq || ''), recurso: !!m.recurso }, q);
       else if (m.t === 'ia') { if (Number.isInteger(m.id)) aoIA?.(m, r => { if ((q === atual || q === proximo) && q.cargas < 2) q.f.contentWindow?.postMessage({ ...r, ia: q.tk, id: m.id }, '*'); }, caixa); }
@@ -407,10 +415,18 @@
       if (antes && antes.width && !CA.amb.calmo) { const c = caixa.getBoundingClientRect(); moldura.animate?.([{ transform: `translate(${antes.left - c.left}px,${antes.top - c.top}px) scale(${antes.width / l},${antes.height / a})` }, { transform: alvo }], { duration: 320, easing: 'cubic-bezier(.165,.84,.44,1)' }); }
       aoMedir?.(Math.round(l), s);
     }
+    /* ---------- marcar na página ---------- */
+    const perguntas = new Map(); let nPerg = 0;
+    const perguntar = pontos => new Promise(ok => { if (!atual) return ok(null); const id = ++nPerg; perguntas.set(id, ok); setTimeout(() => { if (perguntas.delete(id)) ok(null); }, 1200); atual.f.contentWindow?.postMessage({ onde: atual.tk, id, pontos }, '*'); });
+    function marcar(enviar) {
+      const px = () => (moldura.getBoundingClientRect().width / (moldura.offsetWidth || 1)) || 1, origem = () => { const m = moldura.getBoundingClientRect(), c = caixa.getBoundingClientRect(); return [m.left - c.left, m.top - c.top, px()]; }, dentro = ([x, y]) => { const [ox, oy, k] = origem(); return [(x - ox) / k, (y - oy) / k]; };
+      return CA.marcar.ligar(caixa, { lugar: T('Ex.: deixe este botão maior e verde'), enviar, realce: async (x, y) => { const r = (await perguntar([dentro([x, y])]))?.l[0]; if (!r) return null; const [ox, oy, k] = origem(); return { x: ox + r.x * k, y: oy + r.y * k, l: r.l * k, a: r.a * k, nome: r.sel.split(' > ').pop() }; },
+        explicar: async l => Promise.all(l.map(async m => { const r = await perguntar((m.tipo === 'ponto' ? m.pts : CA.marcar.amostra(m.pts, 6)).map(dentro)); if (!r || !r.l.length) return 'um lugar sem elemento.'; const f = x => `${x.sel}${x.texto ? ` com o texto "${x.texto}"` : ''}, ${Math.round(x.l)}×${Math.round(x.a)} px, abertura ${x.html}`; return `na página com ${r.v} px de largura: ` + (m.tipo === 'ponto' ? f(r.l[0]) : r.l.map(f).join(' | ')) + '.'; })) });
+    }
     window.addEventListener('message', ouvir);
     if (window.ResizeObserver) { ro = new ResizeObserver(() => medir(false)); ro.observe(caixa); }
     return {
-      el: caixa, carregar, medir, abrirLink, get ocupada() { return !!proximo; }, get vazia() { return !atual && !proximo; }, get atual() { return atual; },
+      el: caixa, marcar, carregar, medir, abrirLink, get ocupada() { return !!proximo; }, get vazia() { return !atual && !proximo; }, get atual() { return atual; },
       aparelho(a) { if (!APARELHOS[a]) a = 'painel'; const m = a !== aparelho; aparelho = a; medir(m); },
       limpar() { tirar(proximo); tirar(atual); atual = proximo = null; rol = { x: 0, y: 0 }; },
       cheia() { if (!caixa.requestFullscreen) { ui()?.aviso?.(T('Este navegador não abre a prévia em tela cheia. Baixe a página para ver inteira.')); return; } Promise.resolve(caixa.requestFullscreen()).catch(() => ui()?.aviso?.(T('O navegador não deixou abrir em tela cheia.'))); },
@@ -637,7 +653,7 @@
     P.recarregar = u.botaoIcone('refazer', T('Recarregar a prévia'), () => recarregar(true)); P.inteira = u.botaoIcone('tela-cheia', T('Abrir em tela cheia'), () => P.tela.cheia(), { classe: 'pv-largo' });
     P.buscar = u.botaoIcone('buscar', T('Buscar no código'), () => abrirBusca()); P.editar = u.botao({ texto: T('Editar código'), icone: 'editar', tipo: 'padrao', tam: 'p', fazer: () => editar(true) });
     P.descartar = u.botao({ texto: T('Descartar'), tipo: 'quieto', tam: 'p', fazer: () => descartar() }); P.salvar = u.botao({ texto: T('Salvar versão'), tipo: 'principal', tam: 'p', titulo: CA.amb.mac ? '⌘ S' : T('Ctrl S'), fazer: () => salvarEdicao() });
-    P.ferPrevia = el('div.pv-fer', P.medida, P.telas, P.telaBt, P.recarregar, P.inteira); P.ferCodigo = el('div.pv-fer', { hidden: true }, P.buscar, P.editar, P.descartar, P.salvar);
+    P.marcar = u.botao({ texto: T('Marcar'), icone: 'alvo', tam: 'p', fazer: () => CA.marcar.ligado ? CA.marcar.sair() : P.tela.marcar(p => pedir(p.texto, 'mudanca', p.partes)) }); P.marcar.dataset.dica = T('Tocar no que quer mudar'); P.ferPrevia = el('div.pv-fer', P.marcar, P.medida, P.telas, P.telaBt, P.recarregar, P.inteira); P.ferCodigo = el('div.pv-fer', { hidden: true }, P.buscar, P.editar, P.descartar, P.salvar);
     /* prévia */
     P.tela = criarTela({
       aoIA: (m, responder, casa) => { if (S.a && CA.apps) CA.apps.atender(m, { chave: S.a.pagina.id, nome: S.a.v.nome, temporaria: !!S.a.pagina.conv?.temporaria, responder, casa }); },
@@ -827,13 +843,13 @@
     const foi = await pedir(t).catch(e => { console.error('[pedir]', e?.codigo || e); ui().aviso(e?.mensagem || T('O pedido não foi. Ele voltou para o campo.'), { tipo: 'erro' }); return false; });
     P.mandando = false; if (!foi && S.ui === P && !P.campo.value) { P.campo.value = t; P.crescer(); }
   }
-  async function pedir(texto, motivo = 'mudanca') {
+  async function pedir(texto, motivo = 'mudanca', partes = []) {
     if (!S.a) return false; if (S.ui?.editando) salvarEdicao(true);
     const v = S.a.v; let conv = conversaDoPedido(); if (!CA.motor?.enviar) return false;
     if (CA.motor.gerando(conv.id)) { ui().aviso(T('Espere a resposta terminar ou pare antes de pedir outra mudança.')); return false; }
     if (CA.casca.vistaAtual()) CA.casca.mostrarConversa(); if (C().atual()?.id !== conv.id) { await abrirConversa(conv.id); conv = C().get(conv.id) || conv; }
     S.espera = { convId: conv.id, chave: v.chave }; S.dispensado = null;
-    const r = await CA.motor.enviar({ texto, conv, extra: { palco: { chave: v.no ? v.chave : null, motivo } }, instrucao: v.no ? '' : instrucaoCom(v) });
+    const r = await CA.motor.enviar({ texto, partes, conv, extra: { palco: { chave: v.no ? v.chave : null, motivo } }, instrucao: v.no ? '' : instrucaoCom(v) });
     if (r === false) { S.espera = null; situar(); return false; } if (v.no == null) S.soltaPedida = true; situar(); return true;
   }
   function cercar(v) { let c = '```'; while (v.codigo.includes(c)) c += '`'; return `${c}${TIPOS[v.tipo].cerca}\n${v.codigo}\n${c}`; }

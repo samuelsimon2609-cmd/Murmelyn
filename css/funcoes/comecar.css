@@ -133,7 +133,7 @@
 @media (max-height:560px) and (min-width:761px){.cms-janela{height:calc(100dvh - 12px)} .cms-topo{padding-block:2px} .cms-lado{min-height:28px}}
 
 /* ---------- celular ---------- */
-@media (max-width:760px){
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){
   .cmc-caminho>.cmc-dobra-corpo,.cmk-linha>.cmc-dobra-corpo{padding-inline-start:0}
   .cmk-topo{flex-wrap:wrap} .cmk-topo .campo{flex:1 1 100%} .cmk-topo .btn{flex:1}
   .cmk-cab{grid-template-columns:minmax(0,1fr) auto} .cmk-cab .campo:nth-child(2){grid-row:2}
@@ -147,3 +147,4 @@
 }
 @media (max-width:420px){.cmc-demo{flex-wrap:wrap} .cmc-demo .btn{width:100%} .cmc .escolha{width:100%}}
 @media (forced-colors:active){.cms-linha.ativo,.cms-nivel[aria-checked=true]{outline:2px solid Highlight;outline-offset:-2px} .cmc-marca{border:1px solid CanvasText}}
+.cmc-regras{padding-block-start:var(--e4);border-block-start:1px solid var(--linha)} .cmc-regras strong{font-weight:var(--p-medio)} .cmc-regras ul{display:grid;gap:var(--e2);margin:var(--e2) 0 var(--e4);padding-inline-start:1.2em;line-height:1.5;color:var(--tinta-2)} .cmc-regras li::marker{color:var(--tinta-3)}

@@ -22,7 +22,8 @@
   const ordemDe = id => CA.itensLateral.lista().findIndex(i => i.id === id); let sentido = 1;
   function entrarTela(col, de, para) {
     const a = ordemDe(de), b = ordemDe(para); sentido = a >= 0 && b >= 0 && b < a ? -1 : 1; if (calmo()) return void M()?.entrar?.(col, 'veu');
-    G.fromTo(col, { opacity: 0, y: 14 * sentido }, { opacity: 1, y: 0, duration: .34, ease: M()?.curvas?.SAI || 'power3.out', clearProps: 'transform,opacity', overwrite: true });
+    /* animação do navegador, e não por JavaScript: segue lisa mesmo se a tela ainda estiver montando alguma coisa */
+    col.animate([{ opacity: 0, transform: `translateY(${14 * sentido}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: SAI });
     /* as grades chegam em sequência curta, só o que está à vista */
     requestAnimationFrame(() => setTimeout(() => { const l = [...col.querySelectorAll('.dia-grade>*,.com-grade>*,.age-ul>*,.orgp-grade>*,.ass-grade>*,.crc-grade>*')].filter(n => { const r = n.getBoundingClientRect(); return r.height && r.top < window.innerHeight && r.bottom > 0; }); M()?.lista?.(l, { max: 14 }); }, 40));
   }
@@ -33,7 +34,7 @@
     l.forEach(([n, t], i) => { n.style.setProperty('--ges-t', rs[i].top - casa.top + 'px'); n.style.setProperty('--ges-l', rs[i].left - casa.left + 'px'); n.style.setProperty('--ges-w', rs[i].width + 'px'); n.style.setProperty('--ges-h', rs[i].height + 'px'); n.classList.add('ges-indo'); n.animate([{ opacity: 1 }, { opacity: 0, transform: t }], { duration: 130, easing: VAI, fill: 'none' }); });
     setTimeout(() => { if (eu === indo) l.forEach(([n]) => n.classList.remove('ges-indo')); }, 125);
   }
-  function voltarConversa(fio, rodape) { indo++; fio.classList.remove('ges-indo'); rodape.classList.remove('ges-indo'); if (calmo()) return; for (const [n, y] of [[fio.querySelector('.fio-col') || fio, -8], [rodape.querySelector('.cmp-doca') || rodape, 14]]) if (n) G.fromTo(n, { opacity: 0, y }, { opacity: 1, y: 0, duration: .32, ease: 'power3.out', clearProps: 'transform,opacity', overwrite: true }); }
+  function voltarConversa(fio, rodape) { indo++; for (const n of [fio, rodape]) n.classList.add('ges-voltou');   /* a saudação já se apresentou: na volta ela não repete a entrada */ fio.classList.remove('ges-indo'); rodape.classList.remove('ges-indo'); if (calmo()) return; for (const [n, y] of [[fio.querySelector('.fio-col') || fio, -8], [rodape.querySelector('.cmp-doca') || rodape, 14]]) if (n) n.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: SAI }); }
 
   /* ---------- versões de uma mensagem: a de antes vem da esquerda, a de depois da direita ---------- */
   function ramo(conv, paiId, lado) {
@@ -78,5 +79,6 @@
     const palco = doc.getElementById('palco'), topo = palco?.querySelector('.palco-topo'); if (topo) soltarPara(palco, { alca: topo, eixo: 'y', sentidos: [1], limite: 120, quando: e => getComputedStyle(palco).position === 'fixed' && !e.target.closest('button,a'), aoSair: () => CA.casca.palco.fechar() });
     /* cartões e linhas que respondem ao dedo com o mesmo aperto dos botões já vêm do movimento.js */
   }, 215);
+  for (const e of ['conversa:abriu', 'modo:trocou']) CA.bus.on(e, () => { for (const n of doc.querySelectorAll('.ges-voltou')) n.classList.remove('ges-voltou'); });
   CA.gestos = { sairTela, sairConversa, entrarTela, voltarConversa, ramo, tirarDaBandeja, soltarPara };
 })(window.CA);

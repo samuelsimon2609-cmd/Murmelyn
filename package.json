@@ -1,6 +1,6 @@
 {
   "name": "murmelyn",
-  "version": "1.10.0",
+  "version": "3.1.2",
   "private": true,
   "type": "module",
   "description": "Todas as suas IAs em um único arquivo HTML, sem servidor.",

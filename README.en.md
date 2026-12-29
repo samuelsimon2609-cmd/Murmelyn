@@ -20,7 +20,7 @@ Open the file, paste your API key and chat with DeepSeek, Google Gemini, OpenAI,
 </p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.10.0-1f6a68" alt="Version 1.10.0"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-3.1.2-1f6a68" alt="Version 3.1.2"></a>
 <a href="#languages"><img src="https://img.shields.io/badge/languages-14-2f6b4f" alt="14 languages"></a>
 <a href="#supported-providers"><img src="https://img.shields.io/badge/providers-20-8a5a1f" alt="20 providers"></a>
 <a href="https://github.com/samuelsimon2609-cmd/murmelyn/actions/workflows/testes.yml"><img src="https://github.com/samuelsimon2609-cmd/murmelyn/actions/workflows/testes.yml/badge.svg" alt="Test status"></a>
@@ -40,9 +40,12 @@ Open the file, paste your API key and chat with DeepSeek, Google Gemini, OpenAI,
 - [Start in 1 minute](#start-in-1-minute)
 - [How to get an API key](#how-to-get-an-api-key)
 - [Features](#features)
+  - [Codlyn: the AI that codes with you](#codlyn-the-ai-that-codes-with-you)
+  - [Left halfway? It pauses](#left-halfway-it-pauses)
   - [For everybody](#for-everybody)
   - [Work: from proposal to receipt](#work-from-proposal-to-receipt)
   - [Charts, slides and documents](#charts-slides-and-documents)
+  - [Spreadsheets, boards and animations](#spreadsheets-boards-and-animations)
   - [Agenda, recording and drawing](#agenda-recording-and-drawing)
   - [Languages](#languages)
   - [Project community](#project-community)
@@ -53,6 +56,8 @@ Open the file, paste your API key and chat with DeepSeek, Google Gemini, OpenAI,
   - [Pages that use AI](#pages-that-use-ai)
   - [Agent team](#agent-team)
   - [Voice](#voice)
+  - [Buildlyn: 3D parts to print](#buildlyn-3d-parts-to-print)
+  - [Mark to change](#mark-to-change)
   - [3D models and files on the side](#3d-models-and-files-on-the-side)
   - [MCP connections and tools](#mcp-connections-and-tools)
   - [The AI changes the app for you](#the-ai-changes-the-app-for-you)
@@ -76,7 +81,7 @@ Open the file, paste your API key and chat with DeepSeek, Google Gemini, OpenAI,
 
 ## What it is
 
-Murmelyn is a full AI chat app that fits in **one HTML file under 6 MB**. No install, no account and no app subscription. You use your own API key and pay only what the provider charges, or nothing if it has a free tier.
+Murmelyn is a full AI chat app that fits in **one HTML file under 7 MB**. No install, no account and no app subscription. You use your own API key and pay only what the provider charges, or nothing if it has a free tier.
 
 | | Murmelyn |
 |---|---|
@@ -133,7 +138,7 @@ That's it. Write your first message.
 
 An API key is a long password that lets the app talk to the AI on your behalf. You create it on the provider's site, copy it and paste it here.
 
-### Google Gemini: you can start for free
+### Google Gemini: free tier, for work and projects
 
 1. Open [aistudio.google.com/api-keys](https://aistudio.google.com/api-keys) and sign in with your Google account.
 2. Accept the terms. Google creates a key for new users. If you don't see one, click **Create API key**.
@@ -141,7 +146,7 @@ An API key is a long password that lets the app talk to the AI on your behalf. Y
 4. In Murmelyn, click **Connect an AI** and paste it.
 
 > [!NOTE]
-> The free tier has limits and covers only some models. On it, [Google uses what you send to improve its products](https://ai.google.dev/gemini-api/docs/pricing). Don't send anything confidential.
+> [Google says](https://ai.google.dev/gemini-api/terms) this API is for professional use by people 18 and over, not for consumer use. In Europe, the United Kingdom and Switzerland, use the paid plan. The app asks you to confirm before the first key. The free tier has limits and covers only some models. On it, [Google uses what you send to improve its products](https://ai.google.dev/gemini-api/docs/pricing). Don't send anything confidential.
 
 ### DeepSeek: pay as you go, costs cents
 
@@ -163,6 +168,47 @@ The steps are always the same: sign in, create a key, paste it. The app shows th
 - **Never publish the key** in a screenshot, video, code or issue.
 
 ## Features
+
+### Codlyn: the AI that codes with you
+
+Codlyn works in your project folder: it reads files, plans, edits, runs commands and checks the result. Switch between **Chat**, **Codlyn** and **Buildlyn** with the control above the message field on the home screen, or with `Alt C`.
+
+- **You decide how much it can do:** ask first, edit directly, plan only or don't ask.
+- **Live:** a panel with the current step, the tasks, each agent at work and a timeline.
+- **Agents you can edit:** Explorer, Reviewer, Tester, Builder and your own. You choose the instructions, the model and what each one can do. Up to four work at once, and you can send a note to one or stop just that one.
+- **Changes:** see line by line what changed and undo one file or all of them.
+- **Go back:** returns the files to where they were at a given message.
+- **Project instructions:** reads `CODLYN.md`, `AGENTS.md` or `CLAUDE.md`. Use `/` for commands and `@` for files and agents.
+- **Terminal:** run `codlyn-ponte.mjs` on your computer with Node and paste the code it shows.
+
+> [!WARNING]
+> Commands run on your computer with your permissions. Read each one before allowing it and keep a copy of the project.
+
+Editing straight in the folder works in desktop Chrome and Edge, or in other browsers with the bridge on.
+
+#### Long jobs
+
+| Command | What it does |
+| --- | --- |
+| `/objetivo all tests pass` | keeps going until there is proof. Stops after 25 rounds, or 3 in a row without using a tool |
+| `/repetir 10m run the tests` | sends the same request every so often, with the app open |
+| `/ganchos` | runs one command after each edit and another before finishing |
+| `/revisar`, `/seguranca`, `/checar` | show a list of problems, with Fix on each one |
+| `# always use two spaces` | saves the rule in CODLYN.md, without calling the AI |
+
+#### Shopp
+
+Shopp is the mascot that lives on top of the text box. He reacts to what Codlyn is doing and plays with you: poke him, pet him, pull his hair, drag and drop him. Hold, or right-click, to play ball, feed him a bug or change his outfit. It all runs on the device, without calling the AI. To hide him: Settings, Shopp.
+
+### Left halfway? It pauses
+
+| How you opened it | What happens if you close it |
+|---|---|
+| Hosted over `https` | the answer keeps arriving for about 5 minutes, with any AI, while the browser stays open |
+| Local file, with OpenAI | OpenAI finishes it, and the app fetches it when you open again |
+| Local file, with another AI | the app keeps what arrived and pauses |
+
+Codlyn and Buildlyn work stops at the step it was on. When you come back, tap **Continue where it stopped** or write "continue". Until you ask, nothing is spent. The options are in **Settings, Chat**.
 
 ### For everybody
 
@@ -217,6 +263,13 @@ Ask "make a chart of this" or "build a presentation" and the result shows up in 
 | **Document** | an editor with preview, versions and AI help on the passage you select | Word, PDF and Markdown |
 
 Everything you create or send shows up by itself in the **Library**, with search and filters.
+
+### Spreadsheets, boards and animations
+
+- **Spreadsheets:** formulas such as `=SUM(B2:B9)`, tabs, charts, a dashboard and Excel both ways.
+- **Boards:** notes, boxes and arrows to sort out ideas, with the AI helping to group them.
+- **Animations:** short videos made of text and numbers, downloaded from the browser.
+- **Cards in the chat:** recipe, travel itinerary, comparison, ready-to-send message, translation and weather.
 
 ### Agenda, recording and drawing
 
@@ -357,6 +410,24 @@ You see the plan and a cost estimate first, follow each agent live, and can paus
 | **Real time** | the AI itself listens and talks, with Gemini, OpenAI or Grok |
 
 You can interrupt it mid-sentence, like in a normal conversation. The microphone asks for your permission. On phones, it needs the page to be hosted over `https`.
+
+**Free realistic voice:** download it once (420 MB) and use ten voices on your own device, with no key and no limit. You can adjust speed, pitch, volume and quality. It is the Supertonic 3 model, with [its own rules of use](TERMOS.md).
+
+### Buildlyn: 3D parts to print
+
+Describe an object, such as "a wall mount for headphones", and it is modeled in 3D in front of you.
+
+- **Adjust the measurements** on the part itself or with the controls, without spending a request.
+- **Mark what to change:** tap a point or circle an area and say what you want there.
+- **Checks:** whether it fits the bed, has loose pieces, needs supports and how much material it takes.
+- **See inside** and watch the print layer by layer.
+- **Download** as STL, 3MF or GLB, or save the project to change later.
+
+Twelve ready-made parts work without AI. Check measurements and strength before using a part.
+
+### Mark to change
+
+The **Mark** button shows up on 3D parts, pages, images, charts and slides. Tap points or circle an area, and the AI gets the picture with the numbers and what is in each spot.
 
 ### 3D models and files on the side
 
@@ -674,6 +745,7 @@ On a Mac, use `⌘` instead of `Ctrl`. You can change them all in **Settings, Sh
 | New chat | `Ctrl Shift O` |
 | Temporary chat | `Alt T` |
 | Switch model | `Ctrl Shift M` |
+| Switch between Chat, Codlyn and Buildlyn | `Alt C` |
 | Talk by voice | `Alt V` |
 | Dictate | `Alt R` |
 | Stop the answer | `Ctrl .` |
@@ -759,6 +831,8 @@ This project is **new**, and it is better to say so upfront.
 | Slides opened in PowerPoint | checked in LibreOffice, PowerPoint itself still untested |
 | Proposals and contracts in Word | checked in LibreOffice, Word itself still untested |
 | FBX and 3MF models | needs testers |
+| Codlyn, agents, pausing and Buildlyn | tested with a simulated AI, real keys still needed |
+| Realistic voice | needs testers on different devices |
 | Translations | made with AI, not reviewed by native speakers yet |
 
 Tried it? [Tell us how it went](https://github.com/samuelsimon2609-cmd/murmelyn/issues/new/choose), even if everything worked.
@@ -794,5 +868,7 @@ Murmelyn's code is [MIT](LICENSE), by **Samuel Simon de Mello**. Bundled librari
 Murmelyn is independent. It is not made, endorsed or approved by Anthropic, Google, OpenAI, DeepSeek or any other company mentioned. Trademarks belong to their owners and are used only to say what the app works with.
 
 AI can be wrong. Answers do not replace a doctor, lawyer, accountant or other professional, and the contract templates are only a starting point.
+
+The app is for people aged 18 or over. What you are responsible for is in [TERMOS.md](TERMOS.md) (Portuguese).
 
 <p align="right"><a href="#all-your-ais-in-a-single-html-file">Back to top</a></p>

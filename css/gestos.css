@@ -34,18 +34,16 @@ html:not(.calmo) .cmp--mexendo{animation:cmp-mexe 1.3s ease-in-out infinite alte
 /* rolagem: o título grande recolhe para o topo e os cartões assentam ao entrar. Roda no compositor, sem JavaScript */
 @supports (animation-timeline:view()) and (timeline-scope:--vista){
   html:not(.calmo) #principal{timeline-scope:--vista} html:not(.calmo) #vista{scroll-timeline:--vista block}
-  html:not(.calmo) #principal:has(#vista:not([hidden]) .dia-topo h1) .topo-vista{animation:ges-titulo linear both;animation-timeline:--vista;animation-range:24px 80px}
-  html:not(.calmo) #vista .dia-topo :is(h1,h1+p){animation:ges-recolhe linear both;animation-timeline:--vista;animation-range:0 104px;transform-origin:0 100%}
-  html:not(.calmo) #vista :is(.dia-grade,.com-grade,.bib-ul,.orgp-grade,.crc-grade,.age-ul)>*{animation:ges-assenta linear both;animation-timeline:view();animation-range:entry 0% entry 85%}
+  html:not(.calmo) #principal:has(#vista:not([hidden]) h1.tv) .topo-vista{opacity:0;animation:ges-titulo linear both;animation-timeline:--vista;animation-range:24px 80px}
 }
-@keyframes ges-titulo{from{opacity:0;transform:translateY(8px)}} @keyframes ges-recolhe{to{opacity:0;transform:translateY(-6px) scale(.96)}} @keyframes ges-assenta{from{opacity:.4;transform:translateY(12px)}}
+@keyframes ges-titulo{from{opacity:0;transform:translateY(8px)}}
 /* no toque não há passar o mouse: a linha acende na hora em que o dedo encosta e apaga devagar quando ele sai */
 @media (hover:none){
   html:not(.calmo) :is(.lat-item,.lat-conta,.lat-conv,.aj-item,.menu-item,.age-item,.ast-linha,.prm-item){transition:background-color 420ms var(--sai)}
   :is(.lat-item,.lat-conta,.lat-conv,.aj-item,.menu-item,.age-item,.ast-linha,.prm-item):active{background-color:var(--sup-3);transition-duration:0s!important}
 }
 /* celular: a página cede um pouco quando a barra abre, e os ajustes andam para dentro e para fora */
-@media (max-width:760px){
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){
   html:not(.calmo) #principal{transition:transform var(--lento) var(--sai)} html:not(.calmo) .lat-aberta #principal{transform:translateX(calc(20px*var(--dir)))}
   html:not(.calmo) .aj[data-nivel=secao] .aj-corpo{animation:ges-dentro var(--lento) var(--sai) both} html:not(.calmo) .aj[data-nivel=lista] .aj-nav{animation:ges-fora var(--lento) var(--sai) both}
 }

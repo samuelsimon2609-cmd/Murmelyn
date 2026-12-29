@@ -183,7 +183,7 @@
       corpo.append(topo, linhaF, lista); pintar(true); return CA.bus.on('trabalho', () => pintar());
     }
     const trocar = anima => { fimAba?.(); fimAba = null; corpo.replaceChildren(); novo.hidden = atual !== 'papeis'; const f = atual === 'marca' ? painelMarca(corpo) : atual === 'tabelas' ? CA.lote?.painel(corpo) : painelPapeis(); if (typeof f === 'function') fimAba = f; else f?.then?.(x => { if (typeof x === 'function') fimAba = x; }); if (anima) CA.mov?.entrar?.(corpo, 'vista'); };
-    caixa.append(el('div.dia.trb', el('header.dia-topo.bib-topo', el('div', el('h1', T('Trabalho')), el('p', T('O que você entrega e o que tem a receber. Fica só neste navegador.'))), novo), abas, corpo)); trocar(); return () => { fimAba?.(); };
+    caixa.append(el('div.dia.trb', el('header.dia-topo.bib-topo', el('div', el('h1.tv', T('Trabalho')), el('p', T('O que você entrega e o que tem a receber. Fica só neste navegador.'))), novo), abas, corpo)); trocar(); return () => { fimAba?.(); };
   }
 
   /* ================= marca ================= */

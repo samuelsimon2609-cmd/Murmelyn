@@ -1,0 +1,46 @@
+/* Murmelyn: a regra comum das telas. Vem por último de propósito: quem cria uma tela nova já nasce no lugar certo.
+   1. O nome da tela aparece uma vez só. No celular ele mora na barra de cima, sempre à vista; no computador é o título grande, e a barra assume quando ele sai rolando.
+   2. Todas as telas têm a mesma margem, o mesmo respiro no topo e a mesma letra de título.
+   3. Uma tela entra com um movimento só (js/gestos.js). Nada de dentro anima por cima. */
+#vista :is(h1.tv,.bd-topo h1,.cdl-topo h1){margin:0;font:330 2.25rem/1.15 var(--fonte-texto);letter-spacing:-.012em;color:var(--tinta);text-wrap:balance}
+#vista :is(.dia-topo,.com-topo,.msa-topo) p{margin:var(--e2) 0 0;max-width:44rem;line-height:1.55;color:var(--tinta-2);text-wrap:pretty}
+#vista .vazio-titulo{margin:0;font:var(--p-titulo) var(--t-xl)/1.35 var(--fonte-texto);color:var(--tinta)}
+#vista .ast-intro{font:var(--p-texto) var(--t-md)/1.55 var(--fonte-ui);color:var(--tinta-2);max-width:44rem}
+#vista .vazio-texto{margin:0;line-height:1.55}
+#vista .vazio .age-ideias{display:grid;justify-items:center;gap:var(--e2);margin-block-start:var(--e3)} #vista .age-ideias .btn{height:auto;min-height:var(--alvo);margin:0;white-space:normal}
+/* o link no meio da frase tem área de toque sem afastar as linhas */
+.inicio-conectar{display:inline;min-height:0;padding-block:12px;margin-block:-12px}
+
+/* a galeria de planilhas, quadros e animações usa a mesma coluna das outras telas */
+#vista .msa{max-width:60rem;box-sizing:border-box;padding:var(--e6) var(--e5) var(--e8)}
+/* listas compridas: o que está fora da tela não pesa na abertura */
+#vista :is(.prm-item,.com-cartao,.dia-cartao){content-visibility:auto;contain-intrinsic-size:auto 104px}
+.ges-voltou :is(.inicio-titulo,.inicio-gota,.inicio-nota,.inicio-tema,.inicio-ideia,.md-peca,.md-arte,.pausa){animation:none!important}
+/* folhas do celular: entram desacelerando e saem do mesmo jeito, sem tranco */
+.ani-fila [role=tab]>:not(canvas){white-space:nowrap;width:max-content;max-width:none;font-size:11px;padding-inline:4px} .ani-fila [role=tab] span{display:none}
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){
+  .dialogo[open]:not(.saindo){animation:sobe 380ms cubic-bezier(.32,.72,0,1)} .dialogo.saindo{animation:desce 240ms cubic-bezier(.4,0,.6,1) forwards} .dialogo.saindo::backdrop{animation:some 240ms ease-out forwards}
+  .ajuste:has(.aj-cores){display:grid;justify-items:start;gap:var(--e3)} .ajuste .aj-cores{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:var(--e1)} .ajuste:has(.aj-cores)>*{width:100%;max-width:none}
+  .cms-janela{height:calc(100dvh - 40px - var(--teclado,0px))}
+  .topo-vista{font-size:1.0625rem;line-height:1.3;opacity:1!important;animation:none!important}
+  #vista{padding-block-start:var(--e2)}
+  #vista h1.tv{display:none} #vista h1.tv+p{margin-block-start:0}
+  #vista :is(.bd-topo,.cdl-topo) h1{font-size:1.75rem}
+  #vista :is(.dia,.com,.of,.bd-casa:not(.bd-casa--oficina),.cdl-casa,.msa){padding:0 0 var(--e6);gap:var(--e5)} #vista .of{gap:0}
+  /* o botão principal da tela ocupa a largura, ao alcance dos dois polegares */
+  #vista .bib-topo{display:grid;gap:var(--e4)} #vista .bib-topo>.btn{width:100%}
+  #vista .com-acoes{display:grid;grid-template-columns:1fr 1fr} #vista .com-acoes>:first-child{grid-column:1/-1} #vista .com-acoes>.btn{width:100%;min-width:0;padding-inline:var(--e2)}
+  #vista .com-acoes>.btn:nth-child(4):last-child{grid-column:1/-1}
+  #vista .vazio{padding-block:var(--e6)}
+  /* busca sozinha na primeira linha, ações na segunda */
+  #vista .prm-cab{flex-wrap:wrap;padding-block:0 var(--e3);gap:var(--e2)} #vista .prm-cab>.campo{flex:1 0 100%} #vista .prm-cab>.btn{flex:1}
+  #vista .ast-cab{padding-block:0 var(--e4)} #vista .ast-cab-acoes>.btn{flex:1}
+  #vista .titulo-tela{margin-block-start:0;font:330 1.75rem/1.15 var(--fonte-texto)} #vista .dia .abas,#vista .dia>.campo{width:100%} #vista .dia .escolha{width:100%}
+  /* o título vem antes do enfeite */
+  #vista .bd-topo-arte{display:none}
+  /* tela inicial: título em uma linha, começos em uma fila que corre de lado, igual nos três modos */
+  .inicio-titulo{font-size:clamp(1.4rem,6.3vw,1.75rem)}
+  .md-fichas{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-inline:var(--e4);-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--e4),#000 calc(100% - var(--e6)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--e4),#000 calc(100% - var(--e6)),transparent)} .md-fichas::-webkit-scrollbar{display:none}
+}
+/* teclado aberto: some o que é convite, e o título continua na tela */
+[data-aparelho=celular].teclado .vazia :is(.inicio-nota,.md-comecos,.inicio-temas,.md-arte){display:none} [data-aparelho=celular].teclado .vazia .inicio-saudacao{margin-bottom:var(--e4)}

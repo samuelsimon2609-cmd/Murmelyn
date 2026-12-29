@@ -2,14 +2,14 @@
 
 /* ---------- barra de ações ---------- */
 /* a seta encosta no Refazer: as duas formam um controle só */
-.msg-acao[data-acao=refazer-opcoes]{width:20px;margin-inline-start:-3px}
+.msg-acao[data-acao=refazer-opcoes]{width:24px;margin-inline-start:-3px}
 .msg-acao[data-acao=refazer-opcoes] svg{width:14px;height:14px}
 .msg-acao[aria-pressed=true]{background:none;color:var(--acento)}
 .msg-acao[aria-pressed=true]:is([data-acao=joinha],[data-acao=desjoinha]) svg{fill:color-mix(in srgb,currentColor 22%,transparent)}
 @media (hover:hover){.msg-acao[aria-pressed=true]:hover:not(:disabled){background:var(--sup-3);color:var(--acento-forte)}}
-@media (hover:none),(pointer:coarse){.msg-acao[data-acao=refazer-opcoes]{width:30px;margin-inline-start:-6px}}
+@media (hover:none),(pointer:coarse){.msg-acao[data-acao=refazer-opcoes]{width:40px;margin-inline-start:-8px}}
 /* celular estreito: tudo numa linha só, sem estourar em 320 */
-@media (max-width:380px){.msg-acao{width:36px} .msg-acao[data-acao=refazer-opcoes]{width:28px}}
+@media (max-width:380px){.msg-acao{width:36px} .msg-acao[data-acao=refazer-opcoes]{width:36px}}
 
 /* ---------- ouvir ---------- */
 /* o tocador gruda no fim da janela enquanto a resposta passa; para isso .msg-extra não pode ser a caixa dele */
@@ -58,7 +58,7 @@
 @media (pointer:coarse){.rsp-ord{min-height:var(--alvo-p)}}
 .rsp-tab-cheia{width:calc(100vw - 32px);height:min(92dvh,1000px);max-height:none} .rsp-tab-cheia .dialogo-corpo{display:flex;flex-direction:column;gap:var(--e2)}
 .rsp-tab-cheia .tabela-caixa{flex:1;min-height:0;overflow:auto} .rsp-tab-cheia thead th{position:sticky;inset-block-start:0;background:var(--sup);box-shadow:0 1px 0 var(--linha)}
-@media (max-width:760px){.rsp-tab-cheia{width:100%}}
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){.rsp-tab-cheia{width:100%}}
 
 /* ---------- blocos de código ---------- */
 .rsp-linhas{flex:none;font-size:var(--t-xs);font-variant-numeric:tabular-nums;color:var(--tinta-2)}

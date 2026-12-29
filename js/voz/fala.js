@@ -27,7 +27,7 @@
 (function (CA) {
   const U = CA.util, voz = CA.voz = CA.voz || {}, A = voz.audio, { Erro } = voz;
   let idiomaDaVez = '';      // o tradutor lê uma frase noutro idioma sem mexer no ajuste da pessoa
-  Object.assign(CA.prefs.padroes, { 'voz.leitor': 'auto', 'voz.ouvinte': 'auto', 'voz.voz': {}, 'voz.velocidade': 1, 'voz.idioma': CA.idioma.voz, 'voz.volume': 100, 'voz.microfone': '', 'voz.fone': false });
+  Object.assign(CA.prefs.padroes, { 'voz.leitor': 'auto', 'voz.ouvinte': 'auto', 'voz.voz': {}, 'voz.velocidade': 1, 'voz.tom': 1, 'voz.qualidade': 'media', 'voz.idioma': CA.idioma.voz, 'voz.volume': 100, 'voz.microfone': '', 'voz.fone': false });
   const pref = k => CA.prefs.get('voz.' + k), idiomaAtual = () => idiomaDaVez || pref('idioma') || 'pt-BR', curto = l => String(l || 'pt').split(/[-_]/)[0].toLowerCase();
   const normal = s => U.semAcento(s).match(/[a-z0-9]+/g) || [];
 
@@ -199,7 +199,7 @@
   }
   const temSR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
   // Padrão sem custo: a voz do navegador. Só passa na frente dela quem a pessoa escolher, ou todos quando ela não tem voz no idioma.
-  const L = voz.leitores = tabela('leitor', () => { const n = ['googlevoz', 'gemini', 'elevenlabs', 'openai', 'deepgram', 'mistral', 'xai', 'openrouter']; return semVozNoIdioma() ? [...n, 'navegador'] : ['navegador', ...n]; });
+  const L = voz.leitores = tabela('leitor', () => { const n = ['googlevoz', 'gemini', 'elevenlabs', 'openai', 'deepgram', 'mistral', 'xai', 'openrouter']; if (voz.neural?.boa?.()) n.unshift('neural'); return voz.neural?.boa?.() ? [...n.slice(0, 1), 'navegador', ...n.slice(1)] : semVozNoIdioma() ? [...n, 'navegador'] : ['navegador', ...n]; });
   // Computador: reconhecimento do navegador recebe a nossa trilha, sem eco. Android: ele briga com o microfone aberto, então Groq primeiro. iPhone: ele emudece, fica por último.
   const O = voz.ouvintes = tabela('ouvinte', () => {
     const nuvem = ['gemini', 'mistral', 'openai', 'deepgram', 'elevenlabs-vivo', 'elevenlabs', 'xai', 'deepseek', 'openrouter'], ff = /Firefox/.test(navigator.userAgent);
@@ -259,7 +259,7 @@
   function umaFala(texto, v, vel, aoComecar, eu) {
     return new Promise(ok => {
       const u = fala = new SpeechSynthesisUtterance(texto); let soou = false, feito = false;      // 'fala' segura a referência: sem ela o Chrome perde o onend
-      u.lang = v ? v.lang.replace('_', '-') : idiomaAtual(); if (v) u.voice = v; u.rate = U.limitar(vel, .5, 2); const vol = U.limitar((pref('volume') ?? 100) / 100, 0, 1); u.volume = vol * vol;
+      u.lang = v ? v.lang.replace('_', '-') : idiomaAtual(); if (v) u.voice = v; u.rate = U.limitar(vel, .5, 2); u.pitch = U.limitar(Number(pref('tom')) || 1, .7, 1.3); const vol = U.limitar((pref('volume') ?? 100) / 100, 0, 1); u.volume = vol * vol;
       const fim = r => { if (feito) return; feito = true; clearTimeout(t1); clearTimeout(t2); if (eu === vezNav) A.pulso(false); if (r !== 'ok' && eu === vezNav) { canceladoEm = Date.now(); try { ss().cancel(); } catch (e) { /* ok */ } } ok(r); };
       const comecou = () => { if (soou || feito || eu !== vezNav) return; soou = true; clearTimeout(t1); A.pulso(true); aoComecar && aoComecar(); };
       const t1 = setTimeout(() => { if (!soou) CA.amb.android && ss().speaking ? comecou() : fim('mudo'); }, 5000), t2 = setTimeout(() => fim(soou ? 'travou' : 'mudo'), 5000 + texto.length * 120 / u.rate);
@@ -425,14 +425,14 @@
       if (A.tocador.tocando) await Promise.race([A.tocador.marca(), U.espera(A.tocador.restante() * 1000 + 1500)]);                                                              // se trocou no meio, espera acabar o que a nuvem já mandou
       for (;;) {
         const b = await this._bloco(0); if (!b) return null;
-        try { const ok = await navegadorTTS.dizer(b.texto, { voz: this.o.voz || vozEscolhida('navegador'), vel: this._vel(), aoComecar: () => this._soar(b) }); if (ok) this.falado.push(b.texto); else if (this.parou) return null; }
+        try { const ok = await navegadorTTS.dizer(voz.falado?.(b.texto, idiomaAtual()) ?? b.texto, { voz: this.o.voz || vozEscolhida('navegador'), vel: this._vel(), aoComecar: () => this._soar(b) }); if (ok) this.falado.push(b.texto); else if (this.parou) return null; }
         catch (e) { this.fila.unshift(...b.frases); return e; }
       }
     }
     _vel() { return U.limitar(Number(this.o.vel || pref('velocidade')) || 1, .5, 2); }
     _pedido(b) {
       const f = canal(), l = this.leitor; let um; const j = { b, f, primeiro: new Promise(r => { um = r; }) };
-      (async () => { try { for await (const p of l.sintetizar(b.texto, { voz: this.o.leitor === l.id && this.o.voz || vozEscolhida(l.id), vel: this._vel(), sinal: this.ctl.signal, anterior: this.ultimo })) { f.por(p); um(); } f.fechar(); } catch (e) { f.fechar(e && e.codigo ? e : e && e.name === 'AbortError' ? new Erro('cancelado', T('Cancelado.')) : new Erro('formato', T`O ${l.nome} mandou uma resposta que não entendi.`, { detalhe: String(e && e.message || e) })); } um(); })();
+      (async () => { try { for await (const p of l.sintetizar(voz.falado?.(b.texto, idiomaAtual()) ?? b.texto, { voz: this.o.leitor === l.id && this.o.voz || vozEscolhida(l.id), vel: this._vel(), sinal: this.ctl.signal, anterior: this.ultimo })) { f.por(p); um(); } f.fechar(); } catch (e) { f.fechar(e && e.codigo ? e : e && e.name === 'AbortError' ? new Erro('cancelado', T('Cancelado.')) : new Erro('formato', T`O ${l.nome} mandou uma resposta que não entendi.`, { detalhe: String(e && e.message || e) })); } um(); })();
       this.ultimo = b.texto; return j;
     }
     async _nuvem() {

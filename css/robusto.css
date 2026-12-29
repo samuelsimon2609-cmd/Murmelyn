@@ -39,7 +39,7 @@
 .lat-item,.lat-conv,.aj-item{position:relative;z-index:0}
 .lat-item.ativo,.lat-conv.ativa,.aj-item.ativo{background:none}
 .lat-item.ativo::before,.lat-conv.ativa::before,.aj-item.ativo::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--sup-3)}
-@media (max-width:760px){.aj-item.ativo::before{content:none}}
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){.aj-item.ativo::before{content:none}}
 
 /* ---------- listas que rolam: a borda some aos poucos só quando há mais para ver ---------- */
 @supports (animation-timeline:scroll()){
@@ -67,7 +67,7 @@
 #fio,#vista,.lat-lista,.aj-corpo,.of-saida,.dif-caixa,.pj-codigo{scrollbar-width:thin;scrollbar-color:var(--linha-forte) transparent}
 
 /* ---------- celular: alvo cheio e folha com alça ---------- */
-@media (max-width:760px){
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){
   .dialogo::before{content:"";position:absolute;inset:7px 0 auto;width:36px;height:4px;margin-inline:auto;border-radius:var(--r-pilula);background:var(--linha-forte);pointer-events:none}
   .vazio-ic{width:68px;height:68px;border-radius:20px}
 }

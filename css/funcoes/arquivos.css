@@ -26,7 +26,7 @@
 .anx-luz-falta{color:var(--tinta-2)}
 .anx-luz-seta{position:absolute;inset-block-start:50%;width:44px;height:44px;margin-block-start:-22px;border-radius:50%;background:var(--sup);box-shadow:var(--sombra-1)} .anx-luz-antes{inset-inline-start:12px} .anx-luz-depois{inset-inline-end:12px} .anx-luz-seta:disabled{opacity:0;pointer-events:none}
 .anx-luz-pe{display:grid;justify-items:center;gap:var(--e1);flex:none;padding:var(--e2) var(--e4) calc(var(--e3) + env(safe-area-inset-bottom))} .anx-luz-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:2px} .anx-luz-legenda{max-width:62ch;max-height:18vh;overflow:auto;text-align:center;font-size:var(--t-sm)}
-@media (max-width:760px){.anx-quadro{padding:0} .anx-luz-seta{display:none} .anx-luz-zoom{display:none} .dialogo.anx-luz{inset:0;padding:0}}
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){.anx-quadro{padding:0} .anx-luz-seta{display:none} .anx-luz-zoom{display:none} .dialogo.anx-luz{inset:0;padding:0}}
 
 /* ---------- documento ---------- */
 .anx-texto{max-width:100%;font:var(--p-texto) var(--t-md)/1.6 var(--fonte-ui);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--tinta)} .anx-prosa{--t-chat:.9375rem}

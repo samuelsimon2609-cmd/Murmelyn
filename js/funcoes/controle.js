@@ -132,7 +132,7 @@
     prompt_apagar: { usa: 'alvo', ver: a => { const x = achar(CA.assistentes.prompts.lista(), a.alvo, 'prompt'); return apaga(a, T`Apagar o prompt ${x.nome}`, () => CA.assistentes.prompts.apagar(x.id)); } },
     projeto_criar: { usa: 'valor=nome', ver: a => { const n = String(a.valor || '').trim().slice(0, 60); if (!n) throw new Recado('Faltou o nome.'); return { diz: T`Criar o projeto ${n}`, faz: async () => { const p = await CA.organizacao.projetos.criar({ nome: n }); return p?.id ? () => { CA.organizacao.projetos.apagar(p.id); } : undefined; } }; } },
     projeto_apagar: { usa: 'alvo', ver: a => { const x = achar(CA.organizacao.projetos.lista(), a.alvo, 'projeto'); return apaga(a, T`Apagar o projeto ${x.nome}`, () => CA.organizacao.projetos.apagar(x.id)); } },
-    dados_baixar: { usa: '', leve: true, ver: () => ({ diz: T('Abrir “Baixar meus dados”'), faz: () => { CA.dados.abrirCopia(); }, texto: 'Abri a tela. A pessoa confirma e baixa.' }) },
+    dados_baixar: { usa: '', leve: true, ver: () => ({ diz: T('Abrir “Baixar tudo”'), faz: () => { CA.dados.abrirCopia(); }, texto: 'Abri a tela. A pessoa confirma e baixa.' }) },
     dados_carregar: { usa: '', leve: true, ver: () => ({ diz: T('Abrir “Carregar de outro aparelho”'), faz: () => { CA.dados.abrirArquivo(); }, texto: 'Abri a escolha do arquivo.' }) },
     apagar_tudo: { usa: '', ver: () => ({ diz: T('Abrir “Apagar tudo”. Nada some antes de você escrever a confirmação lá'), faz: () => { CA.dados.telaApagarTudo(); }, texto: 'Abri a tela de apagar tudo. Só a pessoa conclui.' }) }
   };

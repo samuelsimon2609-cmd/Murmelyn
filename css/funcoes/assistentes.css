@@ -122,7 +122,7 @@
 .prm-sinais{padding-block:5px;font-size:var(--t-sm);line-height:1.75;color:var(--tinta-2)}
 .prm-dupla{display:grid;grid-template-columns:1fr 1.4fr;gap:var(--e4)}
 
-@media (max-width:760px){
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){
   .ast-cab{display:grid;padding-block:var(--e2) var(--e4)} .ast-cab-acoes{flex-direction:row-reverse;justify-content:flex-end}
   .ast-corpo{grid-template-columns:minmax(0,1fr)} .ast-marca,.ast-ficha{display:none}
   .ast-grupo,.ast-linha{padding-inline-start:0} .ast-linha{min-height:var(--toque);padding-block:10px;border-block-end:1px solid var(--linha);border-radius:0} .ast-linha-desc{white-space:normal} .ast-linha[aria-current] .ast-linha-nome{color:inherit} .ast-volta{margin-inline-start:0}

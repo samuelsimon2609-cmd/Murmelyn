@@ -2,9 +2,9 @@
    CA.sons.tocar(nome)      nomes em CA.sons.nomes; desconhecido não faz nada
    CA.sons.ctx()            AudioContext compartilhado do app (a voz usa o mesmo); null onde não existe
    CA.sons.destravar()      chamar dentro de um toque ou clique; devolve Promise<bool>
-   CA.sons.abaixar(bool)    a voz liga enquanto ouve ou fala: os sons caem 12 dB e os de rotina se calam
+   CA.sons.abaixar(bool)    a voz liga enquanto ouve ou fala: os sons caem 12 dB
    CA.sons.vibrar(nome)     só a vibração (Android, se a preferência deixar)
-   Em HTML: <button data-som="abrir"> toca ao clicar. Clique comum não faz barulho, de propósito.
+   Em HTML: <button data-som="ligar"> toca ao clicar. Clique comum não faz barulho, de propósito.
    Preferências: sons, volumeSons (0 a 100), vibrar. */
 (function (CA) {
   'use strict';
@@ -12,23 +12,16 @@
      nota = [hertz, início em s, força 0 a 1, tempo de queda em s]
      feltro = quanto do toque abafado da baqueta entra; brilho = quanto dos parciais de cima aparece
      pico = volume da receita em dBFS; folga = intervalo mínimo entre dois iguais, em ms */
+  /* Só faz barulho o que avisa alguma coisa: a voz ligando, ouvindo e desligando, um erro e uma resposta que demorou.
+     Clique, menu, envio, cópia e afins são silenciosos; no Android alguns ainda vibram (VIBRACOES). */
   const RECEITAS = {
-    clique:    { notas: [[523, 0, 1, .022]], feltro: .55, brilho: .5, pico: -21, folga: 60, rotina: true },
-    tecla:     { notas: [[392, 0, 1, .013]], feltro: .9, brilho: .3, pico: -27, folga: 45, rotina: true },
-    enviar:    { notas: [[392, 0, .7, .039], [587.3, .055, 1, .061]], feltro: .5, brilho: .55, pico: -14, folga: 120, vibra: 10 },
     chegou:    { notas: [[587.3, 0, .8, .083], [440, .095, 1, .127]], feltro: .25, brilho: .3, pico: -16, folga: 700 },
-    abrir:     { notas: [[329.6, 0, .7, .038], [440, .042, 1, .041]], feltro: .5, brilho: .4, pico: -20, folga: 90, rotina: true },
-    fechar:    { notas: [[440, 0, .7, .034], [329.6, .042, 1, .039]], feltro: .5, brilho: .35, pico: -21, folga: 90, rotina: true },
-    ok:        { notas: [[440, 0, .75, .050], [659.3, .075, 1, .105]], feltro: .35, brilho: .5, pico: -16, folga: 200, vibra: [8, 45, 12] },
-    copiar:    { notas: [[587.3, 0, .8, .026], [880, .048, .7, .041]], feltro: .6, brilho: .35, pico: -20, folga: 120, vibra: 8 },
-    favoritar: { notas: [[440, 0, .6, .044], [554.4, .060, .7, .055], [659.3, .120, 1, .110]], feltro: .3, brilho: .45, pico: -17, folga: 200, vibra: 10 },
     erro:      { notas: [[220, 0, 1, .050], [196, .130, .9, .083]], feltro: .75, brilho: .25, pico: -15, folga: 400, vibra: [18, 55, 18] },
     ouvir:     { notas: [[392, 0, .7, .066], [523.3, .090, 1, .132]], feltro: .2, brilho: .3, pico: -16, folga: 250, vibra: 12 },
-    parar:     { notas: [[523.3, 0, .8, .050], [392, .085, 1, .094]], feltro: .3, brilho: .3, pico: -17, folga: 250, vibra: 8 },
     ligar:     { notas: [[494, 0, 1, .038]], feltro: .7, brilho: .5, pico: -20, folga: 80, vibra: 6 },
-    desligar:  { notas: [[370, 0, 1, .034]], feltro: .75, brilho: .35, pico: -21, folga: 80, vibra: 6 },
-    soltar:    { notas: [[262, 0, 1, .039]], feltro: 1, brilho: .3, pico: -18, folga: 120, vibra: 8 }
+    desligar:  { notas: [[370, 0, 1, .034]], feltro: .75, brilho: .35, pico: -21, folga: 80, vibra: 6 }
   };
+  const VIBRACOES = { enviar: 10, ok: [8, 45, 12], copiar: 8, favoritar: 10, parar: 8, soltar: 8 };
   /* barra de madeira: parciais fora da série harmônica, e os de cima somem bem antes */
   const PARCIAIS = [[1, 1, 1], [2.005, .10, .7], [3.93, .26, .28], [9.2, .07, .10]];
   const db = v => Math.pow(10, v / 20);
@@ -106,14 +99,16 @@
     s.onended = () => { vivos--; s.disconnect(); g.disconnect(); cochilar(); }; s.start();
   }
   function vibrar(nome) {
-    const r = RECEITAS[nome]; if (!r || !r.vibra || !CA.amb.android || CA.prefs.get('vibrar') === false || !navigator.vibrate) return false;
-    try { return navigator.vibrate(r.vibra); } catch (e) { return false; }
+    const v = RECEITAS[nome]?.vibra || VIBRACOES[nome]; if (!v || !CA.amb.android || CA.prefs.get('vibrar') === false || !navigator.vibrate) return false;
+    try { return navigator.vibrate(v); } catch (e) { return false; }
   }
   function tocar(nome) {
-    const r = RECEITAS[nome], agora = performance.now(); if (!r || document.hidden && nome !== 'chegou' && nome !== 'erro') return false;
+    if (CA.silencio?.agora()) return;
+    const r = RECEITAS[nome], agora = performance.now(); if (!r) { if (!document.hidden) vibrar(nome); return false; }
+    if (document.hidden && nome !== 'chegou' && nome !== 'erro') return false;
     if (agora - (ultimo[nome] ?? -1e9) < r.folga) return false; ultimo[nome] = agora;
     vibrar(nome);
-    if (!ligado() || vivos >= VOZES || (baixo && r.rotina)) return false;
+    if (!ligado() || vivos >= VOZES) return false;
     if (!criar() || !volume) return false;
     if (ctx.state === 'running') { try { soar(nome); return true; } catch (e) { return false; } }
     /* acordando: só toca se for rápido, porque som atrasado confunde mais do que silêncio */

@@ -9,7 +9,8 @@
    CA.uso.cambio()  definirCambio(v)  reais por dólar, escolhido pela pessoa
    CA.uso.limites() definirLimites({dia, mes, perguntar})   valores em US$, null = sem limite
    CA.uso.situacao()                  -> {dia:{gasto,limite,fracao}, mes:{...}}
-   CA.uso.podeGastar({conv, no})      -> Promise<bool>. Pergunta quando o limite seria passado. Equipe, comparação e imagem podem chamar antes de gastar
+   CA.uso.podeGastar({conv, no, agora})  agora = o que a resposta em andamento já gastou e ainda não foi registrado
+                                      -> Promise<bool>. Pergunta quando o limite seria passado. Equipe, comparação e imagem podem chamar antes de gastar
    CA.uso.csv(regs)  exportar(periodo)
    CA.uso.contexto(conv)              -> {tokens, janela, fracao, cortadas, resumida} estimativa do que a próxima mensagem leva
    CA.uso.custoConversa(conv)         -> {custo, semPreco, n}
@@ -126,11 +127,11 @@
     }
   }
   /* Qual limite esta mensagem estoura, contando uma resposta de tamanho comum. Modelo sem custo nunca para. */
-  function excesso({ conv, no } = {}) {
+  function excesso({ conv, no, agora = 0 } = {}) {
     const m = conv ? CA.motor?.modeloDe?.(conv) : CA.motor?.modelo?.(), i = m?.info, prov = P()?.get?.(m?.provId);
     if (m?.provId === 'demo' || prov?.cors === 'local' || i?.gratis || (i?.preco && !i.preco.entrada && !i.preco.saida)) return null;
     let previsto = 0; try { previsto = P()?.custo?.(m.provId, m.modelo, { entrada: (conv ? contexto(conv).tokens : 0) + (no && !conv?.nos?.[no.id] ? pesoNo(no) : 0), saida: 400 }) || 0; } catch (e) { /* sem preço, compara só o que já foi gasto */ }
-    const s = situacao(); for (const k of ['dia', 'mes']) { const x = s[k]; if (x.limite && x.gasto + previsto > x.limite) return { qual: k, ...x, previsto, passou: x.gasto >= x.limite }; }
+    const s = situacao(); for (const k of ['dia', 'mes']) { const x = s[k]; const g = x.gasto + agora; if (x.limite && g + previsto > x.limite) return { qual: k, ...x, gasto: g, previsto, passou: g >= x.limite }; }
     return null;
   }
   const liberado = e => { const l = CA.prefs.get('usoLiberado', null); return !!l && l.qual === e.qual && l.em === chaveDia(Date.now()); };

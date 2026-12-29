@@ -29,7 +29,7 @@
     r.sort((a, b) => a.caminho.localeCompare(b.caminho, CA.idioma.local, { numeric: true })); return (cache = r);
   }
   async function pegar(c, criar) {
-    const p = c.split('/'), n = p.pop(); let d = raiz; try { for (const x of p) d = await d.getDirectoryHandle(x, { create: !!criar }); return await d.getFileHandle(n, { create: !!criar }); } catch (e) { if (e.name === 'NotFoundError') return null; if (e.name === 'NotAllowedError') throw new Recado(T('O navegador tirou a permissão da pasta. Abra a pasta de novo em Conexões.')); throw new Recado(T`Não consegui abrir ${c}.`); }
+    const p = c.split('/'), n = p.pop(); let d = raiz; try { for (const x of p) d = await d.getDirectoryHandle(x, { create: !!criar }); return await d.getFileHandle(n, { create: !!criar }); } catch (e) { if (e.name === 'NotFoundError') return null; if (e instanceof Recado) throw e; if (e.name === 'NotAllowedError') throw new Recado(T('O navegador tirou a permissão da pasta. Abra a pasta de novo em Conexões.')); throw new Recado(T`Não consegui abrir ${c}.`); }
   }
   /* devolve o texto, ou null se o arquivo não existe */
   async function bruto(c) {
@@ -42,15 +42,24 @@
     if (copia) { if (t == null) copia.delete(c); else copia.set(c, { ...(copia.get(c) || {}), texto: t, mudou: true }); cache = null; return; }
     if (!await permissao(true)) throw new Recado(T('O navegador não deixou gravar na pasta.'));
     if (t == null) { const p = c.split('/'), n = p.pop(); let d = raiz; for (const x of p) d = await d.getDirectoryHandle(x); await d.removeEntry(n); cache = null; return; }
-    const h = await pegar(c, true), w = await h.createWritable(); try { await w.write(t); await w.close(); } catch (e) { await w.abort?.().catch(() => {}); throw new Recado(T`Não consegui gravar ${c}.`); } cache = null;
+    const h = await pegar(c, true), w = await h.createWritable(); try { await w.write(t); await w.close(); } catch (e) { await w.abort?.().catch(() => {}); throw e instanceof Recado ? e : new Recado(T`Não consegui gravar ${c}.`); } cache = null;
   }
-  async function escrever(c, t) { c = caminhoCerto(c); const antes = await bruto(c); await gravarBruto(c, String(t)); const m = { id: U.uid('m'), caminho: c, antes, depois: String(t), quando: Date.now() }; historico.push(m); if (historico.length > 200) historico.shift(); avisar(); return m; }
+  async function escrever(c, t) { c = caminhoCerto(c); const antes = await bruto(c); await gravarBruto(c, String(t)); return anotar(c, antes, String(t)); }
+  function anotar(caminho, antes, depois) { const m = { id: U.uid('m'), caminho, antes, depois, quando: Date.now() }; historico.push(m); if (historico.length > 400) historico.shift(); avisar(); return m; }
+  /* só arquivo de texto: o que não dá para guardar aqui também não daria para desfazer */
+  async function apagar(c) { c = caminhoCerto(c); const antes = await ler(c); await gravarBruto(c, null); return anotar(c, antes, null); }
+  async function mover(de, para) { de = caminhoCerto(de); para = caminhoCerto(para); const t = await ler(de); if (await bruto(para) != null) throw new Recado(T`${para} já existe.`); await escrever(para, t); return apagar(de); }
   async function depoisDaTroca(a) {
-    const c = caminhoCerto(a.caminho), t = await ler(c), velho = String(a.antigo ?? ''), novo = String(a.novo ?? ''); if (!velho) throw new Recado('O trecho antigo veio vazio.'); if (velho === novo) throw new Recado('O trecho novo é igual ao antigo.');
+    const c = caminhoCerto(a.caminho), t = await ler(c); return { c, antes: t, ...trocarNoTexto(t, a, c) };
+  }
+  function trocarNoTexto(t, a, c) {
+    const velho = String(a.antigo ?? ''), novo = String(a.novo ?? ''); if (!velho) throw new Recado('O trecho antigo veio vazio.'); if (velho === novo) throw new Recado('O trecho novo é igual ao antigo.');
     /* o arquivo pode ter quebra de linha do Windows e o modelo mandar a do Linux */
     const crlf = t.includes('\r\n') && !velho.includes('\r'), v = crlf ? velho.replace(/\n/g, '\r\n') : velho, nv = crlf ? novo.replace(/\r?\n/g, '\r\n') : novo, n = t.split(v).length - 1;
-    if (!n) throw new Recado(`Não achei esse trecho em ${c}. Leia o arquivo de novo e copie o trecho exato.`); if (n > 1 && !a.todas) throw new Recado(`Esse trecho aparece ${n} vezes em ${c}. Mande mais linhas em volta, ou todas: true.`); return { c, antes: t, depois: t.split(v).join(nv), n };
+    if (!n) throw new Recado(`Não achei esse trecho em ${c}. Leia o arquivo de novo e copie o trecho exato.`); if (n > 1 && !a.todas) throw new Recado(`Esse trecho aparece ${n} vezes em ${c}. Mande mais linhas em volta, ou todas: true.`); return { depois: t.split(v).join(nv), n };
   }
+  async function depoisDasTrocas(a) { let c, antes, t, n = 0; if (!Array.isArray(a.trocas) || !a.trocas.length) throw new Recado('Faltou a lista de trocas.'); c = caminhoCerto(a.caminho); antes = t = await ler(c); for (const [i, x] of a.trocas.entries()) { try { const r = trocarNoTexto(t, x, c); t = r.depois; n += r.n; } catch (e) { throw new Recado(`Troca ${i + 1}: ${e.message} Nada foi gravado.`); } } return { c, antes, depois: t, n }; }
+  async function trocarVarios(a) { const x = await depoisDasTrocas(a), m = await escrever(x.c, x.depois); m.vezes = x.n; return m; }
   async function trocar(a) { const x = await depoisDaTroca(a), m = await escrever(x.c, x.depois); m.vezes = x.n; return m; }
   async function desfazer(id) {
     const i = historico.findIndex(m => m.id === id); if (i < 0) return false; const m = historico[i], agora = await bruto(m.caminho);
@@ -103,12 +112,12 @@
   /* ---------- ferramentas da IA ---------- */
   const S = (descricao, extra) => ({ type: 'string', description: descricao, ...extra }), arq = S('Caminho a partir da raiz da pasta, como src/app.js');
   function verDif(antes, depois) {
-    const d = CA.palcoCodigo.diferenca(antes || '', depois), perto = new Uint8Array(d.linhas.length); d.linhas.forEach((x, i) => { if (x.t !== '=') for (let k = Math.max(0, i - 2); k <= Math.min(perto.length - 1, i + 2); k++) perto[k] = 1; });
+    const d = CA.palcoCodigo.diferenca(antes || '', depois || ''), perto = new Uint8Array(d.linhas.length); d.linhas.forEach((x, i) => { if (x.t !== '=') for (let k = Math.max(0, i - 2); k <= Math.min(perto.length - 1, i + 2); k++) perto[k] = 1; });
     const corpo = el('div.dif'); let pulou = false, postas = 0;
     d.linhas.forEach((x, i) => { if (!perto[i] || postas > 600) { if (!pulou) { corpo.append(el('div.dif-pulo', '⋯')); pulou = true; } return; } pulou = false; postas++; corpo.append(el('div.dif-l', { class: x.t === '+' ? 'mais' : x.t === '-' ? 'menos' : '' }, el('span.dif-n', { 'aria-hidden': 'true' }, String(x.b || x.a)), el('span.dif-s', x.t === '=' ? ' ' : x.t), el('span.dif-t', x.l.trimEnd() || ' '))); });
-    return el('div.dif-caixa', { tabindex: 0 }, el('p.dif-topo', antes == null ? T`Arquivo novo, ${plural(d.mais, T('linha'), T('linhas'))}` : [d.mais && T`${d.mais} a mais`, d.menos && T`${d.menos} a menos`].filter(Boolean).join(', ') || T('Nada muda')), corpo);
+    return el('div.dif-caixa', { tabindex: 0 }, el('p.dif-topo', depois == null ? T('Arquivo apagado') : antes == null ? T`Arquivo novo, ${plural(d.mais, T('linha'), T('linhas'))}` : [d.mais && T`${d.mais} a mais`, d.menos && T`${d.menos} a menos`].filter(Boolean).join(', ') || T('Nada muda')), corpo);
   }
-  F.registrarCaixa({
+  const caixaPasta = F.registrarCaixa({
     id: 'pasta', nome: T('Pasta do projeto'), apelido: 'pasta', icone: 'pasta-aberta', ligada: () => aberta() && CA.prefs.get('caixaPasta', true) !== false, ligar: v => CA.prefs.set('caixaPasta', v), podeLigar: aberta,
     descricao: () => aberta() ? `${nome}${copia ? T(', em cópia') : ''}` : guardada ? `${guardada.nome} estava aberta` : pode ? T('A IA lê e edita os arquivos, com o seu ok') : T('Lê uma cópia da pasta e devolve em zip'),
     acao: () => aberta() ? ui().botao({ texto: T('Ver'), tam: 'p', fazer: () => { CA.casca.fecharAjustes?.(); CA.casca.mostrarVista('pasta'); } }) : guardada ? ui().botao({ texto: T('Reabrir'), tam: 'p', fazer: reabrir }) : ui().botao({ texto: T('Escolher'), tam: 'p', fazer: abrir }),
@@ -129,7 +138,7 @@
 
   /* ---------- tela ---------- */
   const PESO = c => (c.match(/\//g) || []).length, icone = c => /\.(png|jpe?g|gif|webp|svg|ico|avif)$/i.test(c) ? 'imagem' : /\.(mp3|wav|ogg)$/i.test(c) ? 'musica' : eTexto(c) ? 'arquivo-codigo' : 'arquivo';
-  function montar(caixaV) {
+  function montar(caixaV, args) {
     let atual = '', filtro = '', vivo = true; const ficha = el('div.pj-ficha'), arvore = el('div.pj-arvore', { role: 'list', 'aria-label': T('Arquivos') }), topo = el('div.pj-topo'), raizV = el('div.pj', topo, el('div.pj-meio', el('div.pj-lado', ui().campo({ tipo: 'search', rotulo: T('Filtrar arquivos'), rotuloOculto: true, lugar: T('Filtrar arquivos'), aoMudar: v => { filtro = v.toLowerCase(); pintarA(); } }), arvore), ficha));
     async function pintarA() {
       const l = await listar().catch(() => []); if (!vivo) return; const mudou = new Set(historico.map(m => m.caminho)), dirs = new Map(), r = [];
@@ -156,11 +165,11 @@
       topo.replaceChildren(el('div.pj-nome', CA.icone('pasta-aberta', 20), el('strong', nome), copia ? el('span.selo', T('Cópia')) : null), el('div.pj-acoes', historico.length ? ui().botao({ texto: plural(historico.length, T('mudança'), T('mudanças')), icone: 'diferenca', tam: 'p', fazer: mostrarMudancas }) : null, ui().botaoIcone('refazer', T('Ler a pasta de novo'), async () => { cache = null; await pintarA(); }), ui().botaoIcone('mais-opcoes', T('Opções da pasta'), (e, b) => { ui().menu(b, [historico.length && { nome: T('Baixar o que mudou'), icone: 'baixar', fazer: () => baixarZip(true) }, { nome: T('Baixar tudo em zip'), icone: 'caixa', fazer: () => baixarZip(false) }, { nome: T('Abrir outra pasta'), icone: 'pasta', fazer: abrir }, '-', { nome: T('Fechar a pasta'), icone: 'fechar', fazer: fechar }].filter(Boolean)); })));
       if (!atual && !raizV.classList.contains('com-ficha')) ficha.replaceChildren(ui().vazio({ icone: 'arquivo-codigo', titulo: T('Escolha um arquivo'), texto: T('Ou volte à conversa e diga o que quer mudar no projeto.'), acao: { texto: T('Ir para a conversa'), tipo: 'padrao', fazer: () => { CA.casca.mostrarConversa(); CA.compositor.focar(); } } })); pintarA();
     }
-    caixaV.append(raizV); pintar(); const s = CA.bus.on('pasta', pintar); return () => { vivo = false; s?.(); };
+    caixaV.append(raizV); pintar(); const s = CA.bus.on('pasta', pintar); if (args?.caminho && aberta()) mostrar(args.caminho); return () => { vivo = false; s?.(); };
   }
   CA.vistas.registrar({ id: 'pasta', nome: T('Pasta do projeto'), icone: 'pasta-aberta', largura: 'cheia', montar });
   const irPasta = () => CA.casca.mostrarVista('pasta');
   CA.ferramentasCompositor.registrar({ id: 'pasta', nome: T('Pasta do projeto'), icone: 'pasta-aberta', descricao: T('A IA lê e edita os seus arquivos'), ordem: 57, fazer: irPasta });
   CA.comandos.registrar({ id: 'pasta-projeto', nome: T('Abrir a pasta do projeto'), icone: 'pasta-aberta', grupo: T('Programar'), fazer: irPasta });
-  CA.pastaProjeto = { abrir, fechar, reabrir, aberta, nome: () => nome, modo: () => copia ? 'copia' : raiz ? 'direto' : '', listar, ler, escrever, trocar, buscar, mudancas: () => historico.slice(), desfazer, zip, fazerZip, usarCopia: fs => { usarCopia(fs); pronta(); }, usarRaiz: h => { raiz = h; copia = null; nome = h.name; pronta(); }, verDif };
+  CA.pastaProjeto = { abrir, fechar, reabrir, aberta, nome: () => nome, raiz: () => raiz, modo: () => copia ? 'copia' : raiz ? 'direto' : '', listar, ler, escrever, apagar, mover, trocar, trocarVarios, depoisDasTrocas, depoisDaTroca, buscar, eTexto, mudancas: () => historico.slice(), desfazer, zip, fazerZip, usarCopia: fs => { usarCopia(fs); pronta(); }, usarRaiz: h => { raiz = h; copia = null; nome = h.name; pronta(); }, verDif, ferramentas: caixaPasta.ferramentas };
 })(window.CA);

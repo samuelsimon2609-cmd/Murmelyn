@@ -14,6 +14,8 @@
       linha(T('Para onde vai o que você escreve'), T('As conversas ficam neste navegador. O que você envia vai direto para o provedor escolhido, muitas vezes em outro país, e vale a política dele.')),
       linha(T('Dados de outras pessoas'), T('Só mande documentos, fotos, vozes e conversas de alguém se você puder. Avise a pessoa e envie só o necessário.')),
       linha(T('Decisões importantes'), T('A IA erra. Em saúde, direito e dinheiro, confira com um profissional antes de agir.')),
+      linha(T('Idade'), T('Feito para maiores de 18 anos. O Google, na API do Gemini, e outros provedores exigem essa idade de quem usa a chave.')),
+      linha(T('Uso por sua conta'), T('O app é grátis e vem como está, sem garantia. A cobrança do provedor é sua: crie um limite em Uso. No Codlyn, leia cada comando antes de permitir e tenha uma cópia do projeto.')),
       linha(T('Marcas citadas'), T('Este app é independente. As empresas citadas não fazem, apoiam nem aprovam este projeto, e os nomes são marcas dos seus donos.')),
       linha(T('Licenças'), T('Código MIT, de Samuel Simon de Mello. As bibliotecas e fontes têm as próprias licenças.'), u.botao({ texto: T('Ver licenças'), fazer: abrir }))
     ] }));

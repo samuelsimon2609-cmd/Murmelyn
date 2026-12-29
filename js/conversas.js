@@ -284,7 +284,7 @@
   /* Mensagens que ficaram 'gerando' numa sessão que caiu viram 'parado', com o que já tinha chegado. */
   async function recuperar(conv, nos) {
     const vivos = await quemGera(nos.map(n => n.id)); let mudou = false;
-    for (const n of nos) if (!vivos.has(n.id) && n.estado === 'gerando') { n.estado = 'parado'; n.extra.interrompida = true; mudou = true; }
+    for (const n of nos) if (!vivos.has(n.id) && n.estado === 'gerando') { n.estado = 'parado'; n.extra.interrompida = true; mudou = true; bus.emit('resposta:caiu', { conv, no: n }); }
     return mudou;
   }
   function abrirCanal() {
@@ -390,6 +390,7 @@
     let s; try { s = JSON.parse(JSON.stringify(obj)); } catch (e) { throw new Error(T('Não consegui ler esta conversa.')); }
     for (const p of partesDe({ partes: Object.values(s.nos).flatMap(n => Array.isArray(n && n.partes) ? n.partes : []) })) if (p) delete p.ref;   // ref de outro navegador não vale aqui
     const c = comIdsNovos(s, { criada: Number(s.criada) || Date.now(), mudada: Number(s.mudada) || Date.now() });
+    if (c.codlyn) c.codlyn = { modo: 'perguntar', tarefas: Array.isArray(c.codlyn.tarefas) ? c.codlyn.tarefas : [], regras: [] };   // permissão dada noutro lugar não vale aqui
     mapa.set(c.id, c); salvar(c); bus.emit('conversas'); return c;
   }
 

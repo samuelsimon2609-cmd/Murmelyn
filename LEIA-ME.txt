@@ -24,6 +24,24 @@ navegadores (CORS) não funciona. Gravar direto na pasta só no Chrome e no Edge
 nos outros, as mudanças saem num zip.
 
 
+CODLYN
+Na tela inicial, o seletor acima do campo troca entre Conversa, Codlyn e Buildlyn (ou Alt+C).
+O Codlyn programa na pasta do seu projeto. Em "Ao vivo" você vê cada passo e cada agente, e em
+"Agentes" muda o que cada um faz. Para ele rodar comandos, use a ponte da pasta ponte/, com Node.
+Leia cada comando antes de permitir.
+
+
+BUILDLYN
+Descreva um objeto e ele aparece em 3D, com medidas para ajustar e o arquivo para imprimir. Toque
+em Marcar para apontar o que mudar. Doze peças prontas funcionam sem IA.
+
+
+SE VOCÊ SAIR NO MEIO
+O trabalho fica em pausa. Ao voltar, toque em "Continuar de onde parou" ou escreva "continue".
+Enquanto você não pedir, nada é gasto. Uma resposta que já estava a caminho ainda pode chegar:
+publicado em https, por uns 5 minutos com o navegador aberto; no arquivo aberto direto, com a OpenAI.
+
+
 O QUE FICA SALVO
 Conversas, conexões, chaves e escolhas ficam salvas sozinhas neste navegador, sem banco de dados.
 Só neste aparelho: para passar para outro, vá em Ajustes, Salvamento, baixe os seus dados e
@@ -73,6 +91,7 @@ escolha todos juntos. GLB comprimido com Draco e textura KTX2 não abrem.
 
 
 VOZ
+Em Ajustes, Voz, dá para baixar uma voz realista grátis que roda no aparelho (420 MB, uma vez).
 O microfone precisa da sua permissão. Abrindo o arquivo direto do computador, o Chrome pode
 perguntar toda vez. No celular, o microfone só funciona com a página publicada em um endereço
 https (Vercel, Netlify ou GitHub Pages servem, e são grátis).
@@ -81,6 +100,11 @@ https (Vercel, Netlify ou GitHub Pages servem, e são grátis).
 PARA PUBLICAR
 Envie a pasta inteira para qualquer hospedagem de site estático. Não precisa instalar nada.
 Publicada em https, a página também pode ser instalada como aplicativo e abre sem internet.
+
+
+SHOPP
+O mascote do Codlyn mora em cima do campo de escrever. Segure para ver o que ele faz.
+Para esconder: Ajustes, Shopp. Para chamar de volta: escreva /shopp no Codlyn.
 
 
 O QUE TEM NA PASTA
@@ -96,4 +120,6 @@ css/robusto.css          sombras, estados e movimento que valem para todas as te
 fontes/, icones-app/     letras e ícones
 sw.js                    faz abrir sem internet (mude o número da VERSAO a cada publicação)
 DESIGN.md                a tabela de cores, medidas e animações
+TERMOS.md, PRIVACIDADE.md  termos de uso e para onde vão os dados
+ponte/                   liga o Codlyn ao terminal do computador
 licencas/                licenças das peças livres usadas

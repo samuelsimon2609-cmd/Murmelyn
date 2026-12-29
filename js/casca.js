@@ -65,13 +65,13 @@
     const antes = alvos.map(centro); mudar();
     alvos.forEach((n, i) => {
       const d = antes[i] - centro(n);
-      if (Math.abs(d) > 1) n.animate([{ transform: `translateX(${d}px)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.165,.84,.44,1)' });
+      if (Math.abs(d) > 1) n.animate([{ transform: `translateX(${d}px)` }, { transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.165,.84,.44,1)' });
     });
   }
 
   /* ---------- barra lateral ---------- */
   let gavetaAberta = false, soltarGaveta = null, focoAntes = null;
-  const recolhida = () => !CA.prefs.get('lateralAberta');
+  const naMao = () => CA.amb.aparelho === 'tablet', chaveLat = () => naMao() ? 'lateralTablet' : 'lateralAberta', recolhida = () => !CA.prefs.get(chaveLat());      // no tablet ela começa recolhida e abre por cima
 
   function marcarLateral() {
     L.app.classList.toggle('lat-recolhida', recolhida());
@@ -100,10 +100,12 @@
   function alternarLateral(aberta) {
     if (CA.amb.celular) return abrirGaveta(typeof aberta === 'boolean' ? aberta : !gavetaAberta);
     const nova = typeof aberta === 'boolean' ? aberta : recolhida();
-    encaixar(() => { CA.prefs.set('lateralAberta', nova); marcarLateral(); });
+    const muda = () => { CA.prefs.set(chaveLat(), nova); marcarLateral(); }; naMao() ? muda() : encaixar(muda);
     CA.bus.emit('lateral', { aberta: nova });
   }
-  const fecharGaveta = () => abrirGaveta(false);
+  const fecharGaveta = () => { abrirGaveta(false); if (naMao() && !recolhida()) alternarLateral(false); };
+  document.addEventListener('pointerdown', e => { if (naMao() && !recolhida() && L.lateral && !L.lateral.contains(e.target) && !e.target.closest?.('.menu,dialog')) alternarLateral(false); }, true);
+  CA.bus.on('aparelho', () => { if (gavetaAberta) abrirGaveta(false); marcarLateral(); desenharItens(); });
 
   function itemLateral({ nome, icone: ic, atalho, fazer, id, classe = '' }) {
     return el('button.lat-item', { type: 'button', class: classe, dataset: { id: id || '' }, 'aria-label': nome, title: nome, onclick: ev => fazer(ev) },
@@ -111,7 +113,7 @@
   }
   function novaConversa(opcoes = {}) {
     const atual = CA.conversas?.atual?.();
-    const vazia = atual && !Object.keys(atual.nos || {}).length && !!atual.temporaria === !!opcoes.temporaria && !opcoes.assistente && !opcoes.pasta;
+    const vazia = atual && !Object.keys(atual.nos || {}).length && !!atual.temporaria === !!opcoes.temporaria && !opcoes.assistente && !opcoes.pasta && !atual.codlyn && !opcoes.codlyn && !atual.buildlyn && !opcoes.buildlyn;
     mostrarConversa(); fecharGaveta();
     if (!vazia) CA.conversas?.nova?.(opcoes);
     CA.sons?.tocar?.('clique');
@@ -143,13 +145,20 @@
   }
   /* As conversas são o assunto da barra. Na frente ficam só os projetos (e o cofre, quando pede a senha);
      as outras telas abrem no menu "Mais", que flutua no computador e sobe como folha no celular, sem empurrar a lista. */
-  const FRENTE = new Set(['cofre', 'projetos']);
+  const FRENTE = new Set(['cofre', 'projetos', 'codlyn', 'buildlyn']);
+  /* no "Mais", cada tela fica junto das que servem para a mesma coisa. Tela nova sem grupo cai no último */
+  const GRUPOS = [[T('Seus arquivos'), ['biblioteca', 'planilhas', 'quadros', 'animacoes', 'criacoes', 'imagens']], [T('Rotina'), ['diaadia', 'agenda', 'trabalho', 'mes']], [T('Do seu jeito'), ['assistentes', 'prompts', 'comunidade']], [T('Ferramentas'), ['oficina', 'uso']]];
+  function itensDoMais(ir) {
+    const l = telasDoMenu().filter(i => !FRENTE.has(i.id)), usados = new Set(), item = i => ({ nome: i.nome, icone: i.icone, marcado: vista?.id === i.id || undefined, fazer: ir(i) }), r = [];
+    GRUPOS.forEach(([titulo, ids], n) => { const g = [...ids.map(id => l.find(i => i.id === id)).filter(Boolean), ...(n === GRUPOS.length - 1 ? l.filter(i => !GRUPOS.some(x => x[1].includes(i.id))) : [])].filter(i => !usados.has(i.id) && usados.add(i.id)); if (g.length) r.push({ titulo }, ...g.map(item)); });
+    return r;
+  }
   function telasDoMenu() { return CA.itensLateral.lista().filter(i => !i.quando || i.quando()); }
   function desenharItens() {
     if (!L.itens) return;
     const l = telasDoMenu(), ir = i => ev => { fecharGaveta(); i.fazer(ev); }, resto = l.filter(i => !FRENTE.has(i.id)), dentro = resto.some(i => i.id === vista?.id);
     const comFoco = L.itens.contains(document.activeElement) && document.activeElement.dataset.id;
-    const bt = !resto.length ? null : itemLateral({ id: 'mais', nome: T('Mais'), icone: 'mais-opcoes', classe: 'lat-mais' + (dentro ? ' ativo' : ''), fazer: () => CA.ui.menu(bt, telasDoMenu().filter(i => !FRENTE.has(i.id)).map(i => ({ nome: i.nome, icone: i.icone, marcado: vista?.id === i.id || undefined, fazer: ir(i) })), { titulo: T('Mais'), busca: false, lado: !CA.amb.celular && recolhida() ? 'direita' : 'baixo' }) });
+    const bt = !resto.length ? null : itemLateral({ id: 'mais', nome: T('Mais'), icone: 'mais-opcoes', classe: 'lat-mais' + (dentro ? ' ativo' : ''), fazer: () => CA.ui.menu(bt, itensDoMais(ir), { titulo: T('Mais'), busca: false, lado: !CA.amb.celular && recolhida() ? 'direita' : 'baixo' }) });
     bt?.setAttribute('aria-haspopup', 'menu');
     L.itens.replaceChildren(...l.filter(i => FRENTE.has(i.id)).map(i => itemLateral({ ...i, classe: vista && vista.id === i.id ? 'ativo' : '', fazer: ir(i) })), ...(bt ? [bt] : []));
     if (comFoco) L.itens.querySelector(`[data-id="${comFoco}"]`)?.focus({ preventScroll: true });
@@ -171,6 +180,8 @@
     const itens = [
       { nome: T('Ajustes'), icone: 'ajustes', fazer: () => { fecharGaveta(); abrirAjustes(); } },
       atalhos && { nome: T('Atalhos do teclado'), icone: 'teclado', fazer: () => { fecharGaveta(); atalhos.fazer(); } },
+      CA.dados && { nome: T('Baixar tudo'), icone: 'baixar', fazer: () => { fecharGaveta(); CA.dados.abrirCopia(); } },
+      CA.dados && { nome: T('Trazer tudo de volta'), icone: 'subir', fazer: () => { fecharGaveta(); CA.dados.abrirArquivo(); } },
       '-', { titulo: T('Tema') }, t('claro', T('Claro'), 'sol'), t('escuro', T('Escuro'), 'lua'), t('auto', T('Igual ao aparelho'), 'tela')
     ].filter(Boolean);
     if (CA.ui?.menu) CA.ui.menu(ancora, itens, { lado: 'cima' }); else abrirAjustes();
@@ -352,7 +363,7 @@
       const mudar = () => { L.palco.hidden = false; L.app.classList.add('com-palco'); larguraPalco(+CA.ls.ler('palcoL') || window.innerWidth * .42); };
       if (!estava) {
         palcoCobre() ? mudar() : encaixar(mudar);
-        if (!CA.amb.calmo) L.palco.animate?.(palcoCobre() ? [{ transform: 'translateY(100%)' }, { transform: 'none' }] : [{ transform: 'translateX(32px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.165,.84,.44,1)' });
+        if (!CA.amb.calmo) L.palco.animate?.(palcoCobre() ? [{ transform: 'translateY(100%)' }, { transform: 'none' }] : [{ transform: 'translateX(32px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.165,.84,.44,1)' });
         P.soltar = camada(() => { P.soltar = null; palco.fechar(); });
         CA.sons?.tocar?.('abrir');
       }
@@ -430,7 +441,7 @@
       e.preventDefault(); const ids = Object.keys(nomes); escolher(ids[(ids.indexOf(ler('destaque')) + d + ids.length) % ids.length]);
     });
     pintar(); const solto = CA.bus.on('pref:tema', () => pintar());
-    const pct = v => v + '%', provar = CA.util.adiar(() => CA.sons?.tocar?.('ok'), 220);
+    const pct = v => v + '%', provar = CA.util.adiar(() => CA.sons?.tocar?.('chegou'), 220);
     const volume = ui.ajuste({ nome: T('Volume dos sons'), controle: ui.deslizante({ rotulo: T('Volume dos sons'), rotuloOculto: true, min: 0, max: 100, passo: 5, formato: pct, valor: ler('volumeSons'), aoMudar: v => { CA.prefs.set('volumeSons', v); provar(); } }) });
     volume.hidden = !ler('sons');
     const amostra = el('div.aj-amostra.prosa', { 'aria-hidden': 'true' }, el('p', T('As respostas aparecem assim. Escolha a letra e o tamanho que cansam menos a sua vista.')));
@@ -444,7 +455,7 @@
         escolha(T('Espaço na tela'), 'densidade', [{ valor: 'normal', nome: T('Normal') }, { valor: 'compacta', nome: T('Compacto') }]) ] }),
       ui.grupo({ titulo: T('Movimento e som'), filhos: [
         escolha(T('Animações'), 'movimento', [{ valor: 'auto', nome: T('Aparelho') }, { valor: 'completo', nome: T('Completas') }, { valor: 'pouco', nome: T('Poucas') }]),
-        ui.interruptor({ rotulo: T('Sons'), descricao: T('Toques curtos ao enviar e quando a resposta chega'), valor: ler('sons'), aoMudar: v => { CA.prefs.set('sons', v); volume.hidden = !v; if (v) CA.sons?.tocar?.('ligar'); } }), volume,
+        ui.interruptor({ rotulo: T('Sons'), descricao: T('Só na voz, em erros e quando uma resposta demorada chega'), valor: ler('sons'), aoMudar: v => { CA.prefs.set('sons', v); volume.hidden = !v; if (v) CA.sons?.tocar?.('ligar'); } }), volume,
         'vibrate' in navigator && CA.amb.toque && ui.interruptor({ rotulo: T('Vibrar'), descricao: T('Um toque leve ao enviar e ao abrir menus'), valor: ler('vibrar'), aoMudar: v => { CA.prefs.set('vibrar', v); vibrar(12); } }) ].filter(Boolean) }));
     return () => { solto(); provar.cancelar(); };
   }
@@ -454,6 +465,8 @@
       ui.ajuste({ nome: T('Como você quer ser chamado'), descricao: T('Aparece na saudação e na barra lateral.'), controle: ui.campo({ rotulo: T('Seu nome'), rotuloOculto: true, lugar: T('Seu nome'), max: 40, valor: ler('nome'), aoMudar: v => gravar(v) }) }),
       ui.interruptor({ rotulo: T('Enter envia a mensagem'), descricao: CA.amb.toque ? T('Vale para teclado de computador. No celular, Enter pula linha.') : T('Desligado, Enter pula linha e ') + (CA.amb.mac ? '⌘' : T('Ctrl')) + ' Enter envia.', valor: ler('enviarEnter'), aoMudar: v => CA.prefs.set('enviarEnter', v) }),
       ui.interruptor({ rotulo: T('Mostrar o custo das respostas'), descricao: T('Estimativa em dólar pelo preço divulgado do modelo'), valor: ler('mostrarCusto'), aoMudar: v => CA.prefs.set('mostrarCusto', v) }),
+      ui.interruptor({ rotulo: T('Continuar a resposta com o app fechado'), descricao: CA.correio?.temVia?.() ? T('Se você fechar no meio, ela continua chegando por alguns minutos e aparece pronta quando você abrir.') : T('Neste jeito de abrir o app, vale para a OpenAI, que guarda a resposta até o app buscar e mandar apagar. Publicado em https, vale para qualquer IA.'), valor: ler('seguirFechado'), aoMudar: v => CA.prefs.set('seguirFechado', v) }),
+      ui.interruptor({ rotulo: T('Continuar sozinho ao abrir'), descricao: T('Desligado, o que parou quando você saiu fica em pausa e espera você pedir para continuar. Ligado, o app pede à IA o que faltou, e isso gasta.'), valor: ler('terminarAoAbrir'), aoMudar: v => CA.prefs.set('terminarAoAbrir', v) }),
       ui.ajuste({ nome: T('Arquivar conversas paradas'), descricao: T('Saem da lista e continuam em Arquivadas. As fixadas ficam.'), controle: ui.selecao({ rotulo: T('Arquivar conversas paradas'), rotuloOculto: true, opcoes: [[0, T('Nunca')], [30, T('Depois de 30 dias')], [90, T('Depois de 90 dias')], [180, T('Depois de 6 meses')]].map(([valor, nome]) => ({ valor, nome })), valor: +ler('arquivarDias') || 0, aoMudar: v => { CA.prefs.set('arquivarDias', v); const n = CA.arquivarParadas?.() || 0; if (n) ui.aviso(T`${n} conversas paradas foram para as arquivadas`); } }) }) ] }));
   }
   CA.ajustes.registrar({ id: 'aparencia', nome: T('Aparência'), icone: 'paleta', ordem: 20, montar: montarAparencia });
@@ -494,10 +507,13 @@
   /* ---------- teclado do celular ---------- */
   function ligarTeclado() {
     const vv = window.visualViewport; if (!vv) return;
+    let maior = 0, largura = 0;
     const medir = () => {
       // 0 no Android com interactive-widget; no iOS é a altura do teclado
       const kb = vv.scale > 1.05 ? 0 : Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
       raiz.style.setProperty('--kb', (kb > 80 ? Math.round(kb) : 0) + 'px');
+      /* no Android a própria janela encolhe: teclado é campo em foco com a tela bem mais baixa do que a maior altura vista nesta largura */
+      if (largura !== window.innerWidth) { largura = window.innerWidth; maior = 0; } maior = Math.max(maior, vv.height); raiz.classList.toggle('teclado', CA.amb.toque && vv.scale < 1.05 && (kb > 80 || vv.height < maior * .76));
       if (kb > 80 && window.scrollY) window.scrollTo(0, 0);
     };
     vv.addEventListener('resize', medir); vv.addEventListener('scroll', medir); medir();

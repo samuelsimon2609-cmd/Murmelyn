@@ -87,7 +87,7 @@
 .uso-pop-dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px var(--e4);margin:0;font-size:var(--t-sm)} .uso-pop-dl dt{color:var(--tinta-2)} .uso-pop-dl dd{margin:0;text-align:end;font-variant-numeric:tabular-nums}
 .uso-pop-acoes{display:flex;flex-wrap:wrap;gap:var(--e2)}
 
-@media (max-width:760px){
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){
   .uso{gap:var(--e6)}
   .uso-somas{grid-template-columns:repeat(2,minmax(0,1fr))}
   .uso-soma{padding-inline:0 var(--e3)} .uso-soma::after{inset-inline:0 var(--e3)} .uso-soma:nth-child(-n+2){border-block-end:1px solid var(--linha)}
@@ -102,4 +102,5 @@
   .cmp-doca:has(.uso-medidor:not([hidden])) .cmp-nota{padding-inline-end:62px;text-align:start}
 }
 @media (forced-colors:active){.uso-barra,.uso-trilho>span{fill:CanvasText;background:CanvasText} .uso-barra.ativa{fill:Highlight}}
-@media (max-width:760px){.uso-medidor{inset:auto 0 100% auto}}
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){.uso-medidor{inset:auto 0 100% auto}}
+@media (pointer:coarse){.uso-medidor{height:44px}}

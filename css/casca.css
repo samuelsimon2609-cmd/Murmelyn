@@ -164,7 +164,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .aj-amostra{padding-block:var(--e3) var(--e4)}
 
 /* ---------- celular ---------- */
-@media (max-width:760px){
+@media (max-width:760px),(pointer:coarse) and (max-height:480px){
   #app{grid-template-columns:minmax(0,1fr) auto}
   #principal{touch-action:pan-y pinch-zoom}
   #lateral::after{display:none}
@@ -205,3 +205,21 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 @media (max-height:420px){#topo{height:44px} .cmp-campo,.vazia .cmp-campo{min-height:40px;padding-block-start:9px} .cmp-nota{display:none}}
 @media (forced-colors:active){.cmp,.lat-conv.ativa,.lat-item.ativo,.aj-item.ativo,.cmp-agir{border:1px solid CanvasText} .cmp-ic--parar i{background:CanvasText;forced-color-adjust:none}}
 @media print{#lateral,#topo,#rodape,#palco,#voz{display:none!important} html,body,#app,#principal,#fio{display:block;height:auto;overflow:visible}}
+
+/* ---------- celular: o campo fica embaixo, perto do polegar, e a saudação no meio ---------- */
+[data-aparelho=celular] #principal.vazia{display:flex;flex-direction:column}
+[data-aparelho=celular] .vazia #fio{flex:1 0 auto;display:grid;align-content:center;padding-block:var(--e4)} [data-aparelho=celular] .vazia .inicio{padding-top:0} [data-aparelho=celular] .vazia .inicio-saudacao{margin-bottom:var(--e5)} [data-aparelho=celular] .vazia .md-troca{margin:0}
+[data-aparelho=celular] .vazia :is(.pausa-casa,.md-comecos,.inicio-ideias){order:2;flex:none;margin-block:0 var(--e3);padding-block:0} [data-aparelho=celular] .vazia .pausa-casa{padding-inline:10px;box-sizing:border-box} [data-aparelho=celular] .vazia .md-comecos>*{margin-block:0}
+[data-aparelho=celular] .vazia .inicio-temas{margin-block-start:0}
+[data-aparelho=celular] .vazia #rodape{order:3;position:sticky;inset-block-end:0;padding-block:0 calc(10px + env(safe-area-inset-bottom))}
+[data-aparelho=celular] .vazia .cmp-campo{min-height:44px}
+/* ---------- tablet: a lateral é um trilho; aberta, passa por cima sem espremer a conversa ---------- */
+[data-aparelho=tablet] #app{--lat:var(--trilho);--trilho:60px} [data-aparelho=tablet] #app:not(.lat-recolhida) .lat-painel{box-shadow:var(--sombra-3);width:min(320px,70vw)} [data-aparelho=tablet] #app:not(.lat-recolhida) #lateral::after{display:none}
+[data-aparelho=tablet] .lat-recolhida .lat-acoes{padding-inline:8px} [data-aparelho=tablet] .lat-recolhida .lat-item{width:44px;justify-content:center;padding:0} [data-aparelho=tablet] .lat-recolhida .lat-rotulo{display:none}
+[data-aparelho=tablet] #rodape{padding-inline:var(--e6)}
+/* em pé não cabem dois lados: o painel vem por cima, com a conversa aparecendo na beira */
+@media (max-width:1000px){[data-aparelho=tablet] #palco{position:fixed;inset:0 0 0 auto;z-index:calc(var(--z-lateral) + 1);width:min(88vw,760px);border:0;box-shadow:var(--sombra-3)} [data-aparelho=tablet] .palco-cheio #palco{width:100%} [data-aparelho=tablet] .palco-alca{display:none}}
+[data-aparelho=celular] .vazia #rodape{display:flex;flex-direction:column} [data-aparelho=celular] .vazia #rodape>.cmp-doca{order:9}
+[data-aparelho=tablet] .lat-atalho{display:none} [data-aparelho=tablet] .lat-conta{min-width:44px;justify-content:center}
+@media (max-height:480px){[data-aparelho=celular] .vazia .inicio-saudacao{margin-bottom:var(--e3)} [data-aparelho=celular] .inicio-nota{margin-block-start:var(--e1)} [data-aparelho=celular] .inicio-conectar{min-height:0} [data-aparelho=celular] .vazia #fio{padding-block:0 var(--e3)}}
+[data-aparelho=tablet] .lat-recolhida .lat-conta{width:44px;padding:0} [data-aparelho=tablet] .lat-recolhida .lat-conta>:not(:first-child){display:none}

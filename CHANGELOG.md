@@ -2,6 +2,70 @@
 
 As datas são do dia em que cada versão ficou pronta.
 
+## 3.1.2 (29/12/2026)
+
+- **O nome da tela fica sempre à vista no celular,** na barra de cima, uma vez só. Antes ele aparecia repetido em algumas telas, sumia em outras e podia ficar abaixo da dobra.
+- **Todas as telas com a mesma margem, o mesmo respiro e a mesma letra de título.** O botão principal ocupa a largura no celular.
+- **Tela inicial do celular:** título em uma linha, começos numa fila só, e nada se sobrepõe em aparelho baixo. Com o teclado aberto, o título continua visível.
+- **Animações mais lisas:** cada tela entra com um movimento só, feito pelo navegador. Saíram as animações repetidas, o título que se apagava ao rolar e o 3D que travava o Buildlyn ao abrir e ao sair. Folhas entram e saem com a mesma desaceleração.
+- A saudação acompanha o modo ao abrir uma conversa nova. Antes "Vamos programar" podia ficar na conversa comum.
+
+## 3.1.1 (29/12/2026)
+
+- **Shopp** ficou com metade do tamanho e não tampa mais texto nem botão: procura um espaço vazio para ficar e, se não houver, sai de cena até abrir lugar. Também fala menos.
+
+## 3.1.0 (29/12/2026)
+
+- **Shopp,** o mascote do Codlyn. Mora em cima do campo, faz coisas sozinho e reage ao trabalho: lê com a lupa, digita, põe capacete, levanta uma placa quando a IA espera a sua resposta e chama miniaturas quando há agentes. Dá para cutucar, fazer carinho, puxar o cabelo, arrastar, jogar e brincar de bola. Não chama a IA nem gasta tokens. Some em Ajustes, Shopp.
+- **Planilhas** com fórmulas em português e em inglês, várias abas, gráfico, painel e botão de esconder os números. Abre e baixa em Excel e CSV, e a IA cria, lê e muda com a sua licença.
+- **Quadros** de ideias com notas, caixas, setas e áreas. A IA separa por tema e aponta o que falta.
+- **Animações:** vídeos curtos feitos de texto e números, editados cena por cena e baixados em vídeo.
+- **Cartões na conversa** para receita (com porções e tempo), roteiro de viagem (com calendário), comparação, mensagem pronta e tradução. A previsão do tempo vem da Open-Meteo, depois que você deixa.
+- **A IA procura nas conversas antigas** e **pergunta a outro projeto.** As duas coisas pedem licença, e uma conversa temporária nunca entra.
+- **Seu mês:** quantas perguntas, em que dias, a que horas e sobre o quê. Contado no aparelho.
+- **Pausas e silêncio:** lembrete para parar um pouco e horário sem som.
+- **Codlyn vai mais longe:** `/objetivo` continua até haver prova de que terminou, `/repetir` manda o mesmo pedido de tempos em tempos, `/ganchos` roda comandos depois de editar e antes de terminar, e a revisão vira uma lista com Consertar em cada problema. Também chegaram `/seguranca`, `/simplificar`, `/documentar`, `/checar`, `/recapitular`, `/retomar`, `/bifurcar`, `/copiar` e `/foco`. Uma linha começada com `#` vira lembrete no CODLYN.md.
+
+## 3.0.0 (29/12/2026)
+
+- **Buildlyn,** o modo que cria peças 3D para imprimir. Descreva o objeto, ajuste as medidas na própria peça, veja a impressão camada por camada e baixe em STL, 3MF ou GLB. Ele confere se a peça cabe na mesa, se tem parte solta e o que precisa de suporte. Doze peças prontas funcionam sem IA, e dá para escrever nomes nelas.
+- **Marcar para mudar:** toque num ponto ou circule uma área e diga o que mudar ali. Vale em peças do Buildlyn, modelos 3D, páginas, imagens, gráficos e slides.
+- **Codlyn, Ao vivo:** o painel mostra o passo atual, as tarefas, cada agente trabalhando e quem fez o quê em cada momento. Dá para abrir um agente, mandar um recado e parar só ele.
+- **Agentes que você edita:** quatro prontos (Explorador, Revisor, Testador e Construtor), e os seus. Mude o nome, quando chamar, as instruções, o modelo e o que cada um pode fazer. Podem ficar no projeto, em `.codlyn/agentes`.
+- **Pausa ao sair:** quem fecha o app no meio de um trabalho encontra ele parado no mesmo ponto e toca em Continuar, ou escreve "continue de onde parou". O app não pede mais nada à IA sozinho. Para voltar ao jeito antigo, use "Continuar sozinho ao abrir", em Ajustes, Conversa.
+- **Celular e tablet** têm a própria tela: no celular o campo fica embaixo, perto do dedo; no tablet a barra lateral vira uma coluna de ícones e abre por cima.
+- **Menus arrumados por assunto,** no botão de mais e no Mais da barra lateral. Nenhum abre longe do botão que o chamou.
+- **Codlyn, Mudanças:** linhas a mais e a menos por arquivo, desfazer um arquivo ou tudo.
+- **Gemini:** antes da primeira chave, o app mostra as regras do Google (18 anos, uso profissional, dados do plano grátis) e pede a sua confirmação.
+- Animações mais calmas em menus, janelas e painéis.
+
+## 2.2.0 (29/12/2026)
+
+- **Codlyn na tela inicial.** Um seletor acima do campo troca entre Conversa e Codlyn sem perder o que você já escreveu. Também dá com `Alt C`, e o Codlyn ganhou começos prontos.
+- **A resposta continua com o app fechado.** Publicado em https, vale para qualquer IA por cerca de 5 minutos, com o navegador aberto. No arquivo aberto direto, vale para a OpenAI. Nos outros casos, o app termina a resposta quando você abre de novo. Os dois comportamentos têm ajuste em Conversa.
+- **Freios de gasto:** o limite que você criou agora é conferido também no meio de trabalhos longos. O app para se a IA repetir o mesmo passo sem avançar, e pergunta a cada 50 rodadas.
+- Uma conversa do Codlyn importada chega sem as permissões de quem mandou.
+- **Termos de uso** em [TERMOS.md](TERMOS.md), avisos de idade e de uso em Ajustes, Sobre, e as regras da licença antes de baixar a voz realista.
+
+## 2.1.0 (29/12/2026)
+
+- **Codlyn,** o modo que programa na pasta do seu projeto: lê, planeja, edita, roda comandos e confere. Quatro modos (perguntar antes, editar direto, só planejar, sem perguntar), lista de tarefas, ajudantes que pesquisam ao mesmo tempo, teste da página num espaço isolado, volta dos arquivos até uma mensagem, comandos com barra, arquivos com @ e instruções do projeto em CODLYN.md, AGENTS.md ou CLAUDE.md.
+- **Terminal de verdade** pela ponte `codlyn-ponte.mjs`, que você roda no computador. Só atende este computador, com senha nova a cada vez. Ela também abre a pasta em navegadores que não deixam gravar.
+- **Peças 3D:** peça um objeto e ele aparece em 3D, com medidas para ajustar e o arquivo STL para imprimir. Quatro modelos prontos, sem precisar de IA.
+- **Voz realista grátis,** que roda no aparelho: dez vozes, sem chave e sem limite. Baixa 420 MB uma vez. Ajuste novo de tom e de qualidade.
+- **Baixar tudo e trazer de volta** ficou no menu do seu nome. As chaves de API já vêm marcadas e vão cifradas com uma senha.
+- A IA pode responder pedidos longos sem parar aos 40 passos, no Codlyn.
+
+## 2.0.0 (29/12/2026)
+
+- **Jeito da conversa por voz:** conversa, direto ao ponto, professor, me faça perguntas, simular entrevista, praticar idioma e trocar ideias, com respostas curtas, normais ou detalhadas.
+- **Pedidos falados,** resolvidos na hora, sem chamar a IA: "mais devagar", "mais rápido", "mais alto", "repete", "seja mais breve", "modo professor", "desliga o microfone". Mudar a velocidade ou o volume no meio de uma resposta continua de onde parou. Por enquanto só em português e no modo Econômica.
+- **A voz lê do jeito que se fala:** "14h30", "25 °C", "80 km/h", "3 x 4" e "10–15" deixam de sair como símbolos.
+- **Tela de voz:** ondas na água que seguem o volume, quatro começos prontos, transcrição (copiar ou baixar) e aviso no fim da conversa.
+- **Me testar falando:** no menu de uma resposta, o app faz perguntas sobre ela, uma por vez.
+- **Menos barulho:** som só quando a voz liga, ouve e desliga, em erros e quando uma resposta demorada chega.
+- Corrigido o "null" que aparecia na tela de comparar modelos.
+
 ## 1.10.0 (28/12/2026)
 
 - **Dados com o nome do app.** O que fica guardado no navegador, as cópias, os projetos e os códigos agora usam o nome Murmelyn. Na primeira abertura, os dados das versões anteriores são copiados e conferidos, e só depois o app passa a usar a cópia. Se faltar espaço ou a aba fechar no meio, tudo continua como estava e ele tenta de novo.

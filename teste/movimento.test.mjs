@@ -69,7 +69,7 @@ async function rodada({ calmo, semMotor }) {
   // gota
   const g = new CA.Gota(caixa, { tam: 28, estado: 'pensando' }); assert.equal(g.estado(), 'pensando'); assert.equal(caixa.querySelectorAll('canvas.gota').length, 1);
   for (const s of CA.Gota.estados) { g.estado(s); g.nivel(.7); await dorme(30); assert.equal(g.tela.dataset.estado, s); }
-  g.estado('nada'); assert.equal(g.estado(), 'erro'); g.nivel(NaN); g.nivel(5); g.nivel(0);
+  g.estado('nada'); assert.equal(g.estado(), CA.Gota.estados.at(-1)); g.nivel(NaN); g.nivel(5); g.nivel(0);
   g.estado('parada'); await dorme(900); let q = 0; const pintar = g._pintar; g._pintar = function () { q++; return pintar.call(this); }; await dorme(120); assert.equal(q, 0, nome + ': parada não gasta quadro');
   CA.prefs.set('destaque', 'mar'); assert(q >= 1, 'cor nova repinta'); g.destruir(); g.destruir(); g.estado('falando'); g.nivel(1); assert.equal(caixa.querySelectorAll('canvas.gota').length, 0);
   const svg = CA.Gota.svg(18); assert(svg.querySelector('path').getAttribute('d') === CA.Gota.caminho() && /^M[\d. C]+Z$/.test(CA.Gota.caminho()));

@@ -80,6 +80,8 @@
     if (gerando()) return T('Escreva a próxima mensagem');
     if (partes.some(p => p.tipo === 'imagem')) return T('O que você quer saber da imagem?');
     if (partes.length) return T('O que fazer com o arquivo?');
+    if (c?.codlyn) return T('Diga o que fazer no projeto. / comandos, @ arquivos');
+    if (c?.buildlyn) return c.buildlyn.atual ? T('Peça uma mudança na peça') : T('Descreva o objeto, com as medidas que souber');
     if (c?.temporaria && vazia()) return T('Esta conversa não fica salva');
     return vazia() ? T('Pergunte ou peça alguma coisa') : T('Responder');
   }
@@ -261,14 +263,15 @@
   function tirarParte(i) { if (typeof i === 'object') i = partes.indexOf(i); if (i < 0 || !partes[i]) return; const li = L.bandeja.children[i]; partes = partes.filter((_, k) => k !== i); CA.gestos?.tirarDaBandeja ? CA.gestos.tirarDaBandeja(L.bandeja, li, desenharBandeja) : desenharBandeja(); atualizar(); avisar(); if (!CA.amb.toque) focar(); }
 
   /* ---------- menu "+" e chips ---------- */
-  const PERTO = new Set(['anexar-arquivo', 'anexar-imagem', 'anexar-foto', 'desenhar', 'anotar', 'gravar', 'melhorar', 'criar-imagem', 'pesquisa', 'estilo']);
+  /* o que se usa todo dia fica à mão, em três grupos; o resto mora em "Mais ferramentas" */
+  const PERTO = [[T('Juntar à mensagem'), ['anexar-arquivo', 'anexar-imagem', 'anexar-foto', 'desenhar', 'anotar']], [T('Criar'), ['criar-imagem', 'peca-3d', 'gravar', 'pesquisa']], [T('Esta mensagem'), ['melhorar', 'estilo']]];
   const usaveis = () => chips.lista().filter(c => !c.quando || c.quando());
   function menuMais(ancora) {
     const item = f => ({ nome: f.nome, icone: f.icone, descricao: f.descricao, atalho: f.atalho, sub: f.sub, fazer: () => f.fazer(L.mais) }), todas = CA.ferramentasCompositor.lista().filter(f => !f.quando || f.quando());
-    const perto = todas.filter(f => PERTO.has(f.id)), longe = todas.filter(f => !PERTO.has(f.id)), fer = longe.length < 3 ? todas.map(item) : [...perto.map(item), { nome: T('Mais ferramentas'), icone: 'mais-ferramentas', sub: () => longe.map(item) }];
+    const grupos = PERTO.map(([titulo, ids]) => [{ titulo }, ...ids.map(id => todas.find(f => f.id === id)).filter(Boolean).map(item)]).filter(g => g.length > 1), longe = todas.filter(f => !PERTO.some(g => g[1].includes(f.id))), fer = [...grupos.flat(), ...(longe.length ? longe.length < 3 ? longe.map(item) : [{ nome: T('Mais ferramentas'), icone: 'mais-ferramentas', sub: () => longe.map(item) }] : [])];
     const liga = usaveis().map(c => ({ nome: c.nome, icone: c.icone, descricao: c.descricao, marcado: !!c.ativo(), fazer: () => alternarChip(c) }));
     if (!CA.ferramentasCompositor.lista().some(f => /anex|arquiv/i.test(f.id))) fer.unshift({ nome: T('Anexar arquivo'), icone: 'anexo', fazer: async () => entrada(await CA.util.escolherArquivo({ varios: true }), 'menu') });
-    CA.ui?.menu?.(ancora, fer.length && liga.length ? [...fer, '-', ...liga] : [...fer, ...liga], { lado: 'cima' });
+    CA.ui?.menu?.(ancora, fer.length && liga.length ? [...fer, { titulo: T('Ligar nesta conversa') }, ...liga] : [...fer, ...liga], { lado: 'cima' });
   }
   async function alternarChip(c) { await c.alternar(); CA.sons?.tocar?.(c.ativo() ? 'ligar' : 'desligar'); desenharChips(); }
   function desenharChips() {
@@ -328,7 +331,7 @@
     CA.bus.on('conversa:mudou', () => { atualizar(); desenharChips(); });
     CA.bus.on('modelo', () => { atualizar(); desenharChips(); });  CA.bus.on('escolha', atualizar); CA.bus.on('conversa:abriu', atualizar);
     CA.bus.on('chaves', atualizar); CA.bus.on('ferramentas', () => desenharChips()); CA.bus.on('provedores', () => { atualizar(); desenharChips(); }); CA.bus.on('modelos', () => { atualizar(); desenharChips(); });
-    CA.bus.on('resposta:inicio', atualizar);
+    CA.bus.on('resposta:inicio', atualizar); CA.bus.on('modo:trocou', () => { atualizar(); desenharChips(); });
     CA.bus.on('resposta:fim', aoTerminar); CA.bus.on('resposta:erro', aoTerminar);
     CA.bus.on('voz:ditado', e => { if (e && e.ativo === false) marcarMic(false); });
   }, 30);

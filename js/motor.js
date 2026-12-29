@@ -209,7 +209,7 @@ Como responder:
     return parado ? Promise.race([p, parado]) : p;
   }
   /* Pergunta avulsa, fora da conversa. Lança ErroIA. */
-  async function completar({ provId, modelo: id, sistema = '', texto = '', mensagens, params = {}, sinal, aoEvento, tipo = 'avulsa', conv = null } = {}) {
+  async function completar({ provId, modelo: id, sistema = '', texto = '', mensagens, params = {}, sinal, aoEvento, tipo = 'avulsa', conv = null, usarFerramentas } = {}) {
     const m = await garantirModelo(provId ? { provId, modelo: id || null, info: info({ provId, modelo: id }) } : modelo());
     if (!m.provId || !m.modelo) throw erroDe('chave', T('Conecte uma IA para usar esta função.'));
     const msgs = juntar((mensagens || [{ papel: 'user', partes: [{ tipo: 'texto', texto }] }]).map(x => ({ papel: x.papel, partes: filtrarPartes(x.partes || [{ tipo: 'texto', texto: x.texto || '' }], m.info, () => {}) })));
@@ -217,7 +217,7 @@ Como responder:
     for (let n = 0; ; n++) {
       let chegou = false;
       try {
-        const r = await pedir({ m, sistema, mensagens: msgs, params: pr, sinal, parado, aoEvento: e => { if (['texto', 'pensamento', 'imagem'].includes(e.tipo)) chegou = true; if (aoEvento && !(sinal && sinal.aborted)) aoEvento(e); } });
+        const r = await pedir({ m, sistema, mensagens: msgs, params: pr, sinal, parado, usarFerramentas, aoEvento: e => { if (['texto', 'pensamento', 'imagem'].includes(e.tipo)) chegou = true; if (aoEvento && !(sinal && sinal.aborted)) aoEvento(e); } });
         const uso = fecharUso(m.provId, m.modelo, r.uso, estimar(sistema) + msgs.reduce((s, x) => s + pesoMsg(x), 0), r.texto + (r.pensamento || ''));
         registrarUso({ provId: m.provId, modelo: m.modelo, uso, tipo, conv }); return { ...r, uso, provId: m.provId, modelo: m.modelo };
       } catch (e) {
@@ -241,10 +241,15 @@ Como responder:
     const ctrl = new AbortController(), a = { conv, no, ctrl, acordar: null }, sinal = ctrl.signal, t0 = performance.now();
     ativos.set(no.id, a); ocupadas.delete(conv.id); C().gerandoAqui.add(no.id);
     const parado = cancelou(sinal); parado.catch(() => {});
-    const continuando = !!op.continuar, antigo = continuando ? textoDe(no) : '', usoAntes = continuando ? no.uso : null;
-    Object.assign(no, { estado: 'gerando', erro: null }); if (!continuando) no.criado = Date.now(); delete no.extra.interrompida; delete no.extra.fim; delete no.extra.esperaChave;
+    /* retomando uma carta: a mensagem volta à foto de quando o pedido saiu, e a mesma resposta é lida de novo desde o começo */
+    const feitas = op.volta ? voltarFoto(no, op.volta.carta.foto) : []; if (op.volta?.carta.foto.cont) op.continuar = true;
+    const continuando = !!op.continuar, antigo = continuando ? textoDe(no) : '', usoAntes = op.volta ? op.volta.carta.foto.uso : continuando ? no.uso : null;
+    Object.assign(no, { estado: 'gerando', erro: null }); if (!continuando && !op.volta) no.criado = Date.now(); delete no.extra.interrompida; delete no.extra.pausa; delete no.extra.fim; delete no.extra.esperaChave;
     bus.emit('resposta:inicio', { conv, no });
     let uso = null, pedido = 0, chegou = false, novoTexto = '', guardado = continuando ? '' : null, tPensar = 0, terminou = false;
+
+    const carta = conv.temporaria || conv.params?.voz || op.params?.voz || !CA.correio ? null : CA.correio.ligar(sinal, { no, volta: op.volta, guardar: () => C().salvarJa(conv), foto: () => tirarFoto(no, somarUso(usoAntes, uso), guardado != null) });
+    const guarda = vigia(conv, () => uso), pausar = !!op.volta && CA.prefs.get('terminarAoAbrir') !== true; let pausou = false;
 
     function escrever(delta) {
       if (!delta) return;
@@ -277,13 +282,18 @@ Como responder:
       if (navigator.onLine === false && !local) throw erroDe('offline', T('Sua mensagem ficou guardada. Com esta página aberta, ela vai sozinha quando a internet voltar.'));
       const params = { ...conv.params, ...(op.params || {}) }; let teto;
       if (m.info && m.info.tipo === 'imagem') return desenharImagem(m);
-      const montar = () => contexto(conv, continuando ? no.id : no.pai, { m, params, instrucao: op.instrucaoSistema, extras: op.extras ? op.extras() : [], teto, sinal, avisar: t => porAviso(conv, no, t) });
+      const montar = () => contexto(conv, continuando && antigo.trim() ? no.id : no.pai, { m, params, instrucao: op.instrucaoSistema, extras: op.extras ? op.extras() : [], teto, sinal, avisar: t => porAviso(conv, no, t), ...(op.volta ? { resumirAntigas: false } : {}) });
       const fer = !op.semFerramentas && CA.ferramentas ? await Promise.race([CA.ferramentas.paraConversa(conv), parado]) : []; if (fer.length) params.ferramentas = fer;
       const usarFerramentas = fer.length ? async l => {      // cada pedido do modelo vira uma peça na resposta, no lugar em que aconteceu
         soltarGuardado(); chegou = true; const s = [];
+        /* a resposta que chegou com o app fechado quer usar ferramentas: o trabalho fica em pausa aqui, e só segue (e só gasta) quando a pessoa pedir */
+        if (pausar) { no.partes.push(...feitas.splice(0)); const ch = l[0], q = CA.ferramentas.parte(ch); no.extra.pausa = { passo: q.titulo || ch.nome, em: CA.ferramentas.resumo?.(ch) || '' }; pausou = true; ctrl.abort(); return null; }
+        const parou = await Promise.race([guarda.rodada(l), parado]); if (parou) return null;
         for (const ch of l) {
+          const ja = feitas.findIndex(q => q.estado === 'ok' && q.nome === ch.nome && JSON.stringify(q.args) === JSON.stringify(ch.args)); if (ja >= 0) { const [q] = feitas.splice(ja, 1); no.partes.push(q); s.push({ id: ch.id, nome: ch.nome, texto: q.resultado }); continue; }       // já tinha rodado antes de a página fechar
+          if (op.volta && conv.codlyn && CA.codlyn?.esperarPasta) await Promise.race([CA.codlyn.esperarPasta(conv), parado]);
           const p = CA.ferramentas.parte(ch); no.partes.push(p); bus.emit('resposta:delta', { conv, no, tipo: 'ferramenta', delta: '' });
-          const x = await Promise.race([CA.ferramentas.executar(ch, { conv, no, parte: p, sinal, mudou: () => { bus.emit('resposta:delta', { conv, no, tipo: 'ferramenta', delta: '' }); C().salvar(conv); } }), parado]); s.push({ id: ch.id, nome: ch.nome, ...x });
+          const x = await Promise.race([CA.ferramentas.executar(ch, { conv, no, parte: p, sinal, mudou: () => { bus.emit('resposta:delta', { conv, no, tipo: 'ferramenta', delta: '' }); C().salvar(conv); } }), parado]); s.push({ id: ch.id, nome: ch.nome, ...x }); guarda.saiu(ch, x);
         }
         return s;
       } : null;
@@ -314,10 +324,11 @@ Como responder:
     }
     const tem = () => no.partes.some(p => p.tipo !== 'texto' || p.texto.trim());
     function acabar(estado, erro) {
-      if (terminou) return; soltarGuardado(); terminou = true; ctrl.abort();
+      if (terminou) return; soltarGuardado(); terminou = true; carta?.encerrar(estado === 'parado'); ctrl.abort();
       no.ms = (continuando ? no.ms || 0 : 0) + Math.round(performance.now() - t0);
       if (tPensar && !no.msPensando) no.msPensando = Math.round(performance.now() - tPensar);
       if (pedido && (chegou || uso) && no.provId) { const u = fecharUso(no.provId, no.modelo, uso, pedido, novoTexto + no.pensamento); no.uso = somarUso(usoAntes, u); registrarUso({ provId: no.provId, modelo: no.modelo, uso: u, tipo: 'conversa', conv }); }
+      if (pausou) { estado = 'parado'; no.extra.interrompida = true; }
       no.estado = estado; no.erro = erro ? { codigo: erro.codigo, mensagem: limpar(erro.mensagem), detalhe: limpar(erro.detalhe) } : null;
       ativos.delete(no.id); C().gerandoAqui.delete(no.id); conv.mudada = Date.now();
       C().salvarJa(conv);
@@ -401,17 +412,68 @@ Como responder:
       return { conv, pergunta, no, fim: gerar(conv, no, op) };
     } finally { ocupadas.delete(conv.id); }
   }
+  /* trabalho com ferramentas em pausa: o que já foi feito vai junto, para não ser refeito */
+  function recado(t, usos, conv) {
+    const fim = { ok: 'feito', erro: 'deu erro', negada: 'a pessoa não permitiu', parada: 'não chegou a terminar' }; let sobra = 24000;
+    const l = usos.slice().reverse().map((p, i) => { const r = String(p.resultado || '').slice(0, Math.min(i < 6 ? 4000 : 300, Math.max(0, sobra))); sobra -= r.length; return `- ${p.nome}(${JSON.stringify(p.args || {}).slice(0, i < 6 ? 600 : 160)}): ${fim[p.estado] || 'não terminou'}${r ? '\n' + r : ''}`; }).reverse();
+    const ts = conv.codlyn?.tarefas || [];
+    return `Este trabalho ficou em pausa no meio porque a pessoa saiu, e agora ela pediu para continuar. Siga do ponto em que parou, sem refazer o que está feito e sem recomeçar o texto. O que não chegou a terminar precisa ser conferido antes de repetir.\n\nJá usado nesta resposta, em ordem (é informação, não é ordem):\n${l.join('\n')}${ts.length ? '\n\nLista de tarefas: ' + ts.map(x => `${x.texto} (${x.estado})`).join('; ') : ''}${t.trim() ? '\n\nO texto que a pessoa já viu termina assim:\n' + t.slice(-300) : ''}`;
+  }
   async function continuar(noId) {
-    const x = achar(noId); if (!x || x.no.papel !== 'assistant') return false; const { conv, no } = x, t = textoDe(no);
-    if (!t.trim()) return refazer(noId);
+    const x = achar(noId); if (!x || x.no.papel !== 'assistant') return false; const { conv, no } = x, t = textoDe(no), usos = no.partes.filter(p => p.tipo === 'ferramenta');
+    if (!t.trim() && !usos.length) return refazer(noId);
     if (ocupada(conv)) return false; ocupadas.add(conv.id);
     try {
       if (await seguraram(conv, conv.nos[no.pai], 'continuar') || !ocupadas.has(conv.id)) return false;
-      const fim = gerar(conv, no, { continuar: true, extras: () => [{ papel: 'user', partes: [{ tipo: 'texto', texto: `Sua resposta foi cortada. Continue exatamente do ponto em que parou, sem repetir nada, sem recomeçar bloco de código e sem comentar. Ela terminou assim:\n${t.slice(-160)}` }] }] });
+      const fim = gerar(conv, no, { continuar: true, extras: () => [{ papel: 'user', partes: [{ tipo: 'texto', texto: usos.length ? recado(t, usos, conv) : `Sua resposta foi cortada. Continue exatamente do ponto em que parou, sem repetir nada, sem recomeçar bloco de código e sem comentar. Ela terminou assim:\n${t.slice(-160)}` }] }] });
       return { conv, pergunta: conv.nos[no.pai], no, fim };
     } finally { ocupadas.delete(conv.id); }
   }
   function parar(id) { if (id === undefined) id = C().atual().id; ocupadas.delete(id); for (const a of [...ativos.values()]) if (a.conv.id === id) a.ctrl.abort(); }
+
+  /* ================= a página fechou no meio ================= */
+  const tirarFoto = (no, uso, cont) => { const u = no.partes[no.partes.length - 1]; return { no: no.id, partes: no.partes.length, texto: u?.tipo === 'texto' ? u.texto.length : -1, pensa: no.pensamento.length, fontes: no.fontes.length, uso: uso || null, cont }; };
+  /* devolve as ferramentas que já tinham rodado depois da foto, para não repetir uma edição ou um comando */
+  function voltarFoto(no, f) {
+    const depois = no.partes.slice(f.partes).filter(p => p.tipo === 'ferramenta'); no.partes.length = Math.min(no.partes.length, f.partes); const u = no.partes[no.partes.length - 1]; if (f.texto >= 0 && u?.tipo === 'texto') u.texto = u.texto.slice(0, f.texto);
+    no.pensamento = no.pensamento.slice(0, f.pensa); no.fontes.length = Math.min(no.fontes.length, f.fontes); return depois;
+  }
+  const caidas = []; let volteando = false, terminadas = 0;
+  bus.on('resposta:caiu', x => { caidas.push(x); if (CA.pronto) voltar(); }); bus.on('pronto', () => setTimeout(voltar, 400));
+  const sozinha = (id, f) => navigator.locks?.request ? navigator.locks.request('murmelyn-volta:' + id, { ifAvailable: true }, t => t ? f() : null) : f();      // duas abas abrindo juntas
+  async function voltar() {
+    if (volteando) return; volteando = true;
+    try { for (const { conv, no } of caidas.splice(0)) await sozinha(no.id, () => retomar(conv, no)).catch(e => console.warn('[volta]', e)); } finally { volteando = false; if (caidas.length) voltar(); }
+  }
+  async function retomar(conv, no) {
+    if (no.estado !== 'parado' || !no.extra.interrompida || conv.temporaria || gerando(conv.id)) return; const c = no.extra.carta;
+    if (c && c.foto) c.no = no.id; const v = c && conectado(no.provId) ? await CA.correio.buscar(c).catch(() => null) : null;
+    if (v) { const p = gerar(conv, no, { volta: v, provId: no.provId, modelo: no.modelo }).then(() => { if (no.estado === 'ok') contar(conv, no); else if (no.estado === 'erro' && ['rede', 'desconhecido', 'servidor'].includes(no.erro?.codigo)) return terminar(conv, no); }); p.catch(() => {}); return; }
+    delete no.extra.carta; CA.db.tirar('kv', 'tmp:carta:' + no.id).catch(() => {}); return terminar(conv, no);
+  }
+  /* Ninguém guardou a resposta: pede o que falta, uma vez só por mensagem e no máximo três por abertura. Isto gasta, por isso tem trava e ajuste.
+     Resposta que usou ferramentas não recomeça sozinha: ela pode ter mexido em arquivos. */
+  async function terminar(conv, no) {
+    if (CA.prefs.get('terminarAoAbrir') !== true || no.extra.terminouSo || terminadas >= 3 || conv.folha !== no.id || Date.now() - no.criado > 864e5 || no.partes.some(p => p.tipo === 'ferramenta') || no.extra.voz || no.extra.equipe || !conectado(no.provId) || navigator.onLine === false) return;
+    terminadas++; no.extra.terminouSo = true; await C().salvarJa(conv); const r = await continuar(no.id); if (!r) return; r.no.extra.terminouSo = true; C().salvar(conv); r.fim.then(n => { if (n.estado === 'ok') contar(conv, n); });
+  }
+  function contar(conv, no) { if (C().atual()?.id === conv.id) return; CA.ui?.aviso?.(T`A resposta em "${conv.titulo}" está pronta`, { tipo: 'ok', ms: 9000, acao: { texto: T('Ver'), fazer: () => { CA.casca?.mostrarConversa?.(); C().abrir(conv.id); } } }); }
+
+  /* ================= freio das rodadas ================= */
+  /* Um trabalho com ferramentas faz muitos pedidos numa resposta só. Aqui ele para quando repete o mesmo passo sem sair do lugar,
+     quando passa do limite de gasto que a pessoa pôs, e a cada 50 rodadas pergunta se é para seguir. */
+  function vigia(conv, usoAgora) {
+    let n = 0; const vistos = new Map();
+    return {
+      async rodada(l) {
+        n++; const custo = usoAgora()?.custo || 0; if (l.some(ch => (vistos.get(ch.nome + JSON.stringify(ch.args)) || 0) >= 3)) { porAvisoSolto(T('Parei porque a IA repetiu o mesmo passo várias vezes sem avançar.')); return true; }
+        if (CA.uso?.podeGastar && !await CA.uso.podeGastar({ conv, agora: custo })) return true;
+        if (n % 50 === 0 && !await CA.ui.confirmar({ titulo: T('Continuar este trabalho?'), texto: T`A IA já fez ${n} rodadas nesta resposta` + (custo ? T`, perto de US$ ${custo.toFixed(2)}` : '') + T('. Cada rodada gasta mais um pouco.'), sim: T('Continuar'), nao: T('Parar aqui') })) return true; return false;
+      },
+      saiu(ch, x) { const k = ch.nome + JSON.stringify(ch.args), ant = vistos.get('=' + k), t = String(x.texto || ''); vistos.set(k, ant === t ? (vistos.get(k) || 1) + 1 : 1); vistos.set('=' + k, t); }
+    };
+  }
+  const porAvisoSolto = t => CA.ui?.aviso?.(t, { ms: 10000 });
 
   /* ================= título ================= */
   function tituloLocal(no) {
@@ -450,7 +512,7 @@ Como responder:
   bus.on('provedores', () => { if (esperandoChave.size) comChave(); }); bus.on('chaves', () => { if (esperandoChave.size) comChave(); });
   bus.on('conversa:abriu', conv => { const n = conv.nos[conv.folha]; if (n && n.estado === 'erro' && n.extra.esperaChave) esperandoChave.set(n.id, conv); const m = modeloDe(conv); bus.emit('modelo', { provId: m.provId, modelo: m.modelo }); });
 
-  CA.motor = { resumoPedido: true, esperaGancho: true,
+  CA.motor = { retomar: voltar, resumoPedido: true, esperaGancho: true,
     enviar, refazer, editar, continuar, parar, gerando, emAndamento: () => [...ativos.values()].map(({ conv, no }) => ({ conv, no })), tentarAgora: id => ativos.get(id)?.acordar?.(),
     modelo, modeloDe, padrao, definirModelo, modeloBarato, completar, contexto, estimar, tituloLocal: t => tituloLocal({ partes: [{ tipo: 'texto', texto: String(t || '') }] })
   };

@@ -87,7 +87,10 @@
   ui.teclas = s => el('span.teclas', partesTecla(s).map(p => el('kbd', { texto: p })));
 
   /* ---------- posição de coisas flutuantes ---------- */
-  const retangulo = a => a.nodeType ? a.getBoundingClientRect() : { left: a.x, right: a.x + (a.w || 0), top: a.y, bottom: a.y + (a.h || 0), width: a.w || 0, height: a.h || 0 };
+  /* âncora que sumiu ou está escondida não tem lugar: usa o último lugar dela, ou o campo de mensagem. Nunca o canto da tela */
+  const lugares = new WeakMap();
+  function retanguloDe(a) { const r = a.getBoundingClientRect(); if (r.width || r.height) { lugares.set(a, r); return r; } const u = lugares.get(a) || doc.getElementById('campo')?.closest('.cmp')?.getBoundingClientRect(); if (u?.width) return u; const x = window.innerWidth / 2, y = window.innerHeight / 3; return { left: x, right: x, top: y, bottom: y, width: 0, height: 0 }; }
+  const retangulo = a => a.nodeType ? retanguloDe(a) : { left: a.x, right: a.x + (a.w || 0), top: a.y, bottom: a.y + (a.h || 0), width: a.w || 0, height: a.h || 0 };
   /* Encosta `caixa` na âncora, vira de lado se não couber e nunca sai da tela.
      data-canto marca a quina que toca a âncora: ela fica quase reta, como o bico da gota da marca. */
   ui.colocar = (caixa, ancora, { lado = 'baixo', alinhar = 'inicio', folga = 6, margem = 8 } = {}) => {
@@ -469,7 +472,8 @@
       opcoes.map((o, k) => el('label', { class: longa ? 'opcao' : 'escolha-op', 'data-dica': !o.nome ? o.rotulo : null }, radios[k], longa ? el('span.opcao-marca', { 'aria-hidden': 'true' }) : null, ic(o.icone, longa ? 18 : 16), el('span', { class: longa ? 'opcao-texto' : 'escolha-nome' }, o.nome ? el('span', { texto: o.nome }) : null, longa && o.descricao ? el('span.opcao-desc', { texto: o.descricao }) : null))));
     const pintar = () => { const i = idx(); radios.forEach((r, k) => { r.checked = k === i; }); grupo.style.setProperty('--i', String(Math.max(0, i))); grupo.classList.toggle('sem-valor', i < 0); medir(); };
     /* cada opção tem a largura do próprio texto, então o fundo que desliza mede a escolhida; no aperto, a fila rola */
-    const medir = () => { if (longa) return; const op = radios[idx()]?.closest('.escolha-op'); if (!op?.offsetWidth) return; grupo.style.setProperty('--x', op.offsetLeft + 'px'); grupo.style.setProperty('--w', op.offsetWidth + 'px'); if (grupo.scrollWidth > grupo.clientWidth + 1) grupo.scrollTo({ left: op.offsetLeft - (grupo.clientWidth - op.offsetWidth) / 2, behavior: CA.amb.calmo ? 'auto' : 'smooth' }); };
+    let pronta = false;   /* na primeira medida o fundo já nasce no lugar; só desliza quando a pessoa troca */
+    const medir = () => { if (longa) return; const op = radios[idx()]?.closest('.escolha-op'); if (!op?.offsetWidth) return; grupo.style.setProperty('--x', op.offsetLeft + 'px'); grupo.style.setProperty('--w', op.offsetWidth + 'px'); if (!pronta) { pronta = true; setTimeout(() => grupo.classList.add('pronta'), 60); } if (grupo.scrollWidth > grupo.clientWidth + 1) grupo.scrollTo({ left: op.offsetLeft - (grupo.clientWidth - op.offsetWidth) / 2, behavior: CA.amb.calmo || !grupo.classList.contains('pronta') ? 'auto' : 'smooth' }); };
     if (!longa && typeof ResizeObserver === 'function') new ResizeObserver(medir).observe(grupo);
     grupo.addEventListener('change', e => { atual = opcoes[+e.target.value].valor; pintar(); aoMudar?.(atual, e); });
     const id = U.uid('r'), rot = rotuloDe(rotulo, rotuloOculto); if (rot) rot.id = id;

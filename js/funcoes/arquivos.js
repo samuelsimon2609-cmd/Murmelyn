@@ -812,6 +812,7 @@
       legenda.replaceChildren(...(it.legenda ? [it.legenda] : [])); legenda.hidden = !it.legenda;
       const b = (texto, icone, fazer) => CA.ui.botao({ texto, icone, tipo: 'quieto', desligado: !p, fazer });
       barra.replaceChildren(b(T('Baixar'), 'baixar', () => baixar(p)), b(T('Copiar'), 'copiar', async () => { try { await copiarImagem(p); CA.sons?.tocar?.('ok'); CA.ui.aviso(T('Imagem copiada'), { tipo: 'ok' }); } catch (e) { CA.ui.aviso(e instanceof Recado ? e.message : T('O navegador não deixou copiar a imagem. Use Baixar.'), { tipo: 'erro' }); } }),
+        ...(CA.marcar ? [b(T('Marcar para mudar'), 'alvo', async () => { await d.fechar(); CA.marcar.naImagem(`data:${p.mime};base64,${p.dados}`); })] : []),
         ...(it.acoes || [{ texto: T('Editar esta imagem'), icone: 'pincel', fazer: q => CA.estudioImagens.abrir({ referencia: q }) }]).map(a => b(a.texto, a.icone, async () => { await d.fechar(); a.fazer(p, it); })));
     }
     /* ----- gestos: arrastar troca de imagem, pinça aproxima, puxar para baixo fecha ----- */

@@ -2,7 +2,7 @@
 'use strict';
 window.CA = window.CA || {};
 (function (CA) {
-  CA.versao = '1.10.0';
+  CA.versao = '3.1.2';
 
   /* ---------- eventos ---------- */
   const ouvintes = new Map();
@@ -89,14 +89,20 @@ window.CA = window.CA || {};
   /* ---------- ambiente ---------- */
   const mm = q => window.matchMedia ? window.matchMedia(q) : { matches: false, addEventListener() {} };
   CA.amb = {
-    get celular() { return mm('(max-width: 760px)').matches; },
+    /* celular: tela estreita, ou deitada e baixa na mão. tablet: tela larga que se usa com o dedo. O resto é computador.
+       O CSS usa as mesmas medidas, e html[data-aparelho] serve para o que muda de lugar */
+    get celular() { return mm('(max-width: 760px)').matches || (this.toque && window.innerHeight <= 480); },
     get toque() { return mm('(pointer: coarse)').matches; },
+    get aparelho() { return this.celular ? 'celular' : this.toque ? 'tablet' : 'computador'; },
     get calmo() { const p = CA.prefs.get('movimento'); return p === 'pouco' || (p !== 'completo' && mm('(prefers-reduced-motion: reduce)').matches); },
     get arquivoLocal() { return location.protocol === 'file:' || location.protocol === 'content:'; },
     get mac() { return /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent); },
     get ios() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
     get android() { return /Android/.test(navigator.userAgent); }
   };
+  function medirAparelho() { const a = CA.amb.aparelho, d = document.documentElement; if (d.dataset.aparelho === a) return; const antes = d.dataset.aparelho; d.dataset.aparelho = a; if (antes) CA.bus.emit('aparelho', { aparelho: a, antes }); }
+  medirAparelho(); window.addEventListener('resize', medirAparelho);
+
 
   /* ---------- preferências (síncronas, localStorage) ---------- */
   const PRE = { toString: () => CA.base + ':', get length() { return CA.base.length + 1; } };   // muda uma vez, quando js/mudanca.js termina
@@ -123,8 +129,10 @@ window.CA = window.CA || {};
     nome: '',                // como a pessoa quer ser chamada
     modelo: null,            // {provId, modelo} padrão para conversas novas
     favoritos: [], recentes: [],
-    lateralAberta: true,
-    mostrarCusto: true
+    lateralAberta: true, lateralTablet: false,
+    mostrarCusto: true,
+    seguirFechado: true,     // a resposta continua com o app fechado (js/correio.js)
+    terminarAoAbrir: false   // desligado: o que parou quando a pessoa saiu fica em pausa e espera ela pedir para continuar
   };
   CA.prefs = {
     padroes,

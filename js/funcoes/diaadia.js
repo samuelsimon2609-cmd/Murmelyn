@@ -95,7 +95,7 @@
     };
     const pintar = a => { aba = a; a === 'listas' ? pintarListas() : pintarTarefas(); };
     const abas = u.escolha({ rotulo: T('O que mostrar'), rotuloOculto: true, opcoes: [{ valor: 'tarefas', nome: T('O que você precisa?') }, { valor: 'listas', nome: T('Minhas listas') }], valor: aba, aoMudar: pintar });
-    caixa.append(el('div.dia', el('header.dia-topo', el('h1', T('Dia a dia')), el('p', T('Escolha o que precisa, responda duas ou três perguntas e o app escreve o pedido.'))), abas, miolo)); pintar(aba);
+    caixa.append(el('div.dia', el('header.dia-topo', el('h1.tv', T('Dia a dia')), el('p', T('Escolha o que precisa, responda duas ou três perguntas e o app escreve o pedido.'))), abas, miolo)); pintar(aba);
     solta = CA.bus.on('listas', () => { if (aba === 'listas' && !miolo.contains(document.activeElement?.closest?.('.campo'))) pintarListas(); });
     return () => solta?.();
   }
