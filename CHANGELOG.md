@@ -2,6 +2,14 @@
 
 As datas são do dia em que cada versão ficou pronta.
 
+## 5.1.0 (30/12/2026)
+
+- **Cada estúdio tem a sua IA.** Antes de criar, escolha o modelo, o raciocínio, a criatividade e a busca na web. O estúdio lembra da escolha, e um botão leva os mesmos ajustes para todos.
+- Os mesmos ajustes ficam na barra de pedir mudanças, dentro do editor.
+- **O fundo da tela inicial muda com o modo.** A folha da Conversa se dobra e vira o sinal de comando no Codlyn e um bloco com medidas no Buildlyn. Enquanto você escreve, o cursor anda e o bloco abre.
+- No Codlyn e no Buildlyn, o nível de raciocínio aparece ao lado do modelo.
+- Nos provedores em que o raciocínio gasta do limite da resposta, escolher um nível alto aumenta o limite junto, para a criação não vir cortada.
+
 ## 5.0.1 (30/12/2026)
 
 - **O menu lateral recolhido abre de qualquer ponto da faixa,** não só do ícone, e abre mesmo se a animação falhar.

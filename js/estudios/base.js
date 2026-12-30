@@ -1,6 +1,6 @@
 /* Murmelyn: estúdios (CA.estudios). O que Songlyn, Podlyn, Flowlyn, Screenlyn, Worldlyn e Movielyn têm em comum.
    Um estúdio é uma tela com três partes: a casa (pedido, prontos e o que a pessoa já fez), o editor e a barra "Peça uma mudança".
-   Funciona sem IA a partir dos prontos. Com IA, o modelo em uso devolve um JSON que certo() confere; se vier torto, pede uma vez para consertar.
+   Funciona sem IA a partir dos prontos. Com IA, o modelo escolhido para o estúdio (ia.js) devolve um JSON que certo() confere; se vier torto, pede uma vez para consertar.
 
    CA.estudios.registrar({ id, nome, icone, destaque, frase, resumo, lugar, ideias:[texto], sistema, maxTokens,
      certo(x) -> dados limpos, ou lança Error com o que falta      paraIA(dados) -> o que mandar de volta à IA
@@ -25,10 +25,10 @@
     for (let i = 0; i < s.length; i++) { const c = s[i]; if (dentro) { if (c === '\\') i++; else if (c === '"') dentro = false; continue; } if (c === '"') dentro = true; else if (c === '{' || c === '[') pilha.push(c === '{' ? '}' : ']'); else if (c === '}' || c === ']') { pilha.pop(); bom = i + 1; pBom = pilha.slice(); } }
     r = bom && tentar(limpa(s.slice(0, bom) + pBom.reverse().join(''))); if (r) return r; throw new Error('o JSON veio com erro de sintaxe');
   }
-  function temIA() { if (CA.motor.modelo()?.modelo) return true; CA.comecar.abrir(); return false; }
+  function temIA(d) { if ((d ? CA.iaDe.de(d.id) : CA.motor.modelo())?.modelo) return true; CA.comecar.abrir(); return false; }
   async function completar({ sistema, texto, sinal, tarefa, maxTokens = 12000, aoTexto, busca = false, partes }) {
-    const m = CA.motor.modelo(); let n = 0;
-    return CA.motor.completar({ provId: m.provId, modelo: m.modelo, tipo: tarefa || 'estudio', sinal, params: { maxTokens, busca }, sistema: sistema + `\nEscreva os textos no idioma do pedido. Na dúvida, use ${CA.idioma.paraIA}.`, ...(partes ? { mensagens: [{ papel: 'user', partes: [{ tipo: 'texto', texto }, ...partes] }] } : { texto }), aoEvento: e => { if (e.tipo === 'texto') { n += e.delta.length; aoTexto?.(n, e.delta); } } });
+    const m = CA.iaDe.de(tarefa); let n = 0;
+    return CA.motor.completar({ provId: m.provId, modelo: m.modelo, tipo: tarefa || 'estudio', sinal, params: CA.iaDe.params(tarefa, { maxTokens, busca }), sistema: sistema + `\nEscreva os textos no idioma do pedido. Na dúvida, use ${CA.idioma.paraIA}.`, ...(partes ? { mensagens: [{ papel: 'user', partes: [{ tipo: 'texto', texto }, ...partes] }] } : { texto }), aoEvento: e => { if (e.tipo === 'texto') { n += e.delta.length; aoTexto?.(n, e.delta); } } });
   }
   async function pedirDados(d, texto, { sinal, aoTexto, sistema = d.sistema, certo = d.certo, maxTokens = d.maxTokens } = {}) {
     let falha = '', antes = '';
@@ -60,9 +60,10 @@
     const u = ui(); let op = null, vivo = true, tempo = 0; const fins = [];
     const campo = el('textarea.std-campo', { rows: 2, placeholder: d.lugar, 'aria-label': d.frase, maxlength: 6000, value: pedido }), extras = d.extras?.(d) || null;
     const situ = el('p.std-situ', { role: 'status', 'aria-live': 'polite' }), criar = u.botao({ texto: T('Criar'), icone: 'varinha', tipo: 'principal', tam: 'g', fazer: () => { gerar(); } }), parar = u.botao({ texto: T('Parar'), tipo: 'quieto', fazer: () => op?.abort() }); parar.hidden = true;
+    const ia = CA.iaDe.botoes(d.id); fins.push(ia.fim);
     const tela = el('div.std-arte', { 'aria-hidden': 'true' }), medir = () => { campo.style.height = 'auto'; campo.style.height = Math.min(220, campo.scrollHeight) + 'px'; };
     async function gerar() {
-      const t = campo.value.trim(); if (!t && !extras?.tem?.()) { campo.focus(); situ.textContent = T('Conte o que você quer criar.'); return; } if (op || !temIA()) return;
+      const t = campo.value.trim(); if (!t && !extras?.tem?.()) { campo.focus(); situ.textContent = T('Conte o que você quer criar.'); return; } if (op || !temIA(d)) return;
       const eu = op = new AbortController(), t0 = performance.now(); let letras = 0; hero.classList.add('criando'); criar.desligar(true); parar.hidden = false; const andar = () => { situ.textContent = `${letras ? d.fazendo : T('Pensando')}. ${Math.round((performance.now() - t0) / 1000)} s`; }; andar(); tempo = setInterval(andar, 1000);
       try {
         const texto = [t, extras?.texto?.()].filter(Boolean).join('\n\n'), o = { sinal: eu.signal, aoTexto: n => { letras = n; }, dizer: x => { clearInterval(tempo); situ.textContent = x; }, extras: extras?.valor?.() }, dados = await (d.criar ? d.criar(texto, o) : pedirDados(d, texto, o));
@@ -72,7 +73,7 @@
     }
     campo.addEventListener('input', () => { medir(); situ.textContent = ''; situ.classList.remove('ruim'); }); campo.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !CA.amb.toque) { e.preventDefault(); gerar(); } });
     const ideias = el('div.std-ideias', { role: 'group', 'aria-label': T('Ideias') }, (d.ideias || []).map(i => el('button', { type: 'button', onclick: () => { campo.value = i; medir(); campo.focus(); } }, i)));
-    const hero = el('section.std-hero', tela, el('div.std-fala', el('h1', d.frase), el('p', d.resumo), el('div.std-pedido', campo, extras?.n, el('div.std-pe', situ, parar, criar)), ideias));
+    const hero = el('section.std-hero', tela, el('div.std-fala', el('h1', d.frase), el('p', d.resumo), el('div.std-pedido', campo, extras?.n, el('div.std-pe', ia.n, parar, criar), situ), ideias));
     const cartao = (dados, nome, det, fazer, mais) => el('li.std-item', el('button.std-abre', { type: 'button', onclick: fazer }, el('span.std-capa', { 'aria-hidden': 'true' }, d.capa(dados)), el('strong', nome), det && el('small', det)), mais);
     const meus = el('ul.std-grade', { role: 'list' }), secMeus = el('section.std-sec', { hidden: true }, el('h2', T('Seus')), meus);
     const menu = (b, x) => u.menu(b, [{ nome: T('Abrir'), icone: 'externo', fazer: () => d.abrir(x.id) }, { nome: T('Mudar o nome'), icone: 'editar', fazer: async () => { const n = await u.perguntar({ titulo: T('Mudar o nome'), rotulo: T('Nome'), valor: x.titulo }); if (n) { x.titulo = n.slice(0, 120); d.loja.salvar(x); } } }, { nome: T('Duplicar'), icone: 'copiar', fazer: () => { d.loja.criar({ titulo: x.titulo + ' 2', dados: copia(x.dados) }); } }, '-', { nome: T('Apagar'), icone: 'lixo', perigo: true, fazer: () => { const volta = d.loja.tirar(x.id); u.aviso(T`${x.titulo} foi apagado`, { acao: { texto: T('Desfazer'), fazer: volta } }); } }], { alinhar: 'fim' });
@@ -93,14 +94,15 @@
     const nome = el('input.std-nome', { type: 'text', value: peca.titulo, 'aria-label': T('Nome'), maxlength: 120, onchange: () => { peca.titulo = nome.value.trim() || d.nome; peca.dados.titulo = peca.titulo; guardar(); } });
     const palco = el('div.std-palco'), situ = el('p.std-situ', { role: 'status', 'aria-live': 'polite', hidden: true }), campo = u.campo({ rotulo: T('Peça uma mudança'), rotuloOculto: true, icone: 'varinha', lugar: d.lugarMudar || T('Peça uma mudança'), max: 4000, aoEnter: () => pedir() });
     const btPedir = u.botaoIcone('enviar', T('Pedir'), () => { if (op) op.abort(); else if (campo.valor.trim()) pedir(); else raiz.querySelector('.std-barra .entrada')?.focus(); }, { classe: 'std-vai' });
+    const ia = CA.iaDe.botao(d.id); fins.push(ia.fim);
     async function pedir(t = campo.valor.trim()) {
-      if (!t || op || !temIA()) return; const eu = op = new AbortController(); situ.hidden = false; situ.classList.remove('ruim'); situ.textContent = d.fazendo; raiz.classList.add('mexendo'); u.trocarIcone?.(btPedir, 'parar'); btPedir.setAttribute('aria-label', T('Parar'));
+      if (!t || op || !temIA(d)) return; const eu = op = new AbortController(); situ.hidden = false; situ.classList.remove('ruim'); situ.textContent = d.fazendo; raiz.classList.add('mexendo'); u.trocarIcone?.(btPedir, 'parar'); btPedir.setAttribute('aria-label', T('Parar'));
       try {
         const o = { sinal: eu.signal, aoTexto: () => {}, dizer: s => { situ.textContent = s; }, parte, c }, atual = peca.dados, v = d.mudar ? await d.mudar(atual, t, o) : await pedirDados(d, `Esta é a versão atual:\n${JSON.stringify(d.paraIA ? d.paraIA(atual) : atual)}\n\nMude só o que for pedido e devolva o JSON inteiro. Pedido: ${t}`, o);
         if (eu.signal.aborted || !vivo) return; if (v) { c.trocar(v); if (v.titulo && peca.titulo === x0.titulo && v.titulo !== peca.titulo) { peca.titulo = v.titulo.slice(0, 120); nome.value = peca.titulo; } } campo.valor = ''; situ.hidden = true; CA.sons?.tocar?.('ok');
       } catch (e) { if (cancelou(e, eu.signal)) situ.hidden = true; else { console.warn('[' + d.id + ']', e); situ.textContent = recado(e); situ.classList.add('ruim'); } } finally { op = null; raiz.classList.remove('mexendo'); u.trocarIcone?.(btPedir, 'enviar'); btPedir.setAttribute('aria-label', T('Pedir')); }
     }
-    const acoes = el('div.std-acoes'), raiz = el('div.std.std-ed', { dataset: { destaque: d.destaque, std: d.id } }, el('header.std-topo', u.botaoIcone('voltar', T`Voltar ao ${d.nome}`, () => d.abrir()), nome, el('div.std-hist', btD, btR), acoes), palco, el('footer.std-barra', situ, el('div.std-barra-l', campo, btPedir)));
+    const acoes = el('div.std-acoes'), raiz = el('div.std.std-ed', { dataset: { destaque: d.destaque, std: d.id } }, el('header.std-topo', u.botaoIcone('voltar', T`Voltar ao ${d.nome}`, () => d.abrir()), nome, el('div.std-hist', btD, btR), acoes), palco, el('footer.std-barra', situ, el('div.std-barra-l', campo, ia.n, btPedir)));
     btD.querySelector('svg')?.replaceWith(CA.icone('desfazer', 17)); btR.querySelector('svg')?.replaceWith(CA.icone('desfazer', 17)); btR.classList.add('std-refaz'); const vis = caixa.closest('#vista'); vis?.classList.add('std-cheia'); document.documentElement.classList.add('std-foco'); fins.push(() => { vis?.classList.remove('std-cheia'); document.documentElement.classList.remove('std-foco'); }); fins.push(cores(raiz)); caixa.append(raiz); parte = d.montar(palco, peca, c); acoes.append(...(parte.acoes || []).filter(Boolean));
     return () => { vivo = false; op?.abort(); fins.forEach(f => f?.()); parte.fim?.(); };
   }

@@ -209,3 +209,17 @@ html:not(.calmo) .std-ed.mexendo .std-palco::after{content:"";position:absolute;
 @media (min-width:761px) and (max-height:900px){.cin{grid-template-columns:132px minmax(0,1fr) 296px} .cin-ferr{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:2px} .cin-ferr>i{display:none} .cin-fe{width:100%;min-height:54px} .cin-fe.viva{grid-column:1/-1;grid-auto-flow:column;place-content:center;align-items:center;gap:8px;min-height:44px;background:var(--acento-suave)} .cin-fe.viva[aria-pressed=true]{background:var(--acento-botao)}}
 @media (min-width:761px) and (max-height:760px){.cin{--linha-h:200px}}
 .cin-partes{padding:2px}
+
+/* ---------- a IA de cada estúdio: modelo e ajustes, antes de criar ---------- */
+.std-pedido .std-pe{flex-wrap:wrap} .std-pedido>.std-situ{min-height:0;padding-block-start:0} .std-pedido>.std-situ:not(:empty){padding-block-start:var(--e2)}
+.std-ia{display:flex;flex:1 1 15rem;min-width:0;gap:2px}
+.std-ia-b{display:inline-flex;align-items:center;gap:7px;min-width:0;min-height:40px;padding:0 11px;border:0;border-radius:99px;background:none;color:var(--tinta-2);font:var(--p-medio) var(--t-md)/1.2 var(--fonte-ui);cursor:pointer;transition:background var(--rapido),color var(--rapido)}
+.std-ia-b>.ic{flex:none} .std-ia-b:first-child:not(.std-ia-ed){margin-inline-start:-5px} .std-ia-b[aria-expanded=true],.std-ia-b[data-aberto]{background:var(--sup-2);color:var(--tinta)} .std-ia-b.falta{color:var(--acento)}
+@media (hover:hover){.std-ia-b:hover{background:var(--sup-2);color:var(--tinta)}}
+.std-ia .std-ia-b:last-child{flex:none}
+.std-barra .std-ia-ed{position:absolute;inset-block-end:6px;inset-inline-end:50px;max-width:15rem} .std-barra .campo-caixa:has(.entrada){padding-inline-end:calc(15rem + 58px)}
+.std-ajustes{display:grid;gap:var(--e4)} .std-ajustes>.campo{margin:0} .std-ajustes-pe{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--e2)}
+@media (max-width:760px){.std-ia{flex-basis:100%} .std-ia-b{min-height:44px} .std-pedido .std-pe{justify-content:flex-end} .std-barra .std-ia-ed{width:40px;min-height:40px;height:40px;padding:0;justify-content:center} .std-ia-ed>.corta{display:none} .std-barra .campo-caixa:has(.entrada){padding-inline-end:98px}}
+.cmp-nivel[hidden]{display:none} .cmp-nivel{flex:none} @media (max-width:760px){.cmp-nivel{padding-inline:8px} .cmp-nivel>.cmp-modelo-nome{display:none}}
+/* no celular o nome do modelo precisa do espaço: fica só o nível */
+@media (max-width:760px){.std-ia [data-curto]{font-size:0} .std-ia [data-curto]::after{content:attr(data-curto);font-size:var(--t-md)}}

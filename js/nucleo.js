@@ -2,7 +2,7 @@
 'use strict';
 window.CA = window.CA || {};
 (function (CA) {
-  CA.versao = '5.0.1';
+  CA.versao = '5.1.0';
 
   /* ---------- eventos ---------- */
   const ouvintes = new Map();

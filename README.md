@@ -20,7 +20,7 @@ Abra o arquivo, cole a sua chave de API e converse com DeepSeek, Google Gemini, 
 </p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/vers%C3%A3o-5.0.1-1f6a68" alt="Versão 5.0.1"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/vers%C3%A3o-5.1.0-1f6a68" alt="Versão 5.1.0"></a>
 <a href="#idiomas"><img src="https://img.shields.io/badge/idiomas-14-2f6b4f" alt="14 idiomas"></a>
 <a href="#provedores-compatíveis"><img src="https://img.shields.io/badge/provedores-20-8a5a1f" alt="20 provedores"></a>
 <a href="https://github.com/samuelsimon2609-cmd/murmelyn/actions/workflows/testes.yml"><img src="https://github.com/samuelsimon2609-cmd/murmelyn/actions/workflows/testes.yml/badge.svg" alt="Situação dos testes"></a>
@@ -217,6 +217,17 @@ Seis lugares para criar mais do que texto. Abra em **Mais > Estúdios**. Cada um
 | [**Worldlyn**](#worldlyn-screenlyn-e-flowlyn) | um lugar | um mundo 3D para andar, voar e levar ao seu jogo | GLB, ZIP, HTML, vídeo e foto |
 | [**Screenlyn**](#worldlyn-screenlyn-e-flowlyn) | um app | telas ligadas entre si, prontas para testar | HTML |
 | [**Flowlyn**](#worldlyn-screenlyn-e-flowlyn) | uma tarefa que você repete | um mini app com campos e passos | |
+
+**Cada estúdio com a sua IA.** Antes de criar, escolha o modelo, o raciocínio, a criatividade e a busca na web. O estúdio lembra da escolha, e um botão leva os mesmos ajustes para todos. Dentro do editor, eles ficam na barra de pedir mudanças.
+
+<img src="docs/imagens/estudio-ia.png" alt="Ajustes da IA do Songlyn: modelo, raciocínio, criatividade e busca na web" width="100%">
+
+**O fundo da tela inicial muda com o modo.** A folha da Conversa se dobra e vira o sinal de comando no Codlyn e um bloco com medidas no Buildlyn.
+
+| Codlyn | Buildlyn |
+|---|---|
+| <img src="docs/imagens/inicio-codlyn.png" alt="Tela inicial no Codlyn, com o sinal de comando ao fundo" width="100%"> | <img src="docs/imagens/inicio-buildlyn.png" alt="Tela inicial no Buildlyn, com um bloco e suas medidas ao fundo" width="100%"> |
+
 
 ### Movielyn: vídeos que você edita
 

@@ -39,6 +39,8 @@
     L.chips = el('div.cmp-chips');
     L.modeloNome = el('span.cmp-modelo-nome');
     L.modelo = el('button.cmp-modelo', { type: 'button', 'aria-haspopup': 'dialog', onclick: e => CA.comecar?.abrirModelos?.(e.currentTarget) }, L.modeloNome, CA.icone('seta-baixo', 16));
+    /* no Codlyn e no Buildlyn, quanto pensar muda muito o resultado: fica à vista, sem abrir a janela dos modelos */
+    L.nivelNome = el('span.cmp-modelo-nome'); L.nivel = el('button.cmp-modelo.cmp-nivel', { type: 'button', 'aria-haspopup': 'menu', hidden: true, onclick: e => { const m = CA.motor.modelo(); CA.iaDe.menuNivel(e.currentTarget, m.info, nivelAtual(m), n => mudarParam('raciocinio', n)); } }, CA.icone('ajustes', 17), L.nivelNome);
     L.mic = botao('btn-ic cmp-mic', 'microfone', T('Ditar'), ditar, { 'aria-pressed': 'false' });
     L.depois = botao('btn-ic cmp-depois', 'enviar', T('Enviar depois desta resposta'), () => enviar(), { hidden: true });
     // os três ícones moram no mesmo botão; o CSS troca um pelo outro
@@ -46,7 +48,7 @@
       el('span.cmp-ic.cmp-ic--onda', CA.icone('onda', 20)), el('span.cmp-ic.cmp-ic--enviar', CA.icone('enviar', 20)), el('span.cmp-ic.cmp-ic--parar', el('i')));
     L.seta = $('.cmp-ic--enviar svg', L.agir);
     L.caixa = el('div.cmp', { onpointerdown: focarPeloFundo }, L.bandeja, L.campo,
-      el('div.cmp-barra', L.mais, L.chips, el('div.cmp-dir', L.modelo, L.mic, L.depois, L.agir)));
+      el('div.cmp-barra', L.mais, L.chips, el('div.cmp-dir', L.modelo, L.nivel, L.mic, L.depois, L.agir)));
     L.fila = el('div.cmp-fila', { hidden: true });
     L.nota = el('p.cmp-nota', T('A IA pode errar. Confira o que for importante.'));
     L.doca = el('div.cmp-doca', L.fila, L.caixa, L.nota);
@@ -97,8 +99,11 @@
     const m = CA.motor?.modelo?.(), nome = nomeCurto(m);
     const auto = !!nome && CA.escolha?.vale(CA.conversas?.atual?.());
     L.modeloNome.textContent = auto ? T('Automático') : nome || T('Escolher modelo'); L.modelo.classList.toggle('sem-modelo', !nome);
+    const c = CA.conversas?.atual?.(), ver = !auto && !!(c?.codlyn || c?.buildlyn) && !!m?.info?.niveis?.length; L.nivel.hidden = !ver;
+    if (ver) { L.nivelNome.textContent = CA.iaDe.nomeNivel(nivelAtual(m)); L.nivel.setAttribute('aria-label', T`Raciocínio: ${L.nivelNome.textContent}`); L.nivel.dataset.dica = T('Raciocínio'); }
     L.modelo.setAttribute('aria-label', nome ? T`Modelo: ${m.info?.nome || nome}. Trocar` : T('Escolher modelo'));
   }
+  const nivelAtual = m => CA.provedores?.uteis?.nivelPara?.(m?.info, conv()?.params?.raciocinio) || 'auto';
   const avisar = CA.util.adiar(() => CA.bus.emit('compositor:mudou', { texto: L.campo.value, partes }), 80);
   function aoEscrever() { if (L.agir?.dataset.estado === 'enviar') CA.mov?.digitar?.(L.seta); ajustarAltura(); atualizar(); guardarJa(); avisar(); }
 

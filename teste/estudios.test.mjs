@@ -21,5 +21,15 @@ await caso('Worldlyn: o mapa.js funciona sozinho, com o mesmo chão do app, e se
   for (const [x, z] of [[0, 0], [31, -12], [-60, 44]]) assert.equal(mapa.altura(x, z), aqui.alto(x, z));
   const c = mapa.colisoes[0], p = mapa.livre(c.x + .1, c.z); assert.ok(Math.hypot(p.x - c.x, p.z - c.z) >= c.raio); assert.equal(mapa.segredos.length, 4); assert.ok(mapa.inicio.y > mapa.agua); mapa.passo(1, .016, { x: 0, y: 5, z: 0 });
 });
+await caso('a IA de cada estúdio: escolha própria, volta ao modelo da conversa sem chave, e folga para o raciocínio', () => {
+  CA.chaves.set('deepseek', 'sk-' + '0'.repeat(32)); const conversa = CA.motor.modelo().modelo;
+  CA.prefs.set('estudiosIA', { songlyn: { m: { provId: 'deepseek', modelo: 'deepseek-v4-pro' }, raciocinio: 'high', busca: true } });
+  const s = CA.iaDe.de('songlyn'), p = CA.iaDe.params('songlyn', { maxTokens: 12000 }); assert.equal(s.modelo, 'deepseek-v4-pro'); assert.equal(p.raciocinio, 'high'); assert.equal(p.maxTokens, 44000); assert.equal(p.busca, false, 'este modelo não busca');
+  assert.equal(CA.iaDe.params('podlyn', { maxTokens: 12000 }).maxTokens, 12000); assert.equal(CA.iaDe.de('podlyn').propria, false); assert.equal(CA.motor.modelo().modelo, conversa);
+  CA.chaves.tirar('deepseek'); assert.equal(CA.iaDe.de('songlyn').propria, false); CA.prefs.tirar('estudiosIA');
+});
+await caso('o fundo da tela inicial segue o modo', async () => {
+  for (const m of ['codlyn', 'buildlyn', 'conversa']) { await CA.modos.trocar(m); assert.equal(CA.fundo.atual, m); assert.equal(d.querySelector('.fundo-vivo').dataset.forma, m); }
+});
 await caso('nenhum erro na página', () => assert.deepEqual(erros, []));
 console.log(`${ok} de ${ok + mau}`); process.exit(mau ? 1 : 0);
