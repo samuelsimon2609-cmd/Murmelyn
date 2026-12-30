@@ -1,6 +1,6 @@
 # Murmelyn: desenho
 
-Papel claro puxado para o verde, letra com serifa nas respostas, contornos finos, pouca cor e movimento curto que freia macio. O nome, a gota, a paleta e o código são próprios do Murmelyn.
+A mata e a folha. O verde fundo é o lugar (barra lateral, tela inicial, topo das telas no celular) e o papel claro é onde se lê e escreve. Letra com serifa nas respostas, contornos finos e movimento curto que freia macio. O nome, a gota, a paleta e o código são próprios do Murmelyn.
 
 Todos os valores moram em `css/tokens.css`. Mude lá e o app inteiro acompanha.
 
@@ -33,7 +33,7 @@ Todos os valores moram em `css/tokens.css`. Mude lá e o app inteiro acompanha.
 | `--selecao` | texto selecionado | `#c3dfcf` | `#2f5a45` |
 | `--veu` | véu atrás das janelas | `rgb(14 22 17/.4)` | `rgb(0 0 0/.5)` |
 
-O verde-mata (`--acento-vivo`) aparece em três lugares só: na gota, na espera e no botão de enviar. O resto é papel e tinta. Outros quatro destaques vêm prontos em Ajustes, Aparência: barro, erva, vinho e mar. Todo texto tem contraste de 4,5:1 ou mais, conferido por teste nos dois temas e nos cinco destaques.
+A mata mora em `css/mata.css`: `--mata` é o fundo e `--mata-viva` é a cor que brilha nele, um par para cada destaque e tema. Dentro da mata as variáveis de sempre trocam de valor, então nenhuma peça precisa de regra própria; `--papel-*` devolve o papel a uma folha dentro dela, como o campo da tela inicial. A conversa nunca é mata: ler pede calma. Ícone de projeto, de tela vazia e a foto da pessoa têm o contorno da gota (`--gota`). Com alto contraste ligado, a mata some. Outros quatro destaques vêm prontos em Ajustes, Aparência: barro, erva, vinho e mar. Todo texto tem contraste de 4,5:1 ou mais, conferido por teste nos dois temas e nos cinco destaques.
 
 ## Letras
 
@@ -143,9 +143,39 @@ O desenho vem da ilustração do autor e não muda: ovo ciano (`#1fbed5`), sombr
 
 ## Regras
 
-- O botão principal é tinta sobre papel, não colorido.
+- O botão principal é mata com letra clara; no tema escuro, papel com letra escura.
 - Contorno é fio transparente, nunca cinza sólido. Sombra só no que flutua.
 - Ícones de linha, 1,6 de traço, da mesma família.
 - Frase com só a primeira letra maiúscula, sem ponto final em botão e título.
 - O erro diz o que aconteceu e o que fazer.
 - Nada de degradê roxo, vidro, emoji como ícone nem cartões iguais em fila.
+
+## Corpo e a folha (4.0)
+
+Estas medidas valem sobre as tabelas de cima. Moram em `css/mata.css`.
+
+- Letra: texto 440, médio 570, forte 680, título 640, saudação e nome de tela 600. No escuro, cerca de 20 a 30 a menos.
+- Ícone com traço 2. Contorno de 1px. Botão de 38px no mouse e 44px no dedo. Campo com canto de 26px e botão redondo cheio.
+- "Nova conversa" é a única linha cheia da barra lateral.
+- A folha (`js/folha.js`): ao começar a conversa, o papel nasce no lugar do campo e cobre a mata em 620 ms; numa conversa nova, volta para ele em 460 ms. A gota do fundo balança a cada letra escrita no início. Com pouco movimento ou alto contraste, a troca é direta.
+
+## Leveza
+
+O custo de uma resposta não pode depender do tamanho da conversa.
+
+- Enquanto a resposta chega, só ela é gravada (diário em `js/conversas.js`). A conversa inteira vai para o banco no começo e no fim.
+- A página guarda 20 mensagens ao abrir e no máximo 44 para quem está no fim. O resto entra ao rolar.
+- Nada percorre todas as mensagens a cada quadro. Conta repetida fica guardada; conta de lista inteira roda nas folgas (`CA.leveza.ocioso`).
+- Sem `:has()` em `#principal`: a casca põe `com-tela` e `com-titulo`.
+- Se o aparelho não acompanha, `html[data-leve]` tira o enfeite sozinho.
+- O Shopp acha onde pisar lendo retângulos, no máximo quatro vezes por segundo, e espera a rolagem parar. Nada de `elementsFromPoint` em laço.
+
+## Estúdios (5.0)
+
+Cada estúdio é um lugar com o mesmo esqueleto (`js/estudios/base.js`) e um assunto só: Songlyn (vinho), Podlyn (barro), Flowlyn (mar), Screenlyn (erva), Worldlyn (mata), Movielyn (noite, azul com luz de letreiro, só dele).
+
+- A casa abre com a mata do destaque e uma arte que mostra o assunto em movimento, nunca um enfeite genérico. O pedido fica numa folha em cima dela.
+- O editor ocupa a tela toda: nome e desfazer em cima, palco no meio, "Peça uma mudança" embaixo. Tudo o que a IA faz também dá para fazer com a mão.
+- Sempre há exemplos prontos, para funcionar sem IA. Limite vira frase clara na hora em que importa (o Songlyn não canta; a voz do navegador não grava).
+- As cores vêm de `[data-destaque]` no próprio estúdio. Dentro da mata, a folha volta com as variáveis `--p-*`.
+- Desenho em laço só com `CA.estudios.laco`: para fora da tela, com a aba escondida e com pouco movimento.

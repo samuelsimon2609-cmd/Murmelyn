@@ -37,3 +37,8 @@ Forecasts come from [Open-Meteo](https://open-meteo.com), licensed under [CC BY 
 Os nomes de provedores, modelos e aplicativos citados são marcas dos seus donos. Aparecem só para dizer com o que o app funciona, sem logotipos, e não indicam parceria nem aprovação.
 
 Names of providers, models and apps are trademarks of their owners. They are used only to say what the app works with, without logos, and do not imply partnership or endorsement.
+
+## Python
+
+Pyodide 314.0.8 (MPL-2.0, https://pyodide.org), com Python (PSF), numpy e pandas (BSD), matplotlib (licença do Matplotlib) e Pillow (MIT-CMU).
+Não vem dentro do app: é baixado de cdn.jsdelivr.net na primeira vez que a pessoa permite.

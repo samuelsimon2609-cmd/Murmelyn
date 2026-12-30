@@ -12,7 +12,7 @@
 (function (CA) {
   'use strict';
   const { el, $, $$ } = CA.util;
-  const JANELA = 40, PERTO = 80, SOBRA = 64;     // mensagens por vez, folga do fim, pedaço da conversa anterior à vista
+  const JANELA = 20, MAXIMO = 44, PERTO = 80, SOBRA = 64;     // mensagens por vez, folga do fim, pedaço da conversa anterior à vista
   const L = {};
   const fichas = new Map();                      // noId -> {no, el, ...}
   let conv = null, caminho = [], inicio = 0, desmontarInicio = null, medidor = null;
@@ -48,7 +48,7 @@
   function marcarIrFim() {
     if (!L.irFim) return;
     L.fio.classList.toggle('seguindo', R.seguindo);     // a âncora do navegador brigaria com a nossa
-    const longe = fimDe() - L.fio.scrollTop > 160, mostrar = !R.seguindo && longe && !ehVazia(conv), chegando = !!conv && CA.motor?.gerando?.(conv.id);
+    const mostrar = !R.seguindo && !ehVazia(conv) && fimDe() - L.fio.scrollTop > 160, chegando = !!conv && CA.motor?.gerando?.(conv.id);
     L.irFim.classList.toggle('a-vista', mostrar); L.irFim.tabIndex = mostrar ? 0 : -1; L.irFim.setAttribute('aria-hidden', String(!mostrar));
     const t = R.novas ? (chegando ? T('Resposta chegando') : R.novas === 1 ? T('1 resposta nova') : R.novas + ' respostas novas') : '';
     if (L.irFimTexto.textContent !== t) L.irFimTexto.textContent = t;
@@ -66,7 +66,7 @@
     f.addEventListener('scroll', () => {
       const topo = f.scrollTop, desceu = topo > R.ultimo + 1; R.ultimo = topo;
       if (!R.seguindo && desceu && fimDe() - topo < PERTO) seguir();
-      if (topo < 500 && inicio > 0) carregarAntes();
+      if (topo < 1600 && inicio > 0) carregarAntes();
       marcarIrFim();
     }, { passive: true });
   }
@@ -114,6 +114,14 @@
   function firmar(alvo, vezes = 2) {
     pular(Math.max(0, alvo.offsetTop - SOBRA)); const y = L.fio.scrollTop;
     if (vezes) requestAnimationFrame(() => { if (alvo.isConnected && !R.seguindo && Math.abs(L.fio.scrollTop - y) < 2) firmar(alvo, vezes - 1); });
+  }
+  /* Quem está no fim não precisa das mensagens de lá de cima: saem da página e voltam ao rolar. */
+  function podar() {
+    if (fichas.size <= MAXIMO || !R.seguindo || carregando || [...fichas.values()].some(f => f.editando)) return;
+    const novo = Math.max(0, caminho.length - JANELA); if (novo <= inicio) return;
+    const h = L.fio.scrollHeight, topo = L.fio.scrollTop;
+    for (const no of caminho.slice(inicio, novo)) { const f = fichas.get(no.id); if (f && !f.viva) { desmontarFicha(f); f.el.remove(); fichas.delete(no.id); } }
+    inicio = novo; L.antes.hidden = inicio === 0; pular(Math.max(0, topo - (h - L.fio.scrollHeight))); R.pos = L.fio.scrollTop;
   }
   let carregando = false;
   function carregarAntes(ate) {
@@ -410,7 +418,7 @@
     if (barra.childNodes.length) f.pe.append(barra);
     if (f.ia && no.modelo && (no.partes || []).length) f.pe.append(desenharInfo(no));
   }
-  const hora = t => t ? new Date(t).toLocaleTimeString(CA.idioma.local, { hour: '2-digit', minute: '2-digit' }) : '';
+  let relogio = null; const hora = t => t ? (relogio ||= new Intl.DateTimeFormat(CA.idioma.local, { hour: '2-digit', minute: '2-digit' })).format(new Date(t)) : '';
   const custoDe = no => { const c = no.uso?.custo ?? CA.provedores?.custo?.(no.provId, no.modelo, no.uso || {}); return typeof c === 'number' && isFinite(c) ? c : null; };
   function desenharInfo(no) {
     const u = no.uso || {}, total = (u.entrada || 0) + (u.saida || 0), custo = custoDe(no), mostra = CA.prefs.get('mostrarCusto');
@@ -482,6 +490,17 @@
 
   /* ================= resposta chegando ================= */
   const vivas = new Set(); let quadroTexto = 0;
+  /* Os botões das outras mensagens mudam quando uma resposta começa ou acaba. As que estão à vista mudam já; o resto, nas folgas. */
+  const pesDepois = new Set(); let folga = 0;
+  function refazerPes(menos) {
+    const alto = L.fio.clientHeight, topo = L.fio.scrollTop, medidas = [...fichas.values()].filter(g => g !== menos && !g.viva && !g.editando).map(g => [g, g.el.offsetTop, g.el.offsetHeight]);
+    for (const [g, y, h] of medidas) if (y + h > topo - 100 && y < topo + alto + 100) { pesDepois.delete(g); desenharPe(g); } else pesDepois.add(g);
+    if (pesDepois.size && !folga) folga = CA.leveza.ocioso(nasFolgas);
+  }
+  function nasFolgas(prazo) {
+    folga = 0; let n = 0; for (const g of pesDepois) { if (n && (prazo.timeRemaining() < 4 || n > 5)) break; pesDepois.delete(g); n++; if (g.el.isConnected && !g.viva && !g.editando) desenharPe(g); }
+    if (pesDepois.size) folga = CA.leveza.ocioso(nasFolgas);
+  }
   function acender(f) {
     if (f.viva) return; f.viva = true; f.fim = null; f.buscas = []; f.pensando = false; vivas.add(f);
     f.el.classList.add('chegando'); f.el.setAttribute('aria-busy', 'true');
@@ -507,7 +526,8 @@
     const temTexto = f.textos.some(t => t && (t.visto || t.pronta)); f.vivoCaixa.classList.toggle('so-gota', temTexto || f.pensando || f.buscando);
     const estado = temTexto ? 'falando' : 'pensando'; if (f.gota && f.gotaEstado !== estado) { f.gotaEstado = estado; f.gota.estado?.(estado); }
   }
-  function agendar() { if (document.hidden) return despejar(true); if (!quadroTexto) quadroTexto = requestAnimationFrame(() => { quadroTexto = 0; despejar(false); }); }
+  function agendar() { if (document.hidden) return despejar(true); if (quadroTexto) return; const vai = () => { quadroTexto = requestAnimationFrame(() => { quadroTexto = 0; despejar(false); }); }; const calado = escondido(); if (calado || CA.leveza.leve) { quadroTexto = 1; setTimeout(vai, calado ? 130 : 34); } else vai(); }
+  const escondido = () => { for (const f of vivas) if (f.fim || !f.corpo.querySelector('.codigo--abrindo.pv-virou')) return false; return vivas.size > 0; };
   /* Uma vez por quadro: solta um oitavo do que está na fila, então o ritmo fica liso mesmo com pedaços grandes. */
   function despejar(tudo) {
     let falta = false; const calmo = CA.amb.calmo;
@@ -515,7 +535,7 @@
       sincronizar(f);
       for (const t of f.textos) {
         if (!t?.fluxo) continue; const total = t.parte.texto.length, resta = total - t.visto; if (resta <= 0) continue;
-        const vencido = f.fim && performance.now() > f.fim; let n = tudo || calmo || vencido ? resta : Math.max(1, Math.ceil(resta / 8));
+        const vencido = f.fim && performance.now() > f.fim; let n = tudo || calmo || vencido || escondido() ? resta : Math.max(1, Math.ceil(resta / 8));
         const c = t.parte.texto.charCodeAt(t.visto + n - 1); if (c >= 0xd800 && c <= 0xdbff && n < resta) n++;    // não corta um emoji no meio
         t.visto += n; t.fluxo.atualizar(t.parte.texto.slice(0, t.visto)); if (t.visto < total) falta = true;
       }
@@ -533,7 +553,7 @@
     f.el.classList.remove('chegando'); f.el.removeAttribute('aria-busy');
     f.titulo.textContent = T('Resposta de ') + nomeModelo(f.no);
     fimEspera(f); desenharBusca(f); desenharFontes(f); desenharAvisos(f); desenharSituacao(f); desenharPe(f); f.assinatura = assinar(f.no); f.pe.classList.add('surgiu');
-    for (const g of fichas.values()) if (g !== f && !g.viva && !g.editando) desenharPe(g);    // editar e refazer voltam a valer
+    refazerPes(f);    // editar e refazer voltam a valer
     CA.bus.emit('mensagem:desenhou', { el: f.el, no: f.no, conv });
     if (R.seguindo) acordar(); marcarIrFim();
   }
@@ -548,8 +568,8 @@
   function aoComecar({ conv: c, no }) {
     if (!conv || c.id !== conv.id) return;
     const jaHavia = fichas.has(no.id), noFim = R.seguindo;
-    desenhar(c); const f = fichas.get(no.id); if (!f) return;
-    for (const g of fichas.values()) if (g !== f && !g.editando) desenharPe(g);
+    desenhar(c); if (noFim) podar(); const f = fichas.get(no.id); if (!f) return;
+    refazerPes(f);
     acender(f); if (!jaHavia || !textoDe(no)) { ancorar(f); seguir(9); } else if (noFim) seguir();
     CA.ui?.anunciar?.(T('Gerando resposta')); clearTimeout(L.demora);
     L.demora = setTimeout(() => { if (f.viva && !textoDe(f.no)) CA.ui?.anunciar?.(T('Ainda pensando')); }, 9000);

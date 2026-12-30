@@ -94,11 +94,11 @@ teste('pensamento, busca, fontes e detalhes', async () => {
   assert.equal(p.$$('.fonte').length, 1); assert.equal(p.$('.fonte').rel, 'noopener noreferrer'); assert.match(p.$('.msg-info').textContent, /1,5 mil tokens/); assert.match(p.$('.msg-info').textContent, /US\$/);
   p.CA.prefs.set('mostrarCusto', false); await p.espera(() => !/US\$/.test(p.$('.msg-info').textContent)); assert.deepEqual(p.erros, []);
 });
-teste('conversa de 500 mensagens abre só com 40 e carrega o resto', async () => {
+teste('conversa de 500 mensagens abre só com 20 e carrega o resto', async () => {
   const p = await pagina(), C = p.CA.conversas; const nos = {}; let pai = null; for (let i = 0; i < 500; i++) { const id = 'm' + i; nos[id] = { id, pai, filhos: i < 499 ? ['m' + (i + 1)] : [], papel: i % 2 ? 'assistant' : 'user', partes: [{ tipo: 'texto', texto: 'Mensagem ' + i }], estado: 'ok', modelo: 'gpt-x', provId: 'openai', criado: i }; pai = id; }
   const c = await C.importar({ id: 'grande', titulo: 'Grande', nos, raizes: ['m0'], folha: 'm499' }); const t0 = performance.now(); await C.abrir(c.id); const ms = performance.now() - t0;
-  assert.equal(p.$$('.msg').length, 40); assert(!p.$('.fio-antes').hidden); assert(ms < 1500, 'abriu em ' + ms); p.$('.fio-antes button').click(); assert.equal(p.$$('.msg').length, 80);
-  const ordem = p.$$('.msg').map(m => +m.textContent.match(/Mensagem (\d+)/)[1]); assert.deepEqual(ordem, Array.from({ length: 80 }, (_, i) => 420 + i));
+  assert.equal(p.$$('.msg').length, 20); assert(!p.$('.fio-antes').hidden); assert(ms < 1500, 'abriu em ' + ms); p.$('.fio-antes button').click(); assert.equal(p.$$('.msg').length, 40);
+  const ordem = p.$$('.msg').map(m => +m.textContent.match(/Mensagem (\d+)/)[1]); assert.deepEqual(ordem, Array.from({ length: 40 }, (_, i) => 460 + i));
   const ids = Object.keys(C.atual().nos); assert(p.CA.mensagens.rolarPara(C.caminho(C.atual())[10].id)); assert(p.$('.achada')); assert.match(p.$('.achada').textContent, /Mensagem 10/); assert.equal(ids.length, 500);
 });
 teste('rolagem: quem sobe não é puxado e vê o botão com novidade', async () => {

@@ -34,7 +34,7 @@ html:not(.calmo) .cmp--mexendo{animation:cmp-mexe 1.3s ease-in-out infinite alte
 /* rolagem: o título grande recolhe para o topo e os cartões assentam ao entrar. Roda no compositor, sem JavaScript */
 @supports (animation-timeline:view()) and (timeline-scope:--vista){
   html:not(.calmo) #principal{timeline-scope:--vista} html:not(.calmo) #vista{scroll-timeline:--vista block}
-  html:not(.calmo) #principal:has(#vista:not([hidden]) h1.tv) .topo-vista{opacity:0;animation:ges-titulo linear both;animation-timeline:--vista;animation-range:24px 80px}
+  html:not(.calmo) #principal.com-titulo .topo-vista{opacity:0;animation:ges-titulo linear both;animation-timeline:--vista;animation-range:24px 80px}
 }
 @keyframes ges-titulo{from{opacity:0;transform:translateY(8px)}}
 /* no toque não há passar o mouse: a linha acende na hora em que o dedo encosta e apaga devagar quando ele sai */

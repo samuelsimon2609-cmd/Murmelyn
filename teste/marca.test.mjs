@@ -115,7 +115,7 @@ caso('sw: guarda a página, ignora API e responde sem rede', async () => {
   lojas.set('chatai-0.9', new Map()); lojas.set('outro-site', new Map());
   await rodar('install', {}); await rodar('activate', {}); assert.ok(!lojas.has('chatai-0.9')); assert.ok(lojas.has('outro-site'));
   await rodar('message', { data: { tipo: 'guardar', urls: ['https://a.br/chat/js/motor.js', 'https://api.x.ai/v1/a.js', 'https://a.br/outro/x.js'] } });
-  const m = lojas.get('murmelyn-3.1.2'); assert.ok(m.has('https://a.br/chat/js/motor.js')); assert.ok(![...m.keys()].some(u => /x\.ai|outro/.test(u)));
+  const m = lojas.get('murmelyn-5.0.0'); assert.ok(m.has('https://a.br/chat/js/motor.js')); assert.ok(![...m.keys()].some(u => /x\.ai|outro/.test(u)));
   for (const q of [ped('https://api.openai.com/v1/chat', { method: 'POST', destination: '' }), ped('https://api.openai.com/v1/models', { destination: '' }), ped('https://a.br/chat/v1/models', { destination: '' }), ped('https://a.br/chat/a.js', { headers: new Headers({ authorization: 'Bearer x' }) })]) assert.equal(await rodar('fetch', q), undefined);
   rede = false; assert.match(await (await rodar('fetch', ped('https://a.br/chat/js/motor.js'))).text(), /motor/); assert.match(await (await rodar('fetch', ped('https://a.br/chat/?x=1', { destination: 'document', mode: 'navigate' }))).text(), /chat/);
   await assert.rejects(rodar('fetch', ped('https://a.br/chat/js/nunca.js')));

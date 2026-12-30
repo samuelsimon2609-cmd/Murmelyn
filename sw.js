@@ -3,7 +3,7 @@
    de propósito pela página (js/correio.js), para a resposta continuar chegando se a pessoa fechar o app. A chave fica só na memória.
    Mudou a página? Suba o número da VERSAO: o cache velho é apagado. */
 'use strict';
-const VERSAO = '3.1.2', NOME = 'murmelyn-' + VERSAO;
+const VERSAO = '5.0.0', NOME = 'murmelyn-' + VERSAO;
 const BASE = new URL('./', self.location).href, CARTAS = 'murmelyn-cartas';
 const ESSENCIAIS = ['./', 'index.html', 'icone.svg', 'manifesto.webmanifest', 'icones-app/icone-192.png'];
 const TIPOS = ['document', 'script', 'style', 'font', 'image', 'manifest'];

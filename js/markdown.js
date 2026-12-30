@@ -230,8 +230,8 @@
       } else if (mais && linhas <= LIMITE_LINHAS) { mais.remove(); mais = null; f.classList.remove('codigo--longo', 'codigo--recolhido'); }
       if (mudou) rotular();
       f.classList.toggle('codigo--abrindo', !n.fechado);
-      if (!n.fechado && f.isConnected && f.classList.contains('codigo--recolhido')) pre.scrollTop = 1e7;   // recolhido: acompanha o fim, sem crescer a página
-      if (n.fechado && (mudou || !fechado)) { colorir(code, codigo, lang); ferramentas(); if (f.classList.contains('codigo--recolhido')) pre.scrollTop = 0; }
+      if (!n.fechado && f.isConnected && !f.classList.contains('pv-virou') && f.classList.contains('codigo--recolhido')) pre.scrollTop = 1e7;   // recolhido: acompanha o fim, sem crescer a página
+      if (n.fechado && (mudou || !fechado)) { if (codigo.length < 5000 || cacheCor.has(lang + '\0' + codigo)) colorir(code, codigo, lang); else { const c0 = codigo; CA.leveza.ocioso(() => { if (codigo === c0 && f._codigo) colorir(code, c0, lang); }); } ferramentas(); if (f.classList.contains('codigo--recolhido')) pre.scrollTop = 0; }
       if (mudou || n.fechado !== fechado) vivo(n.fechado);
       if (!n.fechado && botoes.firstChild) botoes.replaceChildren();
       const fechouAgora = n.fechado && !fechado; fechado = n.fechado; return fechouAgora;

@@ -356,6 +356,17 @@
     }).catch(() => { /* sem sw a página funciona igual, só não abre sem internet */ });
     return true;
   }
+  /* cor da barra do sistema: mata na tela inicial e nas telas do celular, papel na conversa */
+  function corDaBarra() {
+    const m = document.querySelector('meta[name=theme-color]'), p = document.getElementById('principal'), v = document.getElementById('vista'); if (!m || !p) return;
+    const cs = getComputedStyle(document.documentElement), alto = document.documentElement.dataset.contraste === 'alto', mata = !alto && (p.classList.contains('vazia') || !CA.amb.celular || (v && !v.hidden));
+    const cor = cs.getPropertyValue(mata ? '--mata' : '--fundo').trim(); if (cor) m.content = cor;
+  }
+  CA.aoIniciar(function barraDoSistema() {
+    const p = document.getElementById('principal'), v = document.getElementById('vista'); if (!p || !v) return;
+    const o = new MutationObserver(corDaBarra); o.observe(p, { attributes: true, attributeFilter: ['class'] }); o.observe(v, { attributes: true, attributeFilter: ['hidden'] });
+    CA.bus.on('tema', () => requestAnimationFrame(corDaBarra)); CA.bus.on('aparelho', corDaBarra); corDaBarra();
+  }, 890);
   CA.aoIniciar(function marcaSW() { if (document.readyState === 'complete') registrarSW(); else window.addEventListener('load', registrarSW, { once: true }); }, 900);
 
   CA.marca = { CAMINHO, simbolo, logotipo, saudacao, saudacoes: SAUDACOES, ideias: IDEIAS, telaInicial, usarIdeia, proximaLacuna };

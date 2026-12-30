@@ -44,7 +44,7 @@
   function arrumar(p) {
     return {
       id: p.id || U.uid('p'), nome: texto(p.nome).trim().slice(0, 60) || T('Projeto sem nome'), icone: ICONES[p.icone] ? p.icone : 'pasta', cor: CORES[p.cor] ? p.cor : 'mata', instrucoes: texto(p.instrucoes),
-      modelo: p.modelo && p.modelo.provId && p.modelo.modelo ? { provId: String(p.modelo.provId), modelo: String(p.modelo.modelo) } : null, assistente: p.assistente || null, cliente: cliente(p.cliente), limite: LIMITES[p.limite] ? +p.limite : LIMITE,
+      modelo: p.modelo && p.modelo.provId && p.modelo.modelo ? { provId: String(p.modelo.provId), modelo: String(p.modelo.modelo) } : null, assistente: p.assistente || null, cliente: cliente(p.cliente), limite: LIMITES[p.limite] ? +p.limite : LIMITE, memoriaGeral: !!p.memoriaGeral,
       arquivos: (Array.isArray(p.arquivos) ? p.arquivos : []).filter(a => a && a.id).map(a => ({ id: String(a.id), nome: texto(a.nome) || T('Arquivo'), tamanho: +a.tamanho || 0, tokens: +a.tokens || 0, quando: +a.quando || 0 })),
       criada: +p.criada || Date.now(), mudada: +p.mudada || Date.now(), apagado: +p.apagado || 0
     };
@@ -733,7 +733,7 @@
     const modelo = CA.comecar?.campoModelo?.({ valor: p.modelo || null, vazio: T('O de sempre'), aoMudar: v => mudar(id, { modelo: v }) });
     const assistentes = () => { let l = []; try { l = CA.assistentes?.lista?.() || []; } catch (e) { /* sem assistentes */ } return Array.isArray(l) ? l : []; };
     const assistente = assistentes().length ? CA.ui.selecao({ rotulo: T('Assistente'), opcoes: () => [{ valor: '', nome: T('Nenhum') }, ...assistentes().map(a => ({ valor: a.id, nome: a.nome }))], valor: p.assistente || '', aoMudar: v => mudar(id, { assistente: v || null }) }) : null;
-    const doCliente = CA.trabalho?.blocoProjeto?.(p); const lado = el('aside.org-lado', { 'aria-label': T('O que vale no projeto') }, blocoI, doCliente?.no, blocoA, el('section.org-bloco', el('h3.org-bloco-nome', T('Conversas novas usam')), modelo, assistente));
+    const doCliente = CA.trabalho?.blocoProjeto?.(p), daMemoria = CA.memoria?.blocoProjeto?.(p); const lado = el('aside.org-lado', { 'aria-label': T('O que vale no projeto') }, blocoI, doCliente?.no, blocoA, daMemoria?.no, el('section.org-bloco', el('h3.org-bloco-nome', T('Conversas novas usam')), modelo, assistente));
     caixa.append(cab, el('div.org-proj', novo, lado, conversas));
 
     async function receber(arquivos) { if (!arquivos.length) return; blocoA.setAttribute('aria-busy', 'true'); const bons = await guardarArquivos(id, arquivos); blocoA.removeAttribute('aria-busy'); if (bons.length) { CA.sons?.tocar?.('ok'); CA.ui.anunciar(quantos(bons.length, T('arquivo adicionado'), T('arquivos adicionados'))); } }
@@ -755,7 +755,7 @@
     const casa = document.getElementById('vista') || caixa, solta = { dragenter: e => { if (!temArquivo(e)) return; e.preventDefault(); e.stopPropagation(); if (++dentro === 1) zona(true); }, dragover: e => { if (temArquivo(e)) { e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; } }, dragleave: e => { if (temArquivo(e)) { e.stopPropagation(); if (--dentro <= 0) { dentro = 0; zona(false); } } }, drop: e => { if (!temArquivo(e)) return; e.preventDefault(); e.stopPropagation(); dentro = 0; zona(false); receber([...e.dataTransfer.files]); } };
     for (const [e, f] of Object.entries(solta)) casa.addEventListener(e, f);
     const a = seguir(['projetos'], desenharDados), b = seguir(['conversas'], desenharConversas);
-    return () => { a(); b(); doCliente?.fim(); for (const [e, f] of Object.entries(solta)) casa.removeEventListener(e, f); };
+    return () => { a(); b(); doCliente?.fim(); daMemoria?.fim(); for (const [e, f] of Object.entries(solta)) casa.removeEventListener(e, f); };
   }
   function editarInstrucoes(p) {
     const c = CA.ui.campo({ rotulo: T('Instruções'), rotuloOculto: true, valor: p.instrucoes, linhas: 10, lugar: T('Por exemplo: o cliente é uma padaria de bairro. Textos curtos, sem gíria. Preços sempre em reais.'), aoMudar: () => pesar() }), pesar = () => c.dica(c.valor.trim() ? T`Cerca de ${U.curto(estimar(c.valor))} tokens em cada mensagem` : '');

@@ -1,7 +1,7 @@
 // Ações nas respostas, com a demonstração de verdade e uma voz de mentira. Uso: node teste/respostas.test.mjs (CALMO=0 roda com as animações ligadas)
 import assert from 'assert'; import fs from 'fs'; import { abrir } from './ambiente.mjs';
 // só a base e as funções que este arquivo usa: as outras têm testes próprios
-const SO = [...fs.readFileSync(new URL('../', import.meta.url).pathname + 'index.html', 'utf8').matchAll(/<script src="([^"]+)">/g)].map(m => m[1]).filter(s => !s.includes('/funcoes/') || /respostas|comecar/.test(s));
+const SO = [...fs.readFileSync(new URL('../', import.meta.url).pathname + 'index.html', 'utf8').matchAll(/<script src="([^"]+)">/g)].map(m => m[1]).filter(s => !/\/(funcoes|estudios)\//.test(s) || /respostas|comecar/.test(s));
 let ok = 0, mau = 0; const teste = async (n, f) => { try { await f(); ok++; console.log('  ok  ' + n); } catch (e) { mau++; console.log('FALHA ' + n + '\n      ' + (e.stack || e).split('\n').slice(0, 6).join('\n      ')); } };
 const RESPOSTA = 'A primeira frase explica o assunto. A segunda frase traz **um exemplo** com 3 passos.\n\n' +
   '| Produto | Preço | Desde |\n|---|---|---|\n| Pão | R$ 1.234,50 | 02/03/2025 |\n| Água | R$ 9,90 | 10/01/2026 |\n| Café | R$ 25,00 | 05/12/2024 |\n| Total | R$ 1.269,40 | - |\n\n' +

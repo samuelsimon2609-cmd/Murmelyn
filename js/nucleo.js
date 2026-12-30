@@ -2,7 +2,7 @@
 'use strict';
 window.CA = window.CA || {};
 (function (CA) {
-  CA.versao = '3.1.2';
+  CA.versao = '5.0.0';
 
   /* ---------- eventos ---------- */
   const ouvintes = new Map();
@@ -50,7 +50,7 @@ window.CA = window.CA || {};
     adiar(fn, ms) { let t; const f = (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; f.cancelar = () => clearTimeout(t); return f; },
     limitar: (v, a, b) => Math.min(b, Math.max(a, v)),
     espera: ms => new Promise(r => setTimeout(r, ms)),
-    num: (n, d = 0) => Number(n || 0).toLocaleString(CA.idioma.local, { maximumFractionDigits: d, minimumFractionDigits: 0 }),
+    num: (n, d = 0) => { const k = CA.idioma.local + d, f = U._nf || (U._nf = new Map()); let x = f.get(k); if (!x) f.set(k, x = new Intl.NumberFormat(CA.idioma.local, { maximumFractionDigits: d, minimumFractionDigits: 0 })); return x.format(Number(n || 0)); },
     /* 1234 -> "1,2 mil"; 200000 -> "200 mil"; 1050000 -> "1,1 mi" */
     curto(n) { n = Number(n || 0); if (CA.idioma.id !== 'pt') { const t = n.toLocaleString(CA.idioma.local, { notation: 'compact', maximumFractionDigits: n >= 1e4 && n < 1e6 ? 0 : 1 }); return CA.idioma.id === 'en' ? t.toUpperCase() : t; } if (n >= 1e6) return U.num(n / 1e6, 1) + ' mi'; if (n >= 1e4) return U.num(n / 1e3, 0) + ' mil'; if (n >= 1e3) return U.num(n / 1e3, 1) + ' mil'; return U.num(n); },
     usd(v) { v = Number(v || 0); return 'US$ ' + v.toLocaleString(CA.idioma.local, { minimumFractionDigits: 2, maximumFractionDigits: v && v < .01 ? 5 : v < 1 ? 4 : 2 }); },

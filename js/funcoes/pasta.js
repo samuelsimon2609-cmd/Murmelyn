@@ -10,7 +10,7 @@
   const SEGREDO = /(^|\/)(\.env(\..+)?|.*\.(pem|key|p12|pfx|keystore|jks)|id_(rsa|dsa|ecdsa|ed25519)|\.npmrc|\.netrc|credentials(\.json)?|service-account.*\.json)$/i, EXEMPLO = /\.(example|sample|template)$/i;
   const TEXTO = /\.(html?|css|scss|sass|less|m?[jt]sx?|cjs|json5?|md|mdx|txt|csv|tsv|svg|xml|ya?ml|toml|ini|cfg|conf|py|rb|php|java|kt|swift|c|h|cc|cpp|hpp|cs|go|rs|lua|luau|sh|bat|ps1|sql|vue|svelte|astro|glsl|frag|vert|wgsl|gd|gdshader|webmanifest|gitignore|editorconfig)$/i, NOME_TEXTO = /(^|\/)(readme|license|dockerfile|makefile|\.gitignore|\.editorconfig|\.prettierrc|\.eslintrc)$/i;
   const MAX_ARQ = 4000, MAX_LER = 1.5e6; const pode = typeof window.showDirectoryPicker === 'function';
-  let raiz = null, copia = null, nome = '', guardada = null, cache = null, historico = [];
+  let raiz = null, copia = null, nome = '', guardada = null, cache = null, historico = []; const postos = new Set();
   const aberta = () => !!(raiz || copia), avisar = () => { CA.bus.emit('pasta'); CA.bus.emit('ferramentas'); CA.compositor?.atualizar?.(); };
 
   function caminhoCerto(c) {
@@ -44,6 +44,8 @@
     if (t == null) { const p = c.split('/'), n = p.pop(); let d = raiz; for (const x of p) d = await d.getDirectoryHandle(x); await d.removeEntry(n); cache = null; return; }
     const h = await pegar(c, true), w = await h.createWritable(); try { await w.write(t); await w.close(); } catch (e) { await w.abort?.().catch(() => {}); throw e instanceof Recado ? e : new Recado(T`Não consegui gravar ${c}.`); } cache = null;
   }
+  /* arquivo que não é texto, vindo do próprio app: a IA não chama isto, e não entra no desfazer */
+  async function colocar(c, blob) { c = caminhoCerto(c); if (copia) { copia.set(c, { arquivo: new File([blob], c.split('/').pop()) }); cache = null; } else await gravarBruto(c, blob); postos.add(c); avisar(); }
   async function escrever(c, t) { c = caminhoCerto(c); const antes = await bruto(c); await gravarBruto(c, String(t)); return anotar(c, antes, String(t)); }
   function anotar(caminho, antes, depois) { const m = { id: U.uid('m'), caminho, antes, depois, quando: Date.now() }; historico.push(m); if (historico.length > 400) historico.shift(); avisar(); return m; }
   /* só arquivo de texto: o que não dá para guardar aqui também não daria para desfazer */
@@ -86,7 +88,7 @@
     const tam = centro.reduce((a, x) => a + x.byteLength, 0), f = new DataView(new ArrayBuffer(22)); [[0, 0x06054b50, 4], [8, itens.length, 2], [10, itens.length, 2], [12, tam, 4], [16, pos, 4]].forEach(([o, v, t]) => t === 4 ? f.setUint32(o, v, true) : f.setUint16(o, v, true)); return new Blob([...pedacos, ...centro, f.buffer], { type: 'application/zip' });
   }
   async function zip({ so = false } = {}) {
-    const itens = [], mudados = new Set(historico.map(m => m.caminho));
+    const itens = [], mudados = new Set([...historico.map(m => m.caminho), ...postos]);
     for (const a of await listar({ denovo: true })) { if (so && !mudados.has(a.caminho)) continue; const x = copia?.get(a.caminho), b = x ? x.texto != null ? new Blob([x.texto]) : x.arquivo : await a.h.getFile(); itens.push({ nome: a.caminho, bytes: new Uint8Array(await b.arrayBuffer()) }); }
     if (!itens.length) throw new Recado(T('Não há arquivos para baixar.')); return fazerZip(itens);
   }
@@ -104,7 +106,7 @@
     pronta(); return true;
   }
   function usarCopia(fs) { raiz = null; copia = new Map(); nome = (fs[0].webkitRelativePath || '').split('/')[0] || 'projeto'; for (const f of fs) { const p = (f.webkitRelativePath || f.name).split('/'); if (f.webkitRelativePath) p.shift(); if (p.some(x => FORA.test(x)) || copia.size >= MAX_ARQ) continue; copia.set(p.join('/'), { arquivo: f }); } }
-  function pronta() { cache = null; historico = []; guardada = null; F.ligar(true); avisar(); ui().aviso(copia ? T`${nome} aberta como cópia. As mudanças saem num zip.` : T`${nome} aberta. A IA pede o seu ok antes de gravar.`, { tipo: 'ok' }); }
+  function pronta() { cache = null; historico = []; postos.clear(); guardada = null; F.ligar(true); avisar(); ui().aviso(copia ? T`${nome} aberta como cópia. As mudanças saem num zip.` : T`${nome} aberta. A IA pede o seu ok antes de gravar.`, { tipo: 'ok' }); }
   function fechar() { raiz = copia = cache = null; nome = ''; historico = []; guardada = null; CA.db.tirar('kv', 'pasta-projeto').catch(() => {}); avisar(); }
   async function reabrir() { if (!guardada) return false; raiz = guardada.raiz; if (!await permissao(true)) { raiz = null; ui().aviso(T('O navegador não deu a permissão.'), { tipo: 'erro' }); return false; } copia = null; nome = guardada.nome; pronta(); return true; }
   CA.aoIniciar(async function pastaProjeto() { const g = await CA.db.get('kv', 'pasta-projeto'); if (!g?.raiz?.queryPermission) return; raiz = g.raiz; if (await permissao(false)) { nome = g.nome; avisar(); } else { raiz = null; guardada = g; avisar(); } }, 46);
@@ -171,5 +173,5 @@
   const irPasta = () => CA.casca.mostrarVista('pasta');
   CA.ferramentasCompositor.registrar({ id: 'pasta', nome: T('Pasta do projeto'), icone: 'pasta-aberta', descricao: T('A IA lê e edita os seus arquivos'), ordem: 57, fazer: irPasta });
   CA.comandos.registrar({ id: 'pasta-projeto', nome: T('Abrir a pasta do projeto'), icone: 'pasta-aberta', grupo: T('Programar'), fazer: irPasta });
-  CA.pastaProjeto = { abrir, fechar, reabrir, aberta, nome: () => nome, raiz: () => raiz, modo: () => copia ? 'copia' : raiz ? 'direto' : '', listar, ler, escrever, apagar, mover, trocar, trocarVarios, depoisDasTrocas, depoisDaTroca, buscar, eTexto, mudancas: () => historico.slice(), desfazer, zip, fazerZip, usarCopia: fs => { usarCopia(fs); pronta(); }, usarRaiz: h => { raiz = h; copia = null; nome = h.name; pronta(); }, verDif, ferramentas: caixaPasta.ferramentas };
+  CA.pastaProjeto = { abrir, fechar, reabrir, aberta, nome: () => nome, raiz: () => raiz, modo: () => copia ? 'copia' : raiz ? 'direto' : '', listar, ler, escrever, colocar, apagar, mover, trocar, trocarVarios, depoisDasTrocas, depoisDaTroca, buscar, eTexto, mudancas: () => historico.slice(), desfazer, zip, fazerZip, usarCopia: fs => { usarCopia(fs); pronta(); }, usarRaiz: h => { raiz = h; copia = null; nome = h.name; pronta(); }, verDif, ferramentas: caixaPasta.ferramentas };
 })(window.CA);

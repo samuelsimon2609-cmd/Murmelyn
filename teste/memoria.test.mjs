@@ -2,7 +2,7 @@
 import assert from 'assert'; import fs from 'fs'; import { abrir as abrirTudo } from './ambiente.mjs';
 /* a página sem as outras funções; --tudo carrega todas */
 const TUDO = process.argv.includes('--tudo'), FILTRO = process.argv.slice(2).find(a => a !== '--tudo');
-const so = TUDO ? undefined : [...fs.readFileSync(new URL('../', import.meta.url).pathname + 'index.html', 'utf8').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(s => !s.startsWith('js/funcoes/') || s.endsWith('/memoria.js'));
+const so = TUDO ? undefined : [...fs.readFileSync(new URL('../', import.meta.url).pathname + 'index.html', 'utf8').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(s => !/^js\/(funcoes|estudios)\//.test(s) || s.endsWith('/memoria.js'));
 const abrir = op => abrirTudo({ so, ...op });
 const testes = [], teste = (nome, fn) => testes.push([nome, fn]);
 /* provedor de mentira: guarda cada pedido e devolve o que o teste mandar */

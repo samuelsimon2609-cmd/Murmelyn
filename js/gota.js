@@ -142,7 +142,7 @@
   }
   /* desenha uma pose; ctx já limpo. lado = tamanho em pixels reais */
   function pintar(ctx, lado, p, tempo, cor, fio) {
-    const n = lado < 90 ? 52 : lado < 300 ? 68 : 96, g = amostrar(campo(p, tempo), n), e = lado / 100;
+    const n = lado < 90 ? 40 : lado < 300 ? 68 : 96, g = amostrar(campo(p, tempo), n), e = lado / 100;
     ctx.save(); ctx.scale(e, e); ctx.fillStyle = cor; ctx.beginPath();
     lacos(g, n, 0).forEach(l => tracar(ctx, l));
     if (p.cheio < .985) lacos(g, n, -mix(fio, R + 4, Math.pow(p.cheio, 1.6))).forEach(l => tracar(ctx, l));
@@ -263,7 +263,8 @@
         if (Math.abs(alvo - this.peso[s]) < .002 && Math.abs(alvo - this.meio[s]) < .002) this.peso[s] = this.meio[s] = alvo; else mexe = true;
         if (this.peso[s] > 0) this.idade[s] += dt;
       }
-      this._pintar();
+      const seguido = ['pensando', 'falando', 'ouvindo', 'conectando'].includes(this.nome) && this.lado < 130; this.vez = (this.vez || 0) + 1;
+      if (!seguido || !(this.vez % (CA.leveza?.leve ? 4 : 2))) this._pintar();
       if (['pensando', 'ouvindo', 'falando', 'conectando'].includes(this.nome)) return true;
       if (this.nome === 'erro' && this.idade.erro < 1) return true;
       if (this.nome === 'parada' && (this.alvoHover || this.hover > .01)) return true;

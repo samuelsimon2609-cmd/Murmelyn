@@ -246,7 +246,7 @@
   const fluindo = new Set(); let quadroF = 0, antesF = 0;
   function secar(agora) {
     quadroF = 0; const dt = Math.min((agora - antesF) / 1000, .05); antesF = agora; let mais = false;
-    tintas.forEach(h => h.clear());
+    tintas.forEach(h => h.clear()); if (CA.leveza?.leve) { for (const f of fluindo) { f.mudou = true; f.seco = 1e9; if (f.acabou) fluindo.delete(f); } return; }
     for (const f of fluindo) {
       const alvo = f.alvo(); if (!alvo || !alvo.isConnected) { if (f.acabou) fluindo.delete(f); continue; }
       if (f.mudou) { f.total = alvo.textContent.length; f.mudou = false; if (f.seco > f.total) f.seco = f.total; }

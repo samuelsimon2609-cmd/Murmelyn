@@ -111,3 +111,7 @@ Este texto explica o funcionamento do app. Não é parecer jurídico.
 ## English summary
 
 This project has no server and collects nothing. Chats, files and settings stay in your browser, and so do your keys. What you send goes straight to the AI or voice provider you chose, often in another country, under that provider's terms. Some free plans use your content for training. If you use the app with other people's data, you are responsible for having the right to do so, telling them and sending only what is needed. Ask before recording anyone. The app is for people aged 18 or over, and each provider sets its own minimum age. To erase everything, clear this site's data in your browser. For what a provider already received, ask that provider. This is a description of how the app works, not legal advice.
+
+## Python no navegador
+
+Se você permitir, o app baixa o Python de cdn.jsdelivr.net uma vez. Esse servidor vê o pedido de download, não os seus dados. O código roda no seu aparelho, sem internet.

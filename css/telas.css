@@ -44,3 +44,18 @@
 }
 /* teclado aberto: some o que é convite, e o título continua na tela */
 [data-aparelho=celular].teclado .vazia :is(.inicio-nota,.md-comecos,.inicio-temas,.md-arte){display:none} [data-aparelho=celular].teclado .vazia .inicio-saudacao{margin-bottom:var(--e4)}
+
+/* ---------- acabamento ---------- */
+/* título posto pela casca nas telas que não tinham o seu */
+#vista h1.tv.tv-solto{box-sizing:border-box;width:100%;max-width:60rem;margin-inline:auto;padding:var(--e6) 0 var(--e3)}
+#vista .vista-col--cheia>h1.tv.tv-solto{max-width:none;grid-column:1/-1;flex:0 0 100%}
+/* a linha entre blocos do projeto é reta: o canto arredondado entortava as pontas */
+.org-bloco+.org-bloco{border-radius:0} .org-bloco.recebendo{border-radius:var(--r-sm)}
+/* no dedo, o botão pequeno continua pequeno no desenho e ganha 44px de toque */
+@media (pointer:coarse){
+  :where(.btn-ic--p,.msg-acao,.chip--botao,.btn--p,.inicio-tema){position:relative}
+  :is(.btn-ic--p,.msg-acao,.chip--botao,.btn--p,.inicio-tema)::after{content:"";position:absolute;inset:-4px 0;border-radius:inherit}
+  .inicio-temas{padding-block:4px;margin-block:-4px}
+}
+/* em tela estreita, as opções lado a lado apertam o respiro em vez de cortar a última */
+@media (max-width:420px){.escolha label,.escolha .escolha-op{padding-inline:7px}}

@@ -33,7 +33,7 @@
   function normalizarParte(p) {
     if (!p || typeof p !== 'object') return null;
     if (p.tipo === 'texto') return { ...p, texto: texto(p.texto) };
-    if (p.tipo === 'ferramenta') return { tipo: 'ferramenta', id: texto(p.id), nome: texto(p.nome), titulo: texto(p.titulo), servidor: texto(p.servidor), icone: texto(p.icone), args: p.args && typeof p.args === 'object' ? p.args : {}, estado: ['ok', 'erro', 'negada'].includes(p.estado) ? p.estado : 'parada', resultado: texto(p.resultado), ms: +p.ms || 0, ...(Array.isArray(p.imagens) ? { imagens: p.imagens.filter(i => i && /^image\/(png|jpeg|webp|gif)$/.test(i.mime) && typeof i.dados === 'string').slice(0, 4).map(i => ({ mime: i.mime, dados: i.dados })) } : {}) };
+    if (p.tipo === 'ferramenta') return { tipo: 'ferramenta', id: texto(p.id), nome: texto(p.nome), titulo: texto(p.titulo), servidor: texto(p.servidor), icone: texto(p.icone), args: p.args && typeof p.args === 'object' ? p.args : {}, estado: ['ok', 'erro', 'negada'].includes(p.estado) ? p.estado : 'parada', resultado: texto(p.resultado), ms: +p.ms || 0, ...(Array.isArray(p.imagens) ? { imagens: p.imagens.filter(i => i && /^image\/(png|jpeg|webp|gif)$/.test(i.mime) && typeof i.dados === 'string').slice(0, 4).map(i => ({ mime: i.mime, dados: i.dados })) } : {}), ...(Array.isArray(p.saidas) ? { saidas: p.saidas.filter(s => s && typeof s.nome === 'string' && typeof s.dados === 'string').slice(0, 6).map(s => ({ nome: s.nome, dados: s.dados })) } : {}) };
     return ['imagem', 'arquivo', 'audio'].includes(p.tipo) ? { ...p, mime: texto(p.mime), nome: texto(p.nome) } : null;
   }
   function novoNo(n = {}) {
@@ -163,12 +163,16 @@
   /* ---------- gravar ---------- */
   const semPrivados = o => { const r = {}; for (const k in o) if (k[0] !== '_') r[k] = o[k]; return r; };
   /* Cópia leve para o banco: sem base64 grande e sem campos internos (começam com _). */
+  const noRaso = n => ({ ...semPrivados(n), partes: n.partes.map(p => { const q = semPrivados(p); if (q.ref) delete q.dados; return q; }) });
+  function raso(conv) { const nos = {}; for (const [id, n] of Object.entries(conv.nos)) nos[id] = noRaso(n); return { ...semPrivados(conv), nos }; }
   function serializar(conv) {
-    const nos = {}; for (const [id, n] of Object.entries(conv.nos)) nos[id] = { ...semPrivados(n), partes: n.partes.map(p => { const q = semPrivados(p); if (q.ref) delete q.dados; return q; }) };
-    const c = { ...semPrivados(conv), nos };
+    const c = raso(conv);
     try { return structuredClone(c); } catch (e) { return JSON.parse(JSON.stringify(c)); }
   }
-  const h = v => U.hash(JSON.stringify(v) ?? '');
+  /* texto longo é resumido uma vez só: o mesmo texto não é lido de novo a cada gravação */
+  const resumos = new Map();
+  function resumo(s) { let r = resumos.get(s); if (r === undefined) { r = '\u0000' + s.length + ':' + U.hash(s); if (resumos.size > 1500) { let n = 500; for (const k of resumos.keys()) { resumos.delete(k); if (!--n) break; } } resumos.set(s, r); } return r; }
+  const h = v => U.hash(JSON.stringify(v, (k, x) => typeof x === 'string' && x.length > 400 ? resumo(x) : x) ?? '');
   const FORA = new Set(['id', 'rev', 'nos', 'raizes', 'vv']);
   const SO_DA_ABA = new Set(['folha', 'ativos', 'rascunho', 'mudada']);   // diferença só nisto não pede nova gravação
   function retrato(serial) {
@@ -178,7 +182,7 @@
     for (const k in serial) if (!FORA.has(k)) campos[k] = h(serial[k]);
     return { nos, campos };
   }
-  const garantirBase = conv => { if (conv && !conv.temporaria && conv.rev && !bases.has(conv.id)) bases.set(conv.id, { ...retrato(serializar(conv)), antes: null }); return conv; };
+  const garantirBase = conv => { if (conv && !conv.temporaria && conv.rev && !bases.has(conv.id)) bases.set(conv.id, { ...retrato(raso(conv)), antes: null }); return conv; };
   function falhou(e) {
     console.error('[conversas] não consegui gravar', e && e.name);
     bus.emit('armazenamento:erro', { erro: e });
@@ -195,35 +199,58 @@
   }
   async function gravar(conv, rapido) {
     if (conv.temporaria || !mapa.has(conv.id) || (vazia(conv) && !conv.rev)) return;
-    if (!rapido) { const g = await CA.db.get('conversas', conv.id); if (g && conv.rev && Object.entries(g.vv || {}).some(([a, v]) => ((conv.vv || {})[a] || 0) < v)) { if (mesclar(conv, g)) bus.emit('conversa:mudou', conv); } }
+    if (!rapido && !(canal && minhas.has(conv.id))) { const g = await CA.db.get('conversas', conv.id); if (g && conv.rev && Object.entries(g.vv || {}).some(([a, v]) => ((conv.vv || {})[a] || 0) < v)) { if (mesclar(conv, g)) bus.emit('conversa:mudou', conv); } }
     if (!mapa.has(conv.id)) return;
     const anexos = soltarAnexos(conv);       // define as refs antes da cópia
     conv.rev = (conv.rev || 0) + 1;
     conv.vv = Object.fromEntries([...Object.entries(conv.vv || {}).filter(([k]) => k !== ABA).slice(-7), [ABA, conv.rev]]);   // quem já viu o quê
-    const s = serializar(conv), antes = bases.get(conv.id);
-    const g = CA.db.por('conversas', s);
+    const s = raso(conv), antes = bases.get(conv.id);
+    const g = CA.db.por('conversas', s).catch(e => { if (e && e.name === 'DataCloneError') return CA.db.por('conversas', serializar(conv)); throw e; });
     bases.set(conv.id, { ...retrato(s), antes: antes ? { nos: antes.nos, campos: antes.campos } : null });
     await Promise.all([anexos, g]);
     // apagada enquanto gravava: não deixa a conversa voltar
     if (!mapa.has(conv.id)) return void CA.db.tirar('conversas', conv.id);
-    avisouErro = false; dizer({ tipo: 'salvou', id: conv.id, rev: s.rev });
+    avisouErro = false; if (!rapido) minhas.add(conv.id); inteiras.set(conv.id, new Set(Object.keys(s.nos))); tirarDiario(conv.id); dizer({ tipo: 'salvou', id: conv.id, rev: s.rev });
+  }
+  /* ---------- diário: enquanto a resposta chega, só ela é gravada ----------
+     A conversa inteira vai para o banco no começo e no fim. No meio, vai um registro pequeno com a mensagem viva.
+     Se o app cair, carregar() junta o diário à conversa e nada do que chegou se perde. */
+  const minhas = new Set(), inteiras = new Map();      // conversas que só esta aba mexeu ; ids que já estão gravados por inteiro
+  const esqueceMinhas = () => minhas.clear(); window.addEventListener('pageshow', esqueceMinhas); document.addEventListener('visibilitychange', esqueceMinhas); document.addEventListener('resume', esqueceMinhas);
+  const lerDiarios = () => { try { const l = JSON.parse(CA.ls.ler('diarios') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+  function tirarDiario(id) { const l = lerDiarios(); if (!l.includes(id)) return; CA.ls.gravar('diarios', JSON.stringify(l.filter(x => x !== id))); CA.db.tirar('kv', 'diario:' + id).catch(() => {}); }
+  function gravarDiario(conv) {
+    const ids = [...gerandoAqui].filter(id => conv.nos[id]), ja = inteiras.get(conv.id), so = pendentes.get(conv.id)?.leve; if (so && conv.rev && !inteiras.has(conv.id) && Object.values(conv.nos).every(n => n.estado !== 'gerando')) inteiras.set(conv.id, new Set()); if (!(ids.length || so) || !conv.rev || !(ja || so) || !ids.every(id => ja && ja.has(id)) || conv.temporaria) return null;
+    const p = pendentes.get(conv.id); if (p) { clearTimeout(p.t); pendentes.delete(conv.id); }
+    const nos = {}; soltarAnexos({ id: conv.id, partes: ids.flatMap(id => conv.nos[id].partes) }).catch(falhou); for (const id of ids) nos[id] = noRaso(conv.nos[id]);
+    const campos = semPrivados(conv); delete campos.nos; delete campos.raizes;
+    const l = lerDiarios(); if (!l.includes(conv.id)) CA.ls.gravar('diarios', JSON.stringify([...l, conv.id]));
+    return CA.db.por('kv', { id: 'diario:' + conv.id, rev: conv.rev, campos, nos }).catch(falhou);
+  }
+  async function juntarDiarios(todas) {
+    for (const id of lerDiarios()) {
+      const c = todas.find(x => x && x.id === id); let d = null; try { d = await CA.db.get('kv', 'diario:' + id); } catch (e) { continue; }
+      if (!c || !d || (c.rev || 0) > d.rev) { tirarDiario(id); continue; }
+      Object.assign(c, d.campos); for (const [k, n] of Object.entries(d.nos || {})) if (c.nos && c.nos[k]) c.nos[k] = { ...n, filhos: c.nos[k].filhos };
+    }
   }
   function salvarJa(conv, rapido) {
     if (!conv) return Promise.resolve();
     const p = pendentes.get(conv.id); if (p) { clearTimeout(p.t); pendentes.delete(conv.id); }
     if (conv.temporaria) return Promise.resolve();
     if (vazia(conv) && !conv.rev) { conv.rascunho ? CA.ls.gravar('rascunho-novo', conv.rascunho) : CA.ls.tirar('rascunho-novo'); return Promise.resolve(); }
-    if (rapido) return gravar(conv, true).catch(falhou);
+    if (rapido) return gravarDiario(conv) || gravar(conv, true).catch(falhou);
     const trava = async f => { if (!navigator.locks) return f(); let entrou = false; try { return await navigator.locks.request('murmelyn:' + conv.id, () => { entrou = true; return f(); }); } catch (e) { if (entrou) throw e; return f(); } };
     const f = (filas.get(conv.id) || Promise.resolve()).then(() => trava(() => gravar(conv))).catch(falhou);
     filas.set(conv.id, f); f.then(() => { if (filas.get(conv.id) === f) filas.delete(conv.id); });
     return f;
   }
   /* Adia a gravação, mas nunca mais que 2 s: numa resposta longa, uma queda perde no máximo isso. */
-  function salvar(conv) {
+  /* leve: mudou só um campo da conversa, como o rascunho. As mensagens não precisam ir de novo. */
+  function salvar(conv, leve) {
     if (!conv || conv.temporaria) return;
-    const p = pendentes.get(conv.id) || { desde: Date.now() }; clearTimeout(p.t);
-    p.t = setTimeout(() => salvarJa(conv), Math.max(0, Math.min(ESPERA, p.desde + ESPERA_MAX - Date.now()))); p.conv = conv; pendentes.set(conv.id, p);
+    const p = pendentes.get(conv.id) || { desde: Date.now(), leve: true }; clearTimeout(p.t); p.leve = p.leve && leve === true;
+    p.t = setTimeout(() => gravarDiario(conv) || salvarJa(conv), Math.max(0, Math.min(ESPERA, p.desde + ESPERA_MAX - Date.now()))); p.conv = conv; pendentes.set(conv.id, p);
   }
   function descarregar(rapido) { return Promise.all([...[...pendentes.values()].map(p => salvarJa(p.conv, rapido)), ...filas.values()]); }   // inclui o que já está gravando
 
@@ -293,19 +320,20 @@
     canal.unref?.();
     canal.onmessage = ({ data: m }) => {
       if (!m || m.aba === ABA) return;
-      if (m.tipo === 'salvou') chegou(m.id, m.rev, m.aba);
+      if (m.tipo === 'salvou') { minhas.delete(m.id); chegou(m.id, m.rev, m.aba); }
       else if (m.tipo === 'apagou') { const c = mapa.get(m.id); if (c && !Object.keys(c.nos).some(id => gerandoAqui.has(id))) { esquecer(c); if (idAtual === m.id) nova(); bus.emit('conversa:apagada', { id: m.id }); bus.emit('conversas'); } }
       else if (m.tipo === 'quem') { const ids = m.ids.filter(i => gerandoAqui.has(i)); if (ids.length) dizer({ tipo: 'eu', q: m.q, ids }); }
       else if (m.tipo === 'eu') { const s = perguntas.get(m.q); if (s) m.ids.forEach(i => s.add(i)); }
     };
   }
-  function esquecer(conv) { const p = pendentes.get(conv.id); if (p) { clearTimeout(p.t); pendentes.delete(conv.id); } clearTimeout(vigias.get(conv.id)); mapa.delete(conv.id); bases.delete(conv.id); }
+  function esquecer(conv) { const p = pendentes.get(conv.id); if (p) { clearTimeout(p.t); pendentes.delete(conv.id); } clearTimeout(vigias.get(conv.id)); mapa.delete(conv.id); bases.delete(conv.id); inteiras.delete(conv.id); minhas.delete(conv.id); tirarDiario(conv.id); }
 
   /* ---------- operações ---------- */
   function carregar() {
     return carga || (carga = (async () => {
       abrirCanal();
       let todas = []; try { todas = await CA.db.todos('conversas') || []; } catch (e) { falhou(e); }
+      await juntarDiarios(todas);
       for (const c of todas) if (c && c.id && !mapa.has(c.id)) mapa.set(c.id, normalizar(c));
       const caidas = [...mapa.values()].map(c => [c, Object.values(c.nos).filter(n => n.estado === 'gerando')]).filter(x => x[1].length);
       await Promise.all(caidas.map(async ([c, nos]) => (await recuperar(c, nos)) ? salvar(c) : vigiar(c)));

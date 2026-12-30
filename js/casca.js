@@ -302,20 +302,22 @@
     const def = CA.vistas.get(id); if (!def) return false;
     const de = vista?.id; fecharGaveta(); limparVista();
     const col = el('div.vista-col', { class: def.largura === 'cheia' ? 'vista-col--cheia' : '' });
-    L.vista.append(col); if (!de) CA.gestos?.sairConversa?.(L.fio, L.rodape); L.vista.hidden = false; L.fio.hidden = true; L.rodape.hidden = true;
+    L.vista.append(col); if (!de) CA.gestos?.sairConversa?.(L.fio, L.rodape); L.vista.hidden = false; L.vista.parentElement.classList.add('com-tela'); L.fio.hidden = true; L.rodape.hidden = true;
     vista = { id, def }; vista.soltar = camada(() => { if (vista) vista.soltar = null; mostrarConversa(); });
     L.vista.scrollTop = 0; L.vista.setAttribute('aria-label', def.nome || id);
     try {
       const r = def.montar(col, args);
       if (typeof r === 'function') vista.desmontar = r; else if (r && typeof r.then === 'function') r.then(f => { if (typeof f === 'function') { if (vista?.def === def) vista.desmontar = f; else f(); } }, e => console.error('[vista ' + id + ']', e));
     } catch (e) { console.error('[vista ' + id + ']', e); col.append(el('p.vista-falha', T('Esta tela não abriu. Recarregue a página e tente de novo.'))); }
+    if (/^(projetos|assistentes|prompts|equipe|oficina|imagens|uso)$/.test(id) && !col.querySelector('h1')) (col.querySelector('.of') || col).prepend(el('h1.tv.tv-solto', def.nome));
     CA.gestos?.entrarTela ? CA.gestos.entrarTela(col, de, id) : CA.mov?.entrar?.(col, 'vista');
+    const comTitulo = () => { if (vista?.def === def) L.vista.parentElement.classList.toggle('com-titulo', !!L.vista.querySelector('h1.tv')); }; comTitulo(); setTimeout(comTitulo, 250);
     titulo(); desenharItens(); CA.bus.emit('vista', { id });
     return true;
   }
   function mostrarConversa() {
     if (!vista) return;
-    limparVista(); L.vista.hidden = true; L.fio.hidden = false; L.rodape.hidden = false; CA.gestos?.voltarConversa?.(L.fio, L.rodape);
+    limparVista(); L.vista.hidden = true; L.vista.parentElement.classList.remove('com-tela', 'com-titulo'); L.fio.hidden = false; L.rodape.hidden = false; CA.gestos?.voltarConversa?.(L.fio, L.rodape);
     titulo(); desenharItens(); CA.bus.emit('vista', { id: null });
   }
 

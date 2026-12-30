@@ -105,7 +105,7 @@
   /* ---------- rascunho por conversa ---------- */
   function guardarJa() {
     const c = donoDoCampo; if (!c || c.id !== convId || !L.campo || (c.rascunho || '') === L.campo.value) return;
-    c.rascunho = L.campo.value; CA.conversas?.salvar?.(c);      // salvar já espera sozinho; conversa vazia guarda só o texto
+    c.rascunho = L.campo.value; CA.conversas?.salvar?.(c, true);      // salvar já espera sozinho; conversa vazia guarda só o texto
   }
   let donoDoCampo = null;
   function aoAbrirConversa(c) {

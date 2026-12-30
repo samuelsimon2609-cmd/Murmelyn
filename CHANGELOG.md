@@ -2,6 +2,46 @@
 
 As datas são do dia em que cada versão ficou pronta.
 
+## 5.0.0 (30/12/2026)
+
+- **Estúdios:** seis lugares novos para criar, em Mais, Estúdios. Todos têm exemplos prontos, desfazer e pedidos à IA dentro do editor, em português, inglês e espanhol.
+- **Movielyn,** o editor de vídeo. A IA monta as cenas, e você muda elementos, sons, vozes, legendas, câmera e passagens numa linha do tempo. Circule algo no quadro para pedir uma mudança só ali. Baixa em MP4 até 4K, PNG, SRT e WAV.
+- **Songlyn** cria músicas em trilhas, com cada nota editável, e baixa em WAV e MIDI.
+- **Podlyn** transforma um tema ou arquivo em conversa entre dois apresentadores, e você pode entrar nela.
+- **Worldlyn** cria lugares em 3D para andar, voar, fotografar e gravar. O mapa pode ser baixado em GLB, em pacote para jogos ou como página jogável, e a IA pode colocá-lo no seu jogo pelo Codlyn.
+- **Screenlyn** desenha as telas de um app, ligadas entre si, para testar na hora.
+- **Flowlyn** transforma uma tarefa repetida em mini app, com campos e passos.
+- O app volta a abrir quando o armazenamento do navegador não responde. Desde a 3.2.0, a parte do Python esperava por ele.
+
+## 4.1.1 (29/12/2026)
+
+- O Codlyn rola sem travar com o Shopp na tela.
+
+## 4.1.0 (29/12/2026)
+
+- **Conversas longas continuam leves:** a tela mantém só as mensagens por perto, e o trabalho de cada resposta deixou de crescer com o tamanho da conversa. Se o aparelho não acompanhar, o app desliga enfeites antes de travar.
+- Enquanto a resposta chega, só ela é gravada. Se o app cair, o que chegou volta ao abrir.
+
+## 4.0.0 (29/12/2026)
+
+- **Visual novo:** barra em verde de mata, letras e botões mais encorpados, cores mais fortes e animações refeitas, no claro, no escuro e no contraste alto.
+
+## 3.3.0 (29/12/2026)
+
+- Acabamento visual da tela inicial, das telas internas e do celular.
+
+## 3.2.0 (29/12/2026)
+
+- **Python no navegador:** a IA roda Python no seu aparelho, com pandas, numpy e matplotlib. O download só acontece depois que você permite, e o código roda isolado, sem internet.
+
+## 3.1.4 (29/12/2026)
+
+- A busca na web funciona com o DeepSeek. Com ela ligada, as ferramentas do app ficam de fora, e a conversa avisa.
+
+## 3.1.3 (29/12/2026)
+
+- **Memória separada por projeto:** o que a IA guarda num projeto pode ficar só nele.
+
 ## 3.1.2 (29/12/2026)
 
 - **O nome da tela fica sempre à vista no celular,** na barra de cima, uma vez só. Antes ele aparecia repetido em algumas telas, sumia em outras e podia ficar abaixo da dobra.

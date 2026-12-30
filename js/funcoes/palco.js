@@ -95,6 +95,8 @@
   const memo = new WeakMap();      // mensagem -> {t, blocos}
   function blocosDe(no) {
     const t = C().textoDe(no), m = memo.get(no); if (m && m.t === t) return m.b;
+    /* texto novo depois do último bloco fechado não muda bloco nenhum */
+    if (m && t.length > m.t.length && m.b.every(x => x.fechado) && t.startsWith(m.t) && !/[`~]/.test(t.slice(m.t.lastIndexOf('\n') + 1))) { m.t = t; return m.b; }
     const b = /```|~~~/.test(t) ? cercas(t) : [];
     b.forEach((x, i) => { x.i = i; x.tipo = tipoDe(x.lang, x.codigo); x.linhas = contar(x.codigo); x.obra = !!x.tipo && ehObra(x.tipo, x.codigo, x.linhas); x.fonte = x.codigo; });
     juntarPartes(b); for (const x of b) if (x.obra) x.nome = nomeDe(x.tipo, x.fonte, x.arquivo);
@@ -151,9 +153,13 @@
     for (const p of l) for (const x of p.versoes.slice(-4)) { const n = parecidos(x.b, v.b); if (n > nota) { nota = n; melhor = p; } }
     return melhor;
   }
+  const memoPaginas = new WeakMap();      // conversa -> {marca, r}: só refaz quando algum bloco, versão ou estado mudou
   function paginas(conv) {
     const r = []; if (!conv || !conv.nos) return r;
-    const nos = Object.values(conv.nos).filter(n => n.papel === 'assistant').sort((a, b) => a.criado - b.criado);
+    const nos = Object.values(conv.nos).filter(n => n.papel === 'assistant' && blocosDe(n).some(b => b.obra && b.dentroDe == null)).sort((a, b) => a.criado - b.criado);
+    const marca = []; for (const n of nos) { marca.push(n, n.estado); for (const b of blocosDe(n)) if (b.obra && b.dentroDe == null) marca.push(b.i, b.fonte, b.fechado); const e = n.extra && n.extra.palcoEd; if (e) for (const k in e) for (const x of e[k] || []) marca.push(k, x.codigo); }
+    const m = memoPaginas.get(conv); if (m && m.marca.length === marca.length && m.marca.every((x, i) => x === marca[i])) return m.r.slice();
+    memoPaginas.set(conv, { marca, r });
     for (const no of nos) {
       const usadas = new Set(), conta = {};
       for (const b of blocosDe(no)) {
@@ -164,7 +170,7 @@
       }
     }
     for (const p of r) p.versoes.sort((a, b) => a.criado - b.criado);
-    return r;
+    return r.slice();
   }
   const ultima = p => p.versoes[p.versoes.length - 1];
   const todas = () => C().lista().flatMap(paginas).sort((a, b) => ultima(b).criado - ultima(a).criado);
@@ -294,11 +300,12 @@
     /* Sem os scripts da página, o que ela deixa invisível para animar depois ficaria sumido. */
     function revelar() {
       var l = d.body ? d.body.getElementsByTagName('*') : [];
-      for (var i = 0; i < l.length && i < 1500; i++) { var s = w.getComputedStyle(l[i]); if (s.opacity === '0' && !/fixed|absolute/.test(s.position) && s.pointerEvents !== 'none') { l[i].style.setProperty('opacity', '1', 'important'); l[i].style.setProperty('transform', 'none', 'important'); } }
+      var some = [], max = K.mini ? 400 : 1500; for (var j = 0; j < l.length && j < max; j++) { var s = w.getComputedStyle(l[j]); if (s.opacity === '0' && !/fixed|absolute/.test(s.position) && s.pointerEvents !== 'none') some.push(l[j]); }
+      l = some; for (var i = 0; i < l.length; i++) { { l[i].style.setProperty('opacity', '1', 'important'); l[i].style.setProperty('transform', 'none', 'important'); } }
     }
     function lugar() { if (K.x || K.y) try { w.scrollTo({ left: K.x, top: K.y, behavior: 'instant' }); } catch (e) { w.scrollTo(K.x, K.y); } }
     function corpo() { var b = d.body; diz({ t: 'corpo', cheio: !!b && !!((b.innerText || b.textContent || '').trim() || b.querySelector('canvas,svg,img,video,input,button')) }); }
-    function pronto() { if (foi) return; foi = 1; if (K.vivo) revelar(); lugar(); diz({ t: 'pronto' }); }
+    function pronto() { if (foi) return; foi = 1; if (K.vivo && !K.mini) revelar(); lugar(); diz({ t: 'pronto' }); }
     d.addEventListener('DOMContentLoaded', function () { if (K.vivo) revelar(); lugar(); setTimeout(pronto, K.pressa ? 0 : 900); });
     w.addEventListener('load', function () { setTimeout(pronto, 20); if (K.corpo) { setTimeout(corpo, 60); setTimeout(corpo, 700); } });
   }
@@ -353,17 +360,28 @@
   /* ================= miniatura ================= */
   let vigia = null; const MINI_L = 1280;
   function medirMini(m) { const l = m.clientWidth; if (l && m.firstChild?.style) m.style.setProperty('--s', (l / MINI_L).toFixed(4)); }
-  function acenderMini(m) {
-    if (m._aceso) return; m._aceso = true; const v = m._v;
-    const f = criarIframe(montarDoc(v.tipo === 'html' ? semScripts(v.codigo) : v.codigo, v.tipo, { mini: 1, vivo: 1, tk: '' }).html, '', { sandbox: 'allow-scripts', allow: '', tabindex: -1, 'aria-hidden': 'true', loading: 'eager' });
+  const altos = new Map();
+  function altoDaPagina(h) {
+    let r = altos.get(h); if (r !== undefined) return r; r = semScripts(h); const b = /<body\b[^>]*>/i.exec(r), ini = b ? b.index + b[0].length : 0;
+    if (r.length - ini > 14000) { let fim = r.indexOf('>', ini + 14000); r = r.slice(0, fim < 0 ? undefined : fim + 1).replace(/<[^<>]*$/, ''); }
+    if (altos.size > 60) altos.delete(altos.keys().next().value); altos.set(h, r); return r;
+  }
+  /* rolando, nenhuma miniatura nasce; paradas, nascem uma por vez. Só as doze últimas ficam vivas */
+  const naFila = new Set(), acesas = new Set(); let tMini = 0, rolouEm = 0;
+  document.addEventListener('scroll', () => { rolouEm = performance.now(); }, { capture: true, passive: true });
+  const andarMinis = () => { tMini = 0; const falta = 180 - (performance.now() - rolouEm); if (falta > 0) { tMini = setTimeout(andarMinis, falta); return; } for (const m of naFila) { naFila.delete(m); if (m.isConnected && !m._aceso) { acenderJa(m); break; } } if (naFila.size) tMini = setTimeout(() => CA.leveza.ocioso(andarMinis), 60); };
+  function acenderMini(m) { if (m._aceso) { acesas.delete(m); acesas.add(m); return; } naFila.add(m); if (!tMini) tMini = setTimeout(andarMinis, 30); }
+  function acenderJa(m) {
+    if (m._aceso) return; m._aceso = true; acesas.add(m); if (acesas.size > 12) apagarMini(acesas.values().next().value); const v = m._v;
+    const f = criarIframe(montarDoc(v.tipo === 'html' ? altoDaPagina(v.codigo)  : v.codigo, v.tipo, { mini: 1, vivo: 1, tk: '' }).html, '', { sandbox: 'allow-scripts', allow: '', tabindex: -1, 'aria-hidden': 'true', loading: 'eager' });
     f.addEventListener('load', () => m.classList.add('pronta'), { once: true }); m.prepend(f); medirMini(m);
   }
-  function apagarMini(m) { if (!m._aceso) return; m._aceso = false; m.classList.remove('pronta'); m.querySelector('iframe')?.remove(); }
+  function apagarMini(m) { naFila.delete(m); acesas.delete(m); if (!m._aceso) return; m._aceso = false; m.classList.remove('pronta'); m.querySelector('iframe')?.remove(); }
   /* A página de verdade, encolhida e sem scripts. Só existe enquanto está perto da tela. */
   function miniatura(v) {
     const t = TIPOS[v.tipo], m = el('span.pv-mini', { 'aria-hidden': 'true', dataset: { tipo: v.tipo } }, CA.icone(t.ic, 20)); m._v = v;
     if (!t.quadro || v.tipo === 'js' || v.tipo === 'css') { m.append(el('span.pv-mini-texto', v.codigo.slice(0, 900))); return m; }
-    if (!vigia && window.IntersectionObserver) vigia = new IntersectionObserver(es => { for (const e of es) { if (!e.target.isConnected && !e.isIntersecting) { apagarMini(e.target); vigia.unobserve(e.target); } else e.isIntersecting ? acenderMini(e.target) : apagarMini(e.target); } }, { rootMargin: '200px' });
+    if (!vigia && window.IntersectionObserver) vigia = new IntersectionObserver(es => { for (const e of es) { if (!e.target.isConnected && !e.isIntersecting) { apagarMini(e.target); vigia.unobserve(e.target); } else e.isIntersecting ? acenderMini(e.target) : naFila.delete(e.target); } }, { rootMargin: '200px' });
     if (vigia) vigia.observe(m); return m;
   }
 
@@ -924,7 +942,7 @@
     return !CA.casca.vistaAtual() && !CA.casca.palco.aberto() && !document.querySelector('dialog[open]') && ($('#voz')?.hidden ?? true);
   }
   function passoVivo(conv, no) {
-    tVivo = 0; if (C().atual()?.id !== conv.id) return; vigiarMensagem(conv, no); atualizarCartoes();
+    tVivo = 0; if (C().atual()?.id !== conv.id) return; vigiarMensagem(conv, no); for (const c of CA.mensagens?.elementoDe?.(no.id)?.querySelectorAll('.pv-cartao') || []) if (c._p) pintarCartao(c);
     const l = blocosDe(no).filter(b => b.obra && b.dentroDe == null), b = l[l.length - 1]; if (!b) return; const chave = chaveDe(no, b.i);
     if (S.vistoVivo !== chave) {      // cada bloco novo chama o painel uma vez só: se a pessoa for ver outra coisa, fica onde ela está
       if (aberto()) { S.vistoVivo = chave; S.livre = false; ir(conv.id, chave, S.aba === 'codigo' ? 'codigo' : 'previa'); return; }

@@ -3,7 +3,7 @@ import assert from 'assert'; import fs from 'fs'; import { abrir } from './ambie
 const srv = await iniciar(), testes = [], teste = (nome, fn) => testes.push([nome, fn]);
 const K = { groq: 'gsk_' + 'a1B2c3D4'.repeat(6), gemini: 'AIza' + 'Sy12345678'.repeat(3) + 'abcde', or: 'sk-or-v1-' + 'ab12'.repeat(16), sk: 'sk-' + 'Zz9'.repeat(14), deep: 'sk-' + '0a1b2c3d'.repeat(4) };
 // das outras funções nada entra aqui: cada uma tem o seu teste
-const BASE = [...fs.readFileSync(new URL('../', import.meta.url).pathname + 'index.html', 'utf8').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(f => !f.includes('/funcoes/') || f.endsWith('/comecar.js'));
+const BASE = [...fs.readFileSync(new URL('../', import.meta.url).pathname + 'index.html', 'utf8').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(f => !/\/(funcoes|estudios)\//.test(f) || f.endsWith('/comecar.js'));
 async function pagina(op = {}) {
   srv.usar(''); const p = await abrir({ fetch: srv.fetch, so: BASE, ...op }), $ = (s, b = p.d) => b.querySelector(s), $$ = (s, b = p.d) => [...b.querySelectorAll(s)];
   const tecla = (alvo, key, o = {}) => { const e = new p.w.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...o }); alvo.dispatchEvent(e); return e; };

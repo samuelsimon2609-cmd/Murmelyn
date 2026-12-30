@@ -68,6 +68,20 @@ compartilha um projeto por arquivo, link ou código, e vê tudo o que vem dentro
 o de outra pessoa. Chaves nunca vão junto.
 
 
+ESTÚDIOS
+Abra em Mais, Estúdios. Cada um tem exemplos prontos, que abrem sem IA.
+Movielyn   a IA monta um vídeo animado e você edita cenas, elementos, sons, vozes e legendas.
+           Circule algo no quadro para pedir uma mudança só ali. Baixa em MP4, PNG, SRT e WAV.
+           São animações desenhadas, com as suas fotos e vídeos. Não gera filmagem realista.
+Songlyn    músicas em trilhas, com cada nota editável. Baixa em WAV e MIDI. Não canta.
+Podlyn     um tema ou arquivo vira conversa entre dois apresentadores, e dá para entrar nela.
+Worldlyn   um lugar em 3D para andar, voar e gravar.
+           Baixe o mapa para o seu jogo, ou peça para a IA colocá-lo nele.
+Screenlyn  telas de um app, ligadas entre si e prontas para testar.
+Flowlyn    uma tarefa repetida vira um mini app com campos e passos.
+A voz do navegador só toca, não entra em arquivo baixado. Grave a sua ou ligue outra em Ajustes, Voz.
+
+
 GRÁFICOS, SLIDES, DOCUMENTOS E AGENDA
 Peça um gráfico, um diagrama ou slides, e eles aparecem na conversa. Os slides baixam em
 PowerPoint ou PDF. Em Biblioteca ficam os documentos, imagens e arquivos. Em Agenda você marca

@@ -10,8 +10,8 @@
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="manifest" href="manifesto.webmanifest">
 <link rel="apple-touch-icon" href="icones-app/apple-touch-180.png">
-<script>try{var t=JSON.parse(localStorage.getItem('murmelyn:p:tema')||localStorage.getItem('chatai:p:tema')||'"auto"');document.documentElement.dataset.tema=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro'):t}catch(e){}</script>
-<style id="primeira-pintura">html{background:#f7faf6}html[data-tema=escuro]{background:#1c231f}#primeira{position:fixed;inset:0;display:grid;place-items:center;color:#3f8f6b;pointer-events:none;transition:opacity .24s,visibility 0s .24s}html[data-tema=escuro] #primeira{color:#5cae87}.pronto #primeira{opacity:0;visibility:hidden}.calmo #primeira{transition:none}</style>
+<script>try{var t=JSON.parse(localStorage.getItem('murmelyn:p:tema')||localStorage.getItem('chatai:p:tema')||'"auto"');document.documentElement.dataset.tema=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro'):t;document.documentElement.dataset.destaque=JSON.parse(localStorage.getItem('murmelyn:p:destaque')||'"mata"')}catch(e){}</script>
+<style id="primeira-pintura">html{background:#f7faf6}html[data-tema=escuro]{background:#1c231f}#primeira{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:var(--mata,#174332);color:var(--mata-viva,#84d6aa);pointer-events:none;transition:opacity .24s,visibility 0s .24s}html[data-tema=escuro] #primeira{background:var(--mata,#0e3022)}.pronto #primeira{opacity:0;visibility:hidden}.calmo #primeira{transition:none}</style>
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/ui.css">
 <link rel="stylesheet" href="css/casca.css">
@@ -49,6 +49,8 @@
 <link rel="stylesheet" href="css/robusto.css">
 <link rel="stylesheet" href="css/gestos.css">
 <link rel="stylesheet" href="css/telas.css">
+<link rel="stylesheet" href="css/mata.css">
+<link rel="stylesheet" href="css/estudios.css">
 </head>
 <body>
 <div id="primeira" aria-hidden="true"><svg viewBox="0 0 100 100" width="44" height="44"><path fill="currentColor" d="M20.3 38.5C22.3 21.6 35.6 8.3 52.5 6.3C69.4 4.2 85.5 13.9 91.5 29.7C97.6 45.6 92.1 63.6 78.2 73.3C54.5 89.9 38 92 7 94C18 82 16.6 68.3 20.3 38.5Z"/></svg></div>
@@ -91,6 +93,7 @@
 <script src="js/nucleo.js"></script>
 <script src="js/icones.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/leveza.js"></script>
 <script src="js/movimento.js"></script>
 <script src="js/gota.js"></script>
 <script src="js/sons.js"></script>
@@ -140,6 +143,7 @@
 <script src="js/funcoes/entrega.js"></script>
 <script src="js/funcoes/atividade.js"></script>
 <script src="js/funcoes/essenciais.js"></script>
+<script src="js/funcoes/python.js"></script>
 <script src="js/funcoes/blocos.js"></script>
 <script src="js/funcoes/graficos.js"></script>
 <script src="js/funcoes/slides.js"></script>
@@ -181,6 +185,16 @@
 <script src="js/funcoes/controle.js"></script>
 <script src="js/funcoes/achados.js"></script>
 <script src="js/funcoes/apps.js"></script>
+<script src="js/estudios/base.js"></script>
+<script src="js/estudios/songlyn.js"></script>
+<script src="js/estudios/podlyn.js"></script>
+<script src="js/estudios/flowlyn.js"></script>
+<script src="js/estudios/screenlyn.js"></script>
+<script src="js/estudios/worldlyn.js"></script>
+<script src="js/estudios/worldlyn-jogo.js"></script>
+<script src="js/estudios/movielyn-motor.js"></script>
+<script src="js/estudios/movielyn.js"></script>
+<script src="js/folha.js"></script>
 <script src="js/fluidez.js"></script>
 <script src="js/gestos.js"></script>
 <script>CA.iniciar();</script>

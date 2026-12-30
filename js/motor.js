@@ -63,8 +63,13 @@
 
   /* ================= tokens ================= */
   /* Conta aproximada feita para português: palavra curta é 1 token, longa quebra a cada ~5 letras, acento e pontuação pesam. */
+  const contados = new Map();
   function estimar(t) {
-    t = String(t || ''); let n = 0, pal = 0, dig = 0, esp = 0;
+    t = String(t || ''); if (t.length < 300) return contar1(t); let n = contados.get(t); if (n !== undefined) return n;
+    n = contar1(t); if (contados.size > 600) { let k = 200; for (const x of contados.keys()) { contados.delete(x); if (!--k) break; } } contados.set(t, n); return n;
+  }
+  function contar1(t) {
+    let n = 0, pal = 0, dig = 0, esp = 0;
     const fechar = () => { if (pal) { n += pal <= 6 ? 1 : Math.ceil(pal / 5); pal = 0; } if (dig) { n += Math.ceil(dig / 3); dig = 0; } };
     for (let i = 0; i < t.length; i++) {
       const c = t.charCodeAt(i);
@@ -283,7 +288,9 @@ Como responder:
       const params = { ...conv.params, ...(op.params || {}) }; let teto;
       if (m.info && m.info.tipo === 'imagem') return desenharImagem(m);
       const montar = () => contexto(conv, continuando && antigo.trim() ? no.id : no.pai, { m, params, instrucao: op.instrucaoSistema, extras: op.extras ? op.extras() : [], teto, sinal, avisar: t => porAviso(conv, no, t), ...(op.volta ? { resumirAntigas: false } : {}) });
-      const fer = !op.semFerramentas && CA.ferramentas ? await Promise.race([CA.ferramentas.paraConversa(conv), parado]) : []; if (fer.length) params.ferramentas = fer;
+      const soBusca = m.provId === 'deepseek' && !!params.busca && !!m.info?.busca && !conv.codlyn && !op.semFerramentas;
+      if (soBusca) porAviso(conv, no, T('Com a busca na web ligada, o DeepSeek não usa as ferramentas do app. Para usá-las, desligue a busca.'));
+      const fer = !soBusca && !op.semFerramentas && CA.ferramentas ? await Promise.race([CA.ferramentas.paraConversa(conv), parado]) : []; if (fer.length) params.ferramentas = fer;
       const usarFerramentas = fer.length ? async l => {      // cada pedido do modelo vira uma peça na resposta, no lugar em que aconteceu
         soltarGuardado(); chegou = true; const s = [];
         /* a resposta que chegou com o app fechado quer usar ferramentas: o trabalho fica em pausa aqui, e só segue (e só gasta) quando a pessoa pedir */

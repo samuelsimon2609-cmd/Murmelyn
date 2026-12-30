@@ -32,7 +32,7 @@
 
   function montar(cima, baixo) {
     const s = ui().escolha({ rotulo: T('Modo da conversa'), rotuloOculto: true, opcoes: MODOS.map(m => ({ valor: m.id, nome: m.nome, icone: m.icone })), valor: atual(), aoMudar: v => trocar(v) });
-    const casa = el('div.md-troca', s), vao = el('div.md-comecos'); if (!CA.amb.toque) s.querySelector('.escolha').dataset.dica = T('Trocar com Alt+C'); cima.after(casa); baixo.before(vao); let era = null, arte = null, soltaArte = null;
+    const casa = el('div.md-troca', s, el('button.md-estudios', { type: 'button', onclick: () => CA.casca.mostrarVista('estudios') }, CA.icone('camadas', 17), T('Estúdios'))), vao = el('div.md-comecos'); if (!CA.amb.toque) s.querySelector('.escolha').dataset.dica = T('Trocar com Alt+C'); cima.after(casa); baixo.before(vao); let era = null, arte = null, soltaArte = null;
     const pintar = () => {
       const m = atual(); s.valor = m; document.documentElement.dataset.modo = m; if (m === era) return; const primeira = era === null; era = m; baixo.classList.toggle('md-some', m !== 'conversa'); vao.replaceChildren(...(m === 'codlyn' ? [doCodlyn()] : m === 'buildlyn' ? [doBuildlyn()] : [])); if (primeira) vao.firstChild?.classList.add('ja');
       soltaArte?.(); soltaArte = null; const velha = arte; arte = null; if (velha) { velha.classList.add('sai'); setTimeout(() => velha.remove(), 260); }

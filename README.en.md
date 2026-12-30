@@ -20,7 +20,7 @@ Open the file, paste your API key and chat with DeepSeek, Google Gemini, OpenAI,
 </p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-3.1.2-1f6a68" alt="Version 3.1.2"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-5.0.0-1f6a68" alt="Version 5.0.0"></a>
 <a href="#languages"><img src="https://img.shields.io/badge/languages-14-2f6b4f" alt="14 languages"></a>
 <a href="#supported-providers"><img src="https://img.shields.io/badge/providers-20-8a5a1f" alt="20 providers"></a>
 <a href="https://github.com/samuelsimon2609-cmd/murmelyn/actions/workflows/testes.yml"><img src="https://github.com/samuelsimon2609-cmd/murmelyn/actions/workflows/testes.yml/badge.svg" alt="Test status"></a>
@@ -41,6 +41,11 @@ Open the file, paste your API key and chat with DeepSeek, Google Gemini, OpenAI,
 - [How to get an API key](#how-to-get-an-api-key)
 - [Features](#features)
   - [Codlyn: the AI that codes with you](#codlyn-the-ai-that-codes-with-you)
+  - [Studios](#studios)
+  - [Movielyn: videos you can edit](#movielyn-videos-you-can-edit)
+  - [Songlyn: songs in tracks](#songlyn-songs-in-tracks)
+  - [Podlyn: your texts become a conversation](#podlyn-your-texts-become-a-conversation)
+  - [Worldlyn, Screenlyn and Flowlyn](#worldlyn-screenlyn-and-flowlyn)
   - [Left halfway? It pauses](#left-halfway-it-pauses)
   - [For everybody](#for-everybody)
   - [Work: from proposal to receipt](#work-from-proposal-to-receipt)
@@ -63,6 +68,7 @@ Open the file, paste your API key and chat with DeepSeek, Google Gemini, OpenAI,
   - [The AI changes the app for you](#the-ai-changes-the-app-for-you)
   - [Assistants, prompts and skills](#assistants-prompts-and-skills)
   - [Memory and projects](#memory-and-projects)
+  - [Python in the browser](#python-in-the-browser)
   - [Everyday developer tools](#everyday-developer-tools)
 - [Tutorials](#tutorials)
 - [Supported providers](#supported-providers)
@@ -81,7 +87,7 @@ Open the file, paste your API key and chat with DeepSeek, Google Gemini, OpenAI,
 
 ## What it is
 
-Murmelyn is a full AI chat app that fits in **one HTML file under 7 MB**. No install, no account and no app subscription. You use your own API key and pay only what the provider charges, or nothing if it has a free tier.
+Murmelyn is a full AI chat app that fits in **one HTML file of about 8 MB**. No install, no account and no app subscription. You use your own API key and pay only what the provider charges, or nothing if it has a free tier.
 
 | | Murmelyn |
 |---|---|
@@ -95,15 +101,16 @@ Murmelyn is a full AI chat app that fits in **one HTML file under 7 MB**. No ins
 
 **In numbers**
 
-| 20 | 14 | 17 | 12 | 36 | 1 |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| AI providers | languages | ready-made tasks | assistants | prompts | single file |
+| 20 | 14 | 6 | 17 | 12 | 36 | 1 |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| AI providers | languages | studios | ready-made tasks | assistants | prompts | single file |
 
 <sub>The 12 assistants are in Portuguese. Other languages come with 8.</sub>
 
 **Who it is for**
 
 - People who want to **get everyday things done** without learning how to write prompts.
+- People who want to **make videos, songs and screens** and keep editing after the AI.
 - People who **work with clients** and write proposals, invoices and receipts.
 - People who want **several AIs** without several subscriptions.
 - People who want to **know the cost** of every answer.
@@ -112,10 +119,11 @@ Murmelyn is a full AI chat app that fits in **one HTML file under 7 MB**. No ins
 
 ## A tour in pictures
 
-These drawings illustrate the features. They are not screenshots. Tap one to jump to its explanation.
+The studio pictures are real screens. The other drawings illustrate the features. Tap one to jump to its explanation.
 
 | | |
 |:---:|:---:|
+| <a href="#movielyn-videos-you-can-edit"><img src="docs/imagens/movielyn.png" alt="The Movielyn video editor" width="100%"></a><br><strong>Make videos</strong><br>the AI creates, you edit | <a href="#studios"><img src="docs/imagens/estudios.png" alt="The six studios" width="100%"></a><br><strong>Open a studio</strong><br>video, music, podcast, 3D worlds, screens and flows |
 | <a href="#side-by-side-comparison"><img src="docs/imagens/arte-comparar.png" alt="Illustration: one question going to four models" width="100%"></a><br><strong>Compare models</strong><br>one question for up to 4 AIs | <a href="#ready-made-pages-with-preview"><img src="docs/imagens/arte-previa.png" alt="Illustration: a request becoming a finished page" width="100%"></a><br><strong>Create pages</strong><br>with a side preview and download |
 | <a href="#choosing-a-model"><img src="docs/imagens/arte-modelos.png" alt="Illustration: a table of models" width="100%"></a><br><strong>Pick a model</strong><br>all of them in one table, with prices | <a href="#cost-counter"><img src="docs/imagens/arte-custos.png" alt="Illustration: spending chart" width="100%"></a><br><strong>Know what you spend</strong><br>per answer, per day and per model |
 | <a href="#work-from-proposal-to-receipt"><img src="docs/imagens/arte-trabalho.png" alt="Illustration: proposal, contract, invoice and receipt in sequence" width="100%"></a><br><strong>Serve clients</strong><br>proposal, contract, invoice and receipt | <a href="#agent-team"><img src="docs/imagens/arte-equipe.png" alt="Illustration: a coordinator and three specialists" width="100%"></a><br><strong>Build a team</strong><br>several agents on the same job |
@@ -199,6 +207,71 @@ Editing straight in the folder works in desktop Chrome and Edge, or in other bro
 #### Shopp
 
 Shopp is the mascot that lives on top of the text box. He reacts to what Codlyn is doing and plays with you: poke him, pet him, pull his hair, drag and drop him. Hold, or right-click, to play ball, feed him a bug or change his outfit. It all runs on the device, without calling the AI. To hide him: Settings, Shopp.
+
+### Studios
+
+<img src="docs/imagens/estudios.png" alt="The Studios screen, with Movielyn, Songlyn, Podlyn, Worldlyn, Screenlyn and Flowlyn" width="100%">
+
+Six places to make more than text. Open **More > Studios**. Each one has ready examples that open without a key, and saves your work in this browser. The screenshots show the Portuguese version; the studios are also in English and Spanish.
+
+| Studio | You ask for | You get | Download as |
+|---|---|---|---|
+| [**Movielyn**](#movielyn-videos-you-can-edit) | a video idea | animated scenes in a full editor | MP4, PNG, SRT and WAV |
+| [**Songlyn**](#songlyn-songs-in-tracks) | a mood or style | a song in tracks, with every note editable | WAV and MIDI |
+| [**Podlyn**](#podlyn-your-texts-become-a-conversation) | a topic or files | a conversation between two hosts | WAV and text |
+| [**Worldlyn**](#worldlyn-screenlyn-and-flowlyn) | a place | a 3D world to walk, fly through and take to your game | GLB, ZIP, HTML, video and photo |
+| [**Screenlyn**](#worldlyn-screenlyn-and-flowlyn) | an app | linked screens, ready to try | HTML |
+| [**Flowlyn**](#worldlyn-screenlyn-and-flowlyn) | a task you repeat | a mini app with fields and steps | |
+
+### Movielyn: videos you can edit
+
+<img src="docs/imagens/movielyn.png" alt="The Movielyn editor with the bee circled, the timeline and the color panel" width="100%">
+
+Describe the video and the AI builds the scenes. After that, everything is yours to change.
+
+- **Circle to ask:** select or circle elements on the frame and write the change. Only those change.
+- **Edit by hand:** drag, rotate, resize, trim and split scenes, draw, and set the path of each element.
+- **Sound:** music made to fit the video, 22 effects, narration, microphone recording and your own files.
+- **Captions:** nine styles, with the spoken word highlighted, and an SRT file.
+- **Your photos and videos** become elements, with trim, fit and volume.
+- **Formats:** landscape, vertical, square and portrait, up to 4K and 60 frames per second.
+
+> [!NOTE]
+> Movielyn makes **animation** from text, drawings, charts and your media. It does not generate realistic footage. The browser voice only plays in the preview: to have it in the file, record yours or turn on another voice in **Settings, Voice**. Where the browser can't record AAC, the MP4 sound is saved in Opus, which some older players can't open.
+
+### Songlyn: songs in tracks
+
+<img src="docs/imagens/songlyn.png" alt="Songlyn with guitar, flute, bass line and rhythm tracks and the notes on a grid" width="100%">
+
+- **Ask for a song** by mood, or start from an example.
+- **Change it note by note** on the grid, with volume, mute and solo on every track.
+- **Ask for tweaks:** "happier", "drop the drums from the intro".
+- **Take it with you** as WAV, or as MIDI to open in another music program.
+
+The sound is made on your device. Songlyn does not sing.
+
+### Podlyn: your texts become a conversation
+
+<img src="docs/imagens/podlyn.png" alt="Podlyn with two hosts and the script on the side" width="100%">
+
+- **A topic or your files** become an episode with two hosts.
+- **Four styles:** chat, light lesson, debate or interview, from 3 to 10 minutes.
+- **Join in:** stop, ask, and they answer before moving on.
+- **Editable script,** line by line.
+
+To download the audio you need a voice that can be recorded. The free realistic voice works.
+
+### Worldlyn, Screenlyn and Flowlyn
+
+**Take the map to your game.** Every Worldlyn map leaves the app in two ways:
+
+- **Download:** the map as GLB, for Godot, Unity, Unreal and Blender. A ZIP package, with collisions, secrets, starting point and code for web games. Or an HTML page you can already walk in.
+- **Put in game:** choose your game folder, and the app saves the map in the right place and opens Codlyn with the request written. The AI reads your code and fits the map in, with your approval. You can also start a new game on the map.
+
+| | |
+|:---:|:---:|
+| <img src="docs/imagens/worldlyn.png" alt="Worldlyn with a house on an island at dusk" width="100%"><br><strong>Worldlyn</strong><br>describe a place, walk, fly, change the time of day and find the secrets | <img src="docs/imagens/screenlyn.png" alt="Screenlyn with three screens of a bakery delivery app" width="100%"><br><strong>Screenlyn</strong><br>the screens of an app on a board, with editable style and a tap-through test |
+| <img src="docs/imagens/flowlyn.png" alt="Flowlyn with fields and AI requests linked in sequence" width="100%"><br><strong>Flowlyn</strong><br>a repeated task becomes a mini app, with steps you link and edit | |
 
 ### Left halfway? It pauses
 
@@ -483,10 +556,14 @@ It is off by default and needs a model that supports tools.
 ### Memory and projects
 
 - **Memory:** the app remembers what you tell it to. You can see, edit and delete each memory.
-- **Projects:** group chats, files and instructions about one subject.
+- **Projects:** group chats, files and instructions about one subject. Each project can have its own memory.
 - **Organization:** pin, archive, tag and search all chats.
 - **Temporary chat:** nothing is kept after you leave it.
 - **Moving in:** import chats from ChatGPT, Claude and Gemini using their export files.
+
+### Python in the browser
+
+Ask for a calculation, an analysis or a chart, and the AI writes and runs Python on your device, with pandas, numpy and matplotlib. The first time, the app asks before downloading Python (about 31 MB). The code runs isolated and offline. You can delete the download in Settings.
 
 ### Everyday developer tools
 
@@ -704,6 +781,7 @@ murmelyn/
 │   ├── nucleo.js            the core that connects the parts
 │   ├── motor.js             sends, receives and runs the chat
 │   ├── provedores/          the connection to each AI
+│   ├── estudios/            Movielyn, Songlyn, Podlyn, Worldlyn, Screenlyn and Flowlyn
 │   ├── voz/                 dictation, reading and real time
 │   ├── funcoes/             one file per feature
 │   └── lib/                 third-party libraries
@@ -832,6 +910,7 @@ This project is **new**, and it is better to say so upfront.
 | Proposals and contracts in Word | checked in LibreOffice, Word itself still untested |
 | FBX and 3MF models | needs testers |
 | Codlyn, agents, pausing and Buildlyn | tested with a simulated AI, real keys still needed |
+| Studios | tested in a real browser with a simulated AI, real keys and more phones still needed |
 | Realistic voice | needs testers on different devices |
 | Translations | made with AI, not reviewed by native speakers yet |
 
