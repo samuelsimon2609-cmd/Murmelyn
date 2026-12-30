@@ -20,7 +20,7 @@ Open the file, paste your API key and chat with DeepSeek, Google Gemini, OpenAI,
 </p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-5.0.0-1f6a68" alt="Version 5.0.0"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-5.0.1-1f6a68" alt="Version 5.0.1"></a>
 <a href="#languages"><img src="https://img.shields.io/badge/languages-14-2f6b4f" alt="14 languages"></a>
 <a href="#supported-providers"><img src="https://img.shields.io/badge/providers-20-8a5a1f" alt="20 providers"></a>
 <a href="https://github.com/samuelsimon2609-cmd/murmelyn/actions/workflows/testes.yml"><img src="https://github.com/samuelsimon2609-cmd/murmelyn/actions/workflows/testes.yml/badge.svg" alt="Test status"></a>

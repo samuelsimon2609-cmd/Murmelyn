@@ -2,7 +2,7 @@
 'use strict';
 window.CA = window.CA || {};
 (function (CA) {
-  CA.versao = '5.0.0';
+  CA.versao = '5.0.1';
 
   /* ---------- eventos ---------- */
   const ouvintes = new Map();
@@ -106,11 +106,11 @@ window.CA = window.CA || {};
 
   /* ---------- preferências (síncronas, localStorage) ---------- */
   const PRE = { toString: () => CA.base + ':', get length() { return CA.base.length + 1; } };   // muda uma vez, quando js/mudanca.js termina
-  const memoria = {};
+  const memoria = {}, soNaMemoria = new Set();      // sem espaço para gravar, o que a pessoa acabou de escolher vale mais que o valor velho
   const ls = {
-    ler(k) { try { const v = localStorage.getItem(PRE + k); return v == null ? memoria[k] : v; } catch (e) { return memoria[k]; } },
-    gravar(k, v) { memoria[k] = v; try { localStorage.setItem(PRE + k, v); if (/^(k:|cofre$)/.test(k)) CA.mudanca.esquecerPreferencia(k); return true; } catch (e) { return false; } },
-    tirar(k) { delete memoria[k]; try { localStorage.removeItem(PRE + k); } catch (e) { /* bloqueado */ } CA.mudanca.esquecerPreferencia(k); }
+    ler(k) { if (soNaMemoria.has(k)) return memoria[k]; try { const v = localStorage.getItem(PRE + k); return v == null ? memoria[k] : v; } catch (e) { return memoria[k]; } },
+    gravar(k, v) { memoria[k] = v; try { localStorage.setItem(PRE + k, v); soNaMemoria.delete(k); if (/^(k:|cofre$)/.test(k)) CA.mudanca.esquecerPreferencia(k); return true; } catch (e) { soNaMemoria.add(k); return false; } },
+    tirar(k) { delete memoria[k]; soNaMemoria.delete(k); try { localStorage.removeItem(PRE + k); } catch (e) { /* bloqueado */ } CA.mudanca.esquecerPreferencia(k); }
   };
   CA.ls = ls;
   const padroes = {

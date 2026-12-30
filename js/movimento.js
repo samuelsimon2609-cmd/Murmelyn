@@ -384,6 +384,8 @@
   /* ---------- tema ---------- */
   let ponto = null, vt = null, trocando = false;
   doc.addEventListener('pointerdown', e => { ponto = { x: e.clientX, y: e.clientY, t: performance.now() }; if (vt) { try { vt.skipTransition(); } catch (x) { /* já acabou */ } } }, { capture: true, passive: true });
+  /* clique dado no meio da troca cai na página, e não no botão: entrega a quem estava embaixo */
+  doc.addEventListener('click', e => { if (e.target !== raiz || !e.isTrusted || !ponto || performance.now() - ponto.t > 800) return; const b = doc.elementFromPoint(e.clientX, e.clientY)?.closest?.('button,a,label,summary,[role=tab]'); if (b) { e.stopPropagation(); b.click(); } }, true);
   function tema(mexer, { x, y } = {}) {
     const fn = () => { trocando = true; try { mexer(); } finally { trocando = false; } };      // quem está dentro da troca não abre outra
     if (calmo() || doc.hidden || !doc.startViewTransition || !CA.pronto) { fn(); return Promise.resolve(true); }
@@ -393,7 +395,8 @@
     raiz.classList.add('mov-tema'); let t; let feito = false; const mudar = () => { if (!feito) { feito = true; fn(); } };
     try { t = vt = doc.startViewTransition(mudar); } catch (e) { raiz.classList.remove('mov-tema'); mudar(); return Promise.resolve(true); }
     t.ready.then(() => raiz.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${raio}px at ${x}px ${y}px)`] }, { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
-    return t.finished.catch(() => {}).then(() => { if (vt === t) { vt = null; raiz.classList.remove('mov-tema'); } return true; });
+    const solta = setTimeout(() => { try { t.skipTransition(); } catch (e) { /* já acabou */ } }, 1200);      // a tela não ouve cliques durante a troca: se ela emperrar, sai
+    return t.finished.catch(() => {}).then(() => { clearTimeout(solta); if (vt === t) { vt = null; raiz.classList.remove('mov-tema'); } return true; });
   }
   /* claro e escuro trocam com o círculo que sai do dedo, sem ninguém precisar pedir */
   const aplicar = CA.aplicarTema;

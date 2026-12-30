@@ -169,3 +169,7 @@ html[data-leve] .msg.chegando *{animation-duration:.01s!important}
 /* o cartão da página substitui o bloco de código: a moldura do bloco some junto */
 :root .codigo.pv-virou{box-shadow:none;border:0}
 html[data-leve] .sh .sh-corpo{animation:none}
+
+/* o botão do menu recolhido fica na mesma linha dos outros ícones, e a faixa toda abre */
+@media (min-width:761px){.lat-recolhida .lat-topo>.btn-ic{transform:translateX(calc((20px + var(--alvo) - var(--lateral-l))*var(--dir)))} .lat-recolhida .lat-painel{cursor:pointer}
+  [data-aparelho=tablet] .lat-recolhida .lat-topo>.btn-ic{transform:translateX(calc((10px + var(--alvo)/2 + var(--trilho)/2 - var(--lateral-l))*var(--dir)))}}

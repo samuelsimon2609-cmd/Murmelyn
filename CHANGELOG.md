@@ -2,6 +2,14 @@
 
 As datas são do dia em que cada versão ficou pronta.
 
+## 5.0.1 (30/12/2026)
+
+- **O menu lateral recolhido abre de qualquer ponto da faixa,** não só do ícone, e abre mesmo se a animação falhar.
+- Com o armazenamento do navegador cheio, o que você muda nos ajustes e no menu vale na hora. Antes, a tela podia voltar ao valor antigo.
+- Um clique dado durante a troca de tema não se perde mais.
+- Ditar e conversar por voz não derrubam mais a página em navegadores Chromium sem fala no aparelho.
+- Movielyn: Duplicar e Apagar ficam desligados quando nada está escolhido. Worldlyn: Gravar responde na hora. Nos estúdios, Pedir sem texto leva ao campo.
+
 ## 5.0.0 (30/12/2026)
 
 - **Estúdios:** seis lugares novos para criar, em Mais, Estúdios. Todos têm exemplos prontos, desfazer e pedidos à IA dentro do editor, em português, inglês e espanhol.

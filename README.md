@@ -20,7 +20,7 @@ Abra o arquivo, cole a sua chave de API e converse com DeepSeek, Google Gemini, 
 </p>
 
 <p align="center">
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/vers%C3%A3o-5.0.0-1f6a68" alt="Versão 5.0.0"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/vers%C3%A3o-5.0.1-1f6a68" alt="Versão 5.0.1"></a>
 <a href="#idiomas"><img src="https://img.shields.io/badge/idiomas-14-2f6b4f" alt="14 idiomas"></a>
 <a href="#provedores-compatíveis"><img src="https://img.shields.io/badge/provedores-20-8a5a1f" alt="20 provedores"></a>
 <a href="https://github.com/samuelsimon2609-cmd/murmelyn/actions/workflows/testes.yml"><img src="https://github.com/samuelsimon2609-cmd/murmelyn/actions/workflows/testes.yml/badge.svg" alt="Situação dos testes"></a>

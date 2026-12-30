@@ -100,7 +100,8 @@
   function alternarLateral(aberta) {
     if (CA.amb.celular) return abrirGaveta(typeof aberta === 'boolean' ? aberta : !gavetaAberta);
     const nova = typeof aberta === 'boolean' ? aberta : recolhida();
-    const muda = () => { CA.prefs.set(chaveLat(), nova); marcarLateral(); }; naMao() ? muda() : encaixar(muda);
+    let feito = false; const muda = () => { if (feito) return; feito = true; CA.prefs.set(chaveLat(), nova); marcarLateral(); };
+    try { naMao() ? muda() : encaixar(muda); } catch (e) { console.error('[lateral]', e); muda(); }      // o enfeite pode falhar, o menu não
     CA.bus.emit('lateral', { aberta: nova });
   }
   const fecharGaveta = () => { abrirGaveta(false); if (naMao() && !recolhida()) alternarLateral(false); };
@@ -138,6 +139,8 @@
       el('div.lat-topo', marca, L.btRecolher),
       el('div.lat-acoes', el('div.lat-comeco', L.btNova, itemLateral({ id: 'buscar', nome: T('Buscar'), icone: 'buscar', atalho: mod + ' K', fazer: buscar })), L.itens),
       L.lista, L.pe);
+    // recolhida, a faixa inteira abre o menu: não é preciso acertar o ícone
+    L.painel.addEventListener('click', e => { if (!CA.amb.celular && recolhida() && !e.target.closest('button,a,input')) alternarLateral(true); });
     L.veu = el('div.lat-veu', { onclick: fecharGaveta });
     L.lateral.append(L.veu, L.painel);
     L.lateral.addEventListener('keydown', e => { if (e.key === 'Escape' && gavetaAberta) { e.stopPropagation(); fecharGaveta(); } });

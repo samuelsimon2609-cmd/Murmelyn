@@ -478,6 +478,8 @@
   /* ================= ouvintes ================= */
   /* ----- navegador, ao vivo ----- */
   function comTrilha() { const SR = temSR(); return !!SR && !CA.amb.android && !CA.amb.ios && !!SR.available; }     // sinal de Chromium 139+ ou Firefox 160+, que aceitam start(trilha)
+  /* perguntar pela fala no aparelho derruba a página nos Chromium que saem sem ela. Só quem se diz Chrome ou Edge a tem; quem não é Chromium responde normalmente */
+  const temFalaLocal = () => { const m = navigator.userAgentData?.brands; return !m || m.some(b => /Google Chrome|Microsoft Edge/.test(b.brand)); };
   async function iniciarNativo(o, local) {
     const SR = temSR(); if (!SR) throw new Erro('sem-suporte', T('Este navegador não transcreve fala sozinho.'));
     const r = new SR(), droid = CA.amb.android, usa = comTrilha(); let trilha = usa ? o.trilha : null;
@@ -516,7 +518,7 @@
   }
   O.registrar({ id: 'navegador', nome: T('Reconhecimento do navegador'), gratis: true, custo: T('Grátis. O áudio vai para o serviço do próprio navegador.'), aoVivo: true, disponivel: () => !!temSR() && location.protocol !== 'content:', micLivre: () => !comTrilha(), iniciar: o => iniciarNativo(o, false) });
   O.registrar({
-    id: 'navegador-local', nome: T('No aparelho'), gratis: true, custo: T('Grátis. O áudio não sai do computador, depois de baixar o pacote do idioma.'), aoVivo: true, disponivel: () => comTrilha(), micLivre: () => false,
+    id: 'navegador-local', nome: T('No aparelho'), gratis: true, custo: T('Grátis. O áudio não sai do computador, depois de baixar o pacote do idioma.'), aoVivo: true, disponivel: () => comTrilha() && temFalaLocal(), micLivre: () => false,
     async iniciar(o) {
       const SR = temSR(), p = { langs: [o.idioma || idiomaAtual()], processLocally: true }; let a = await SR.available(p).catch(() => 'unavailable');
       if (a !== 'available' && a !== 'unavailable') a = await SR.install(p).catch(() => false) ? 'available' : 'unavailable';

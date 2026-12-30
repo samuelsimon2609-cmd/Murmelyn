@@ -163,6 +163,14 @@ teste('com animação ligada: texto liso, ritmo e limpeza', async () => {
   p.CA.casca.palco.abrir({ id: 'a', titulo: 'A', montar: c => c.append('x') }); p.CA.casca.palco.fechar(); p.CA.casca.alternarLateral(); await p.espera(500); assert(p.$('#palco').hidden); assert.deepEqual(p.erros, []);
 });
 
+teste('barra recolhida: a faixa abre, animação quebrada e armazenamento cheio não prendem o menu', async () => {
+  const p = await pagina(), app = p.$('#app'), rec = () => app.classList.contains('lat-recolhida'), clique = n => n.dispatchEvent(new p.w.MouseEvent('click', { bubbles: true }));
+  p.CA.casca.alternarLateral(false); assert(rec()); clique(p.$('.lat-topo')); assert(!rec()); p.CA.casca.alternarLateral(false);
+  clique(p.$('.lat-topo>.btn-ic')); assert(!rec(), 'o ícone abre uma vez só');
+  const P = p.w.Storage.prototype, velho = P.setItem; P.setItem = () => { throw new Error('cheio'); };
+  try { for (const q of [true, false, true]) { p.CA.casca.alternarLateral(); assert.equal(rec(), q); } } finally { P.setItem = velho; }
+});
+
 let ruins = 0; const so = process.argv[2];
 for (const [nome, fn] of testes) { if (so && !nome.includes(so)) continue; try { await fn(); console.log('ok   ' + nome); } catch (e) { ruins++; console.log('ERRO ' + nome + '\n     ' + (e.stack || e).split('\n').slice(0, 5).join('\n     ')); } }
 console.log(ruins ? ruins + ' com erro' : 'tudo certo'); process.exit(ruins ? 1 : 0);

@@ -92,7 +92,7 @@
     const c = { get sinal() { return op?.signal; }, mudou() { hist.marca(); botoes(); guardar(); }, trocar(v) { peca.dados = d.certo(v); hist.marca(); botoes(); guardar(); parte.refazer(); }, ocupado: () => !!op, pedir: t => pedir(t) };
     const nome = el('input.std-nome', { type: 'text', value: peca.titulo, 'aria-label': T('Nome'), maxlength: 120, onchange: () => { peca.titulo = nome.value.trim() || d.nome; peca.dados.titulo = peca.titulo; guardar(); } });
     const palco = el('div.std-palco'), situ = el('p.std-situ', { role: 'status', 'aria-live': 'polite', hidden: true }), campo = u.campo({ rotulo: T('Peça uma mudança'), rotuloOculto: true, icone: 'varinha', lugar: d.lugarMudar || T('Peça uma mudança'), max: 4000, aoEnter: () => pedir() });
-    const btPedir = u.botaoIcone('enviar', T('Pedir'), () => { if (op) op.abort(); else pedir(); }, { classe: 'std-vai' });
+    const btPedir = u.botaoIcone('enviar', T('Pedir'), () => { if (op) op.abort(); else if (campo.valor.trim()) pedir(); else raiz.querySelector('.std-barra .entrada')?.focus(); }, { classe: 'std-vai' });
     async function pedir(t = campo.valor.trim()) {
       if (!t || op || !temIA()) return; const eu = op = new AbortController(); situ.hidden = false; situ.classList.remove('ruim'); situ.textContent = d.fazendo; raiz.classList.add('mexendo'); u.trocarIcone?.(btPedir, 'parar'); btPedir.setAttribute('aria-label', T('Parar'));
       try {
